@@ -1,0 +1,107 @@
+[
+  {
+    "id": "tinyml",
+    "year": 2026,
+    "pages": 51,
+    "pdf": "TinyML.pdf",
+    "title": {"fr": "TinyML, l’IA à bord d’un robot", "en": "TinyML on a robot"},
+    "description": {
+      "fr": "Comment faire tenir un modèle de reconnaissance vocale sur un ESP32 ? J’explore la quantification, l’élagage et la distillation.",
+      "en": "How do you fit a voice recognition model on an ESP32? I explore quantization, pruning and knowledge distillation."
+    }
+  },
+  {
+    "id": "ia-sante",
+    "year": 2025,
+    "pages": 45,
+    "pdf": "IA&Sante.pdf",
+    "title": {"fr": "IA et santé", "en": "AI and healthcare"},
+    "description": {
+      "fr": "Le texte de ma conférence sur les usages de l’intelligence artificielle en médecine, de l’analyse d’images à la chirurgie.",
+      "en": "The written version of my talk on how AI is used in medicine, from image analysis to surgery."
+    }
+  },
+  {
+    "id": "qmeans",
+    "year": 2024,
+    "pages": 56,
+    "pdf": "QMeans.pdf",
+    "title": {"fr": "QMeans, le clustering quantique", "en": "Quantum clustering with QMeans"},
+    "description": {
+      "fr": "Que change un ordinateur quantique pour K-means ? Je reprends le calcul des distances et compare les deux algorithmes.",
+      "en": "What changes when you run part of K-means on a quantum computer? I revisit distance calculations and compare both algorithms."
+    },
+    "medium": "https://medium.com/@antoninlefevre45/qmeans-kmeans-quantique-32e658ff29df",
+    "doi": "10.1016/b978-0-443-29096-1.00005-2"
+  },
+  {
+    "id": "vibrations",
+    "year": 2023,
+    "pages": 8,
+    "pdf": "Auto_Encodeur_de_debruitage_pour_la_detection_danomalies_vibratoires.pdf",
+    "title": {"fr": "Repérer les anomalies vibratoires", "en": "Detecting abnormal vibrations"},
+    "description": {
+      "fr": "Pourquoi le plus grand pic ne déclenche-t-il pas d’alerte ? Je reprends les mesures de mon accéléromètre et le signal reconstruit par l’auto-encodeur.",
+      "en": "Why doesn’t the largest spike trigger an alert? I compare my accelerometer readings with the signal reconstructed by the autoencoder."
+    },
+    "medium": "https://medium.com/@antoninlefevre45/auto-encodeur-de-débruitage-pour-la-détection-danomalies-vibratoires-117d2ad3a94b"
+  },
+  {
+    "id": "ecg",
+    "year": 2023,
+    "pages": 8,
+    "pdf": "Auto_Encodeur_variationnel_pour_la_generation_delectrocardiogrammes.pdf",
+    "title": {"fr": "Générer des battements ECG", "en": "Generating ECG beats"},
+    "description": {
+      "fr": "Mon générateur produit trente tracés qui se ressemblent presque tous. Je fais varier les entrées du décodeur une à une pour comprendre ce qui change.",
+      "en": "My generator produces thirty nearly identical traces. I vary the decoder inputs one at a time to see what changes."
+    },
+    "medium": "https://medium.com/@antoninlefevre45/auto-encodeur-variationnel-pour-la-génération-délectrocardiogrammes-45406e8b98ea"
+  },
+  {
+    "id": "simulation",
+    "year": 2021,
+    "pages": 9,
+    "pdf": "Simulation_virus_covid-19.pdf",
+    "title": {"fr": "Simuler une épidémie en Python", "en": "Simulating an epidemic in Python"},
+    "description": {
+      "fr": "Comment expliquer 162 nouvelles infections et 39 personnes infectées de moins ? Je compare ma simulation en Python aux modèles SIR et SIDR.",
+      "en": "How can there be 162 new infections and 39 fewer infected people? I compare my Python simulation with the SIR and SIDR models."
+    },
+    "medium": "https://medium.com/@antoninlefevre45/simulation-%C3%A9pid%C3%A9miologique-25108c9244c4"
+  },
+  {
+    "id": "kubernetes",
+    "archive": true,
+    "year": 2024,
+    "pages": 12,
+    "pdf": "Kubernetes.pdf",
+    "title": {"fr": "Créer un cluster Kubernetes avec des Raspberry Pi", "en": "Building a Kubernetes cluster with Raspberry Pi boards"}
+  },
+  {
+    "id": "structure",
+    "archive": true,
+    "year": 2023,
+    "pages": 11,
+    "pdf": "Suivi_de_la_deformation_de_structures_avec_accelerometre_et_gyroscope.pdf",
+    "title": {"fr": "Suivre la déformation d’une structure", "en": "Monitoring structural deformation"},
+    "medium": "https://medium.com/@antoninlefevre45/suivi-de-la-déformation-de-structures-75a54c3b1efc"
+  },
+  {
+    "id": "meteo",
+    "archive": true,
+    "year": 2023,
+    "pages": 9,
+    "pdf": "Station_meteo_intelligente.pdf",
+    "title": {"fr": "Construire une station météo connectée", "en": "Building a connected weather station"},
+    "medium": "https://medium.com/@antoninlefevre45/conception-dune-station-météo-connectée-et-intelligente-avec-esp32-et-mqtt-a349edad7ffc"
+  },
+  {
+    "id": "graphe",
+    "archive": true,
+    "year": 2022,
+    "pages": 22,
+    "pdf": "Dynamic_graph_neural_network.pdf",
+    "title": {"fr": "Clustering avec un réseau de neurones dynamique", "en": "Clustering with a dynamic graph neural network"}
+  }
+]

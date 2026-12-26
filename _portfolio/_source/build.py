@@ -1,0 +1,325 @@
+"""Construit le portfolio statique avec la seule bibliothèque standard."""
+import argparse
+import json
+import shutil
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+SOURCE = Path(__file__).resolve().parent
+SITE = SOURCE.parent
+PROJECTS = json.loads((SOURCE / 'projects.json').read_text(encoding='utf-8'))
+PAPERS = json.loads((SOURCE / 'articles.json').read_text(encoding='utf-8'))
+ICONS = (SOURCE / 'icons.svg').read_text(encoding='utf-8').rstrip()
+ORIGIN = 'https://antonin-lfv.github.io'
+GITHUB = 'https://github.com/antonin-lfv'
+LINKEDIN = 'https://www.linkedin.com/in/antonin-lefevre'
+MEDIUM = 'https://medium.com/@antoninlefevre45'
+PHOTO = 'https://antonin-lfv.github.io/PhotographyWebsite/'
+EMAIL = 'antoninlefevre45@icloud.com'
+PAGES = {
+    '': ('Accueil', 'Home'),
+    'projects': ('Projets', 'Projects'),
+    'publications': ('Articles', 'Articles'),
+    'contact': ('Contact', 'Contact'),
+}
+FILTERS = {
+    'all': ('Tous', 'All'), 'ai': ('IA', 'AI'), 'electronics': ('Électronique', 'Electronics'),
+    'software': ('Logiciels', 'Software'), 'tutorial': ('Tutoriels', 'Tutorials'), 'other': ('Autres', 'Other'),
+}
+FEATURED_PAPERS = ('tinyml', 'qmeans')
+
+
+def bilingual(fr, en):
+    if fr == en:
+        return escape(fr)
+    return f'<span lang="fr">{escape(fr)}</span><span lang="en">{escape(en)}</span>'
+
+
+def icon(name):
+    return f'<svg aria-hidden="true"><use href="#{name}"/></svg>'
+
+
+def route(page):
+    return (page + '/' if page else '') + 'index.html'
+
+
+def navigation(current, root):
+    links = []
+    for page, labels in PAGES.items():
+        attr = ' aria-current="page"' if current == page else ''
+        links.append(f'<a href="{root}{route(page)}"{attr}>{bilingual(*labels)}</a>')
+    return '\n      '.join(links)
+
+
+def write_page(page, content, description):
+    root = '../' if page else ''
+    titles = [f'{t} — Antonin Lefevre' for t in PAGES[page]] if page else [
+        'Antonin Lefevre — Ingénieur IA et formateur technique',
+        'Antonin Lefevre — AI engineer and technical trainer',
+    ]
+    socials = f'<a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{MEDIUM}">Medium</a>'
+    if page == 'contact':
+        socials = f'<a href="{root}index.html">{bilingual("Retour à l’accueil", "Back home")}</a>'
+    html = f'''<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-fr="{titles[0]}" data-en="{titles[1]}">{titles[0]}</title>
+  <meta name="description" content="{escape(description)}">
+  <link rel="canonical" href="{ORIGIN}/{page + '/' if page else ''}">
+  <link rel="icon" href="{root}assets/mark.svg" type="image/svg+xml">
+  <script>
+    try {{
+      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
+      if (preference === 'en') document.documentElement.lang = 'en';
+    }} catch {{ /* Le stockage peut être désactivé. */ }}
+  </script>
+  <link rel="stylesheet" href="{root}style.css">
+  <script defer src="{root}site.js"></script>
+  <script defer src="{root}analytics.js"></script>
+</head>
+<body id="top">
+{ICONS}
+  <a class="skip" href="#main">{bilingual('Aller au contenu', 'Skip to content')}</a>
+  <header class="wrap">
+    <a class="wordmark" href="{root}index.html"><img src="{root}assets/mark.svg" width="24" height="24" alt="">Antonin Lefevre</a>
+    <nav id="nav" aria-label="Navigation">
+      {navigation(page, root)}
+    </nav>
+    <button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>
+    <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden>{icon("menu")}</button>
+  </header>
+  <main class="wrap {page or 'home'}" id="main">
+{content}
+  </main>
+  <footer class="wrap">
+    <div>{socials}</div>
+    <button id="privacy" aria-controls="consent" aria-expanded="false" hidden>{bilingual('Gérer les cookies', 'Cookie settings')}</button>
+    <a href="#top">{bilingual('Retour en haut', 'Back to top')}{icon('up')}</a>
+  </footer>
+  <aside id="consent" aria-labelledby="consent-title" hidden>
+    <div class="wrap">
+      <div>
+        <strong id="consent-title">{bilingual('Mesure d’audience', 'Site analytics')}</strong>
+        <p id="consent-description">
+          {bilingual('Avec ton accord, Google Analytics utilise des cookies pour compter les visites et savoir quelles pages sont consultées.', 'With your permission, Google Analytics uses cookies to count visits and see which pages people read.')}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">{bilingual('Comment Google utilise les données', 'How Google uses data')}</a>
+        </p>
+      </div>
+      <div class="choices" role="group" aria-labelledby="consent-title" aria-describedby="consent-description">
+        <button class="button" id="decline">{bilingual('Refuser', 'Decline')}</button>
+        <button class="button" id="accept">{bilingual('Accepter', 'Accept')}</button>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>
+'''
+    output = DEST / route(page)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding='utf-8')
+
+
+def project_grid(home=False):
+    items = []
+    heading, root = ('h3', '') if home else ('h2', '../')
+    for idx, project in enumerate(PROJECTS[:2] if home else PROJECTS):
+        categories = ' '.join(project['categories'])
+        image = project['image']
+        assert (SITE / 'assets' / image).is_file()
+        frame = 'art eliobot' if image == 'eliobot.jpg' else 'art'
+        loading = 'lazy' if home or idx >= 3 else 'eager'
+        items.append(f'''      <a data-category="{categories}" href="{escape(project['url'])}">
+        <div class="{frame}"><img src="{root}assets/{image}" alt="" loading="{loading}"></div>
+        <{heading}>{bilingual(**project['title'])}{icon('out')}</{heading}>
+        <p>{bilingual(**project['description'])}</p>
+      </a>''')
+    return '<div class="grid work">\n' + '\n'.join(items) + '\n    </div>'
+
+
+def paper_link(p, root=''):
+    return root + 'assets/pdf/' + quote(p['pdf'])
+
+
+def paper_image(p, root):
+    filename = f"paper-{p['id']}.webp"
+    assert (SITE / 'assets' / filename).is_file()
+    return f'<img src="{root}assets/{filename}" alt="" loading="lazy">'
+
+
+def info(p):
+    return f'<time>{p["year"]}</time> · {p["pages"]} pages'
+
+
+def article_preview(p):
+    return f'''      <a href="{paper_link(p)}" hreflang="fr">
+        <div class="art paper-art">{paper_image(p, '')}</div>
+        <h3>{bilingual(**p['title'])}{icon('out')}</h3>
+        <p>{bilingual(**p['description'])}</p>
+        <span class="meta">{info(p)} · PDF<span lang="en"> in French</span></span>
+      </a>'''
+
+
+def home():
+    intro = (SOURCE / 'home.html').read_text(encoding='utf-8').format(
+        projects=route('projects'), publications=route('publications'),
+        github=GITHUB, linkedin=LINKEDIN, github_icon=icon('github'), linkedin_icon=icon('linkedin'),
+        github_label=bilingual('Voir GitHub', 'View GitHub'), linkedin_label=bilingual('Voir LinkedIn', 'View LinkedIn'))
+    papers = {p['id']: p for p in PAPERS}
+    previews = '\n'.join(article_preview(papers[key]) for key in FEATURED_PAPERS)
+    return intro + f'''
+    <section>
+      <div class="heading">
+        <h2>{bilingual('Projets', 'Projects')}</h2>
+        <a class="button more" href="{route('projects')}">{bilingual('Voir tous les projets', 'View all projects')}{icon('right')}</a>
+      </div>
+      {project_grid(home=True)}
+    </section>
+    <section>
+      <div class="heading">
+        <h2>Articles</h2>
+        <a class="button more" href="{route('publications')}">{bilingual('Voir tous les articles', 'View all articles')}{icon('right')}</a>
+      </div>
+      <div class="grid reading">
+{previews}
+      </div>
+    </section>'''
+
+
+def projects():
+    choices = '\n        '.join(
+        f'<button data-filter="{key}" aria-pressed="{str(key == "all").lower()}">{bilingual(*names)}</button>'
+        for key, names in FILTERS.items())
+    return f'''    <div class="heading">
+      <h1>{bilingual('Projets', 'Projects')}</h1>
+      <div id="filters" role="group" aria-labelledby="filter-label" hidden>
+        <span class="sr" id="filter-label">{bilingual('Filtrer les projets', 'Filter projects')}</span>
+        {choices}
+      </div>
+    </div>
+    <p class="sr" aria-live="polite" id="result-count"></p>
+    {project_grid()}'''
+
+
+def paper_row(p):
+    extra = ''
+    if 'medium' in p:
+        extra += f'<a href="{p["medium"]}" hreflang="fr">Medium{icon("out")}</a>'
+    if 'doi' in p:
+        extra += f'<a href="https://doi.org/{p["doi"]}">{bilingual("Chapitre", "Book chapter")}{icon("out")}</a>'
+    summary = f'<p>{bilingual(**p["description"])}</p>' if 'description' in p else ''
+    return f'''      <li>
+        <div class="cover">{paper_image(p, '../')}</div>
+        <div class="summary">
+          <h2><a href="{paper_link(p, '../')}" hreflang="fr">{bilingual(**p["title"])}<span class="sr"> (PDF)</span></a></h2>
+          {summary}
+          <div class="links"><span class="meta">{info(p)}</span>{extra}</div>
+        </div>
+        <span class="read" aria-hidden="true">{bilingual('Lire le PDF', 'Read PDF')}{icon('out')}</span>
+      </li>'''
+
+
+def publications():
+    selected = '\n'.join(paper_row(p) for p in PAPERS if not p.get('archive'))
+    archives = '\n'.join(paper_row(p) for p in PAPERS if p.get('archive'))
+    return f'''    <div class="heading">
+      <h1>Articles</h1>
+      <p lang="en">All articles are in French.</p>
+    </div>
+    <ul class="papers">
+{selected}
+    </ul>
+    <details>
+      <summary>Archives{icon('plus')}</summary>
+      <ul class="papers">
+{archives}
+      </ul>
+    </details>'''
+
+
+def contact():
+    networks = [(LINKEDIN, 'LinkedIn'), (GITHUB, 'GitHub'), (MEDIUM, 'Medium'),
+                (PHOTO, bilingual('Astrophotographie', 'Astrophotography'))]
+    rows = '\n      '.join(f'<a href="{url}">{name}{icon("out")}</a>' for url, name in networks)
+    return f'''    <section>
+      <h1>{bilingual("Me contacter", "Get in touch")}</h1>
+      <p lang="fr">Tu prépares une formation, tu as un projet en tête ou une question sur un article ? Écris-moi.</p>
+      <p lang="en">Planning a workshop, starting a project or curious about something I wrote? Send me an email.</p>
+      <div class="email">
+        <a href="mailto:{EMAIL}">{EMAIL}</a>
+        <button id="copy-button" hidden>{icon("copy")}<span class="sr">{bilingual("Copier l’adresse", "Copy email address")}</span></button>
+        <span id="feedback" aria-live="polite"></span>
+      </div>
+    </section>
+    <div class="networks">
+      {rows}
+    </div>'''
+
+
+def copy_assets():
+    # Dans le dépôt, les PDF sont partagés avec les anciennes pages Jekyll.
+    # L'archive autonome contient les mêmes fichiers à côté des illustrations.
+    pdf_dir = SITE / 'assets/pdf'
+    if SITE.name == '_portfolio' and (SITE.parent / 'assets/pdf').is_dir():
+        pdf_dir = SITE.parent / 'assets/pdf'
+    assets = {'mark.svg', 'dm-sans.ttf', 'OFL.txt', 'antonin.jpg'}
+    assets.update(p['image'] for p in PROJECTS)
+    assets.update(f'paper-{p["id"]}.webp' for p in PAPERS)
+    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js')]
+    files.extend(SITE / 'assets' / name for name in sorted(assets))
+    copies = [(src, DEST / src.relative_to(SITE)) for src in files]
+    for paper in PAPERS:
+        name = paper['pdf']
+        src = pdf_dir / name
+        target = DEST / 'assets/pdf' / name
+        with src.open('rb') as pdf:
+            if pdf.read(5) != b'%PDF-':
+                raise ValueError(f'PDF invalide : {name}')
+        copies.append((src, target))
+    for src, target in copies:
+        if not src.is_file():
+            raise FileNotFoundError(src)
+        if src != target:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, target)
+
+
+def write_index_files():
+    urls = [f'{ORIGIN}/{page}/' if page else ORIGIN + '/' for page in PAGES]
+    entries = ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)
+    (DEST / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + entries + '</urlset>\n', encoding='utf-8')
+    (DEST / 'robots.txt').write_text(
+        f'User-agent: *\nDisallow:\n\nSitemap: {ORIGIN}/sitemap.xml\n', encoding='utf-8')
+    (DEST / '404.html').write_text('''<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page introuvable — Antonin Lefevre</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap contact">
+    <h1>Page introuvable</h1>
+    <p><a href="/">Retour à l’accueil</a> · <a href="/publications/">Voir les articles</a></p>
+  </main>
+</body>
+</html>
+''', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=SITE, help='Dossier de sortie du site')
+    DEST = parser.parse_args().output.resolve()
+    copy_assets()
+    write_index_files()
+    write_page('', home(), 'Antonin Lefevre, ingénieur IA et formateur technique. Mes projets et mes articles sur l’IA, la robotique et l’astrophotographie.')
+    write_page('projects', projects(), 'Les projets d’Antonin Lefevre en IA, électronique, développement logiciel et astrophotographie.')
+    write_page('publications', publications(), 'Les articles techniques d’Antonin Lefevre sur le TinyML, QMeans, le traitement du signal et la simulation.')
+    write_page('contact', contact(), 'Contacter Antonin Lefevre pour une formation technique, un projet ou une question sur un article.')

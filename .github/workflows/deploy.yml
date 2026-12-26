@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "assets/**"
+      - "_portfolio/**"
       - "_sass/**"
       - "_scripts/**"
       - "**.bib"
@@ -36,6 +37,7 @@ on:
       - main
     paths:
       - "assets/**"
+      - "_portfolio/**"
       - "_sass/**"
       - "_scripts/**"
       - "**.bib"
@@ -98,6 +100,8 @@ jobs:
         run: |
           npm install -g purgecss
           purgecss -c purgecss.config.js
+      - name: Build portfolio and keep existing asset URLs
+        run: python3 _portfolio/_source/build.py --output _site
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4

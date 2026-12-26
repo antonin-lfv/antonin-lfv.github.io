@@ -1,0 +1,375 @@
+[
+  {
+    "title": {
+      "fr": "AstroCapture",
+      "en": "AstroCapture"
+    },
+    "description": {
+      "fr": "Une application pour préparer sa nuit d’observation, photographier le ciel et empiler les poses.",
+      "en": "A desktop app for planning a night under the stars, capturing images and stacking exposures."
+    },
+    "categories": [
+      "software"
+    ],
+    "url": "https://github.com/antonin-lfv/AstroCapture",
+    "image": "astrocapture.webp"
+  },
+  {
+    "title": {
+      "fr": "Eliobot Framework",
+      "en": "Eliobot Framework"
+    },
+    "description": {
+      "fr": "Des outils pour programmer le robot Eliobot et le piloter en temps réel depuis un navigateur.",
+      "en": "Tools to program the Eliobot robot and control it in real time from a web browser."
+    },
+    "categories": [
+      "electronics",
+      "ai",
+      "software"
+    ],
+    "url": "https://github.com/antonin-lfv/Eliobot-Framework",
+    "image": "eliobot.jpg"
+  },
+  {
+    "title": {
+      "fr": "QMeans",
+      "en": "QMeans"
+    },
+    "description": {
+      "fr": "Une version hybride de K-means qui confie une partie des calculs à un ordinateur quantique IBM.",
+      "en": "A hybrid version of K-means that runs part of the computation on an IBM quantum computer."
+    },
+    "categories": [
+      "ai"
+    ],
+    "url": "https://github.com/antonin-lfv/QMeans",
+    "image": "qmeans_cover.webp"
+  },
+  {
+    "title": {
+      "fr": "Station météo connectée",
+      "en": "Connected weather station"
+    },
+    "description": {
+      "fr": "Une station sur ESP32 transmet ses relevés par MQTT et affiche les prévisions dans Streamlit.",
+      "en": "An ESP32 weather station sends readings over MQTT and displays forecasts in Streamlit."
+    },
+    "categories": [
+      "electronics",
+      "ai"
+    ],
+    "url": "https://github.com/antonin-lfv/DataScience_IoT_projects/tree/main/Projets/Station_meteo_prediction_temps_ML",
+    "image": "weather_station_project.webp"
+  },
+  {
+    "title": {
+      "fr": "Générateur d’ECG",
+      "en": "ECG Generator"
+    },
+    "description": {
+      "fr": "Une application pour générer et comparer des ECG synthétiques avec un auto-encodeur variationnel.",
+      "en": "An app for generating and comparing synthetic ECG signals with a variational autoencoder."
+    },
+    "categories": [
+      "ai"
+    ],
+    "url": "https://github.com/antonin-lfv/ECG_Generator",
+    "image": "ecg_generator.webp"
+  },
+  {
+    "title": {
+      "fr": "eMarque Club",
+      "en": "eMarque Club"
+    },
+    "description": {
+      "fr": "Une table de marque pour gérer le score, le chrono et les fautes pendant un tournoi de basket.",
+      "en": "A digital scoresheet to track points, time and fouls during basketball tournaments."
+    },
+    "categories": [
+      "software"
+    ],
+    "url": "https://github.com/antonin-lfv/eMarqueClub",
+    "image": "emarque_club.webp"
+  },
+  {
+    "title": {
+      "fr": "Le machine learning en Rust",
+      "en": "ML in Rust"
+    },
+    "description": {
+      "fr": "J’apprends Rust en programmant les calculs de la régression linéaire et de K-means.",
+      "en": "I’m learning Rust by implementing linear regression and K-means from scratch."
+    },
+    "categories": [
+      "ai",
+      "tutorial"
+    ],
+    "url": "https://github.com/antonin-lfv/rust_first_steps",
+    "image": "ml_in_rust.webp"
+  },
+  {
+    "title": {
+      "fr": "Anomalies vibratoires",
+      "en": "Vibration anomalies"
+    },
+    "description": {
+      "fr": "Un auto-encodeur repère les vibrations inhabituelles dans les mesures d’un accéléromètre relié à un Arduino.",
+      "en": "An autoencoder spots unusual vibrations in readings from an accelerometer connected to an Arduino."
+    },
+    "categories": [
+      "ai",
+      "electronics"
+    ],
+    "url": "https://github.com/antonin-lfv/DataScience_IoT_projects/tree/main/Projets/Anomalies_vibratoires_accelerometre_AE_debruitage",
+    "image": "anomalie_detection.webp"
+  },
+  {
+    "title": {
+      "fr": "Farm Simulator",
+      "en": "Farm Simulator"
+    },
+    "description": {
+      "fr": "Un jeu de gestion agricole où la météo et les cours du marché influencent les choix de culture.",
+      "en": "A farming simulation where weather and market prices influence what you grow."
+    },
+    "categories": [
+      "software",
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/FarmerSimulator",
+    "image": "farmer_simulator.webp"
+  },
+  {
+    "title": {
+      "fr": "Graphiques avec Plotly",
+      "en": "Charting with Plotly"
+    },
+    "description": {
+      "fr": "Des exemples en Python pour apprendre à créer des graphiques interactifs avec Plotly.",
+      "en": "A set of Python examples for learning to build interactive charts with Plotly."
+    },
+    "categories": [
+      "tutorial"
+    ],
+    "url": "https://github.com/antonin-lfv/Plotly_tutorial/blob/main/README.md",
+    "image": "charts.webp"
+  },
+  {
+    "title": {
+      "fr": "Eliobot à la voix",
+      "en": "Voice-controlled Eliobot"
+    },
+    "description": {
+      "fr": "Le robot reconnaît les commandes vocales hors ligne grâce à TinySpeech, directement sur son ESP32.",
+      "en": "TinySpeech runs on the robot’s ESP32 to recognize voice commands offline."
+    },
+    "categories": [
+      "electronics",
+      "ai"
+    ],
+    "url": "https://github.com/antonin-lfv/ESP32-robot-piloting-with-TinySpeech",
+    "image": "eliobot.jpg"
+  },
+  {
+    "title": {
+      "fr": "Réseaux de neurones dynamiques",
+      "en": "Dynamic graph neural networks"
+    },
+    "description": {
+      "fr": "Une expérience pour regrouper des données à l’aide d’un réseau de neurones à graphe dynamique.",
+      "en": "An experiment in clustering data with a dynamic graph neural network."
+    },
+    "categories": [
+      "ai"
+    ],
+    "url": "https://github.com/antonin-lfv/Dynamic_graph_neural_network/blob/main/README.md",
+    "image": "dynamic_neural_network.webp"
+  },
+  {
+    "title": {
+      "fr": "Suivi des déformations",
+      "en": "Structural monitoring"
+    },
+    "description": {
+      "fr": "Un ESP32 mesure les mouvements d’une structure à l’aide d’un accéléromètre et d’un gyroscope.",
+      "en": "An ESP32 tracks structural movement using an accelerometer and a gyroscope."
+    },
+    "categories": [
+      "electronics"
+    ],
+    "url": "https://github.com/antonin-lfv/DataScience_IoT_projects/blob/main/Projets/Deformation_structure/README.md",
+    "image": "structural_monitoring.webp"
+  },
+  {
+    "title": {
+      "fr": "BasketBallCoach",
+      "en": "BasketBallCoach"
+    },
+    "description": {
+      "fr": "Un outil pour dessiner des systèmes de jeu et animer les déplacements des joueurs sur le terrain.",
+      "en": "A coaching tool to draw basketball plays and animate player movements on the court."
+    },
+    "categories": [
+      "software"
+    ],
+    "url": "https://github.com/antonin-lfv/BasketBallCoach",
+    "image": "basketball_animation.webp"
+  },
+  {
+    "title": {
+      "fr": "Préparation de données sans code",
+      "en": "No-code data preparation"
+    },
+    "description": {
+      "fr": "Une interface web pour préparer les données d’un modèle de machine learning sans écrire de code.",
+      "en": "A web app for preparing machine learning datasets without writing code."
+    },
+    "categories": [
+      "ai",
+      "software"
+    ],
+    "url": "https://github.com/antonin-lfv/Online_preprocessing_for_ML",
+    "image": "no_code_ai_platform.webp"
+  },
+  {
+    "title": {
+      "fr": "Débuter avec Arduino",
+      "en": "Getting started with Arduino"
+    },
+    "description": {
+      "fr": "Un tutoriel pour prendre en main une carte Arduino et écrire ses premiers programmes.",
+      "en": "A hands-on introduction to the Arduino board and your first programs."
+    },
+    "categories": [
+      "electronics",
+      "tutorial"
+    ],
+    "url": "https://github.com/antonin-lfv/Introduction-arduino",
+    "image": "arduino.webp"
+  },
+  {
+    "title": {
+      "fr": "ProCompta",
+      "en": "ProCompta"
+    },
+    "description": {
+      "fr": "Une application de bureau pour organiser ses pièces comptables en local.",
+      "en": "A desktop app for organizing accounting documents on your own computer."
+    },
+    "categories": [
+      "software"
+    ],
+    "url": "https://github.com/antonin-lfv/ProCompta",
+    "image": "procompta.webp"
+  },
+  {
+    "title": {
+      "fr": "Où trouver des données ?",
+      "en": "Where to find datasets"
+    },
+    "description": {
+      "fr": "Un répertoire de plateformes où chercher des jeux de données pour ses projets.",
+      "en": "A directory of platforms to search for datasets for your next project."
+    },
+    "categories": [
+      "tutorial"
+    ],
+    "url": "https://github.com/antonin-lfv/Gallery-of-Datasets/blob/main/README.md",
+    "image": "datasets_gallery.webp"
+  },
+  {
+    "title": {
+      "fr": "Simulation d’épidémie",
+      "en": "Epidemic simulation"
+    },
+    "description": {
+      "fr": "Une simulation pour observer comment un virus se propage dans une population.",
+      "en": "A simulation of how a virus spreads through a population."
+    },
+    "categories": [
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/simulation_virus_covid-19",
+    "image": "virus_simulation.webp"
+  },
+  {
+    "title": {
+      "fr": "Bonx Monsters",
+      "en": "Bonx Monsters"
+    },
+    "description": {
+      "fr": "Un jeu de cartes sur le web où l’on collectionne des monstres pour les faire combattre.",
+      "en": "A browser card game where you collect monsters and pit them against each other."
+    },
+    "categories": [
+      "software",
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/Bonx_monsters",
+    "image": "bonx_monster.webp"
+  },
+  {
+    "title": {
+      "fr": "Suivi des cours de bourse",
+      "en": "Stock price tracker"
+    },
+    "description": {
+      "fr": "Un tableau de bord en Streamlit et Plotly pour suivre les cours de bourse en temps réel.",
+      "en": "A Streamlit dashboard with interactive Plotly charts for tracking live stock prices."
+    },
+    "categories": [
+      "software",
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/DashBoard_stock_prices",
+    "image": "stock_prices.webp"
+  },
+  {
+    "title": {
+      "fr": "QuantumChain",
+      "en": "QuantumChain"
+    },
+    "description": {
+      "fr": "Une simulation de preuve de travail où les mineurs tentent d’ajouter le prochain bloc à la chaîne.",
+      "en": "A proof-of-work simulation where miners compete to add the next block to the chain."
+    },
+    "categories": [
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/QuantumChain",
+    "image": "blockchain.webp"
+  },
+  {
+    "title": {
+      "fr": "Parrot Wallet",
+      "en": "Parrot Wallet"
+    },
+    "description": {
+      "fr": "Un portefeuille fictif en Flask pour suivre la valeur de cryptomonnaies aux cours réels.",
+      "en": "A virtual wallet built with Flask that tracks a simulated portfolio using real crypto prices."
+    },
+    "categories": [
+      "software",
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/Parrot_wallet",
+    "image": "parrot_wallet.webp"
+  },
+  {
+    "title": {
+      "fr": "Crypto Platform",
+      "en": "Crypto Platform"
+    },
+    "description": {
+      "fr": "Un simulateur en ligne pour expérimenter les échanges de cryptomonnaies et de NFT.",
+      "en": "An online simulator for experimenting with cryptocurrency and NFT trading."
+    },
+    "categories": [
+      "software",
+      "other"
+    ],
+    "url": "https://github.com/antonin-lfv/CryptoPlatform",
+    "image": "crypto_platform.webp"
+  }
+]
