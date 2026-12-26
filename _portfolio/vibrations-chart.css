@@ -1,0 +1,191 @@
+.vibrations-chart {
+  --signal: #174f83;
+  --point: var(--signal);
+  container-type: inline-size;
+  font:
+    13px/1.45 "DM Sans",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.vibrations-title,
+.vibrations-controls,
+.vibrations-controls > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vibrations-title b,
+.vibrations-controls {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.vibrations-title span {
+  text-align: right;
+  text-wrap: balance;
+}
+.vibrations-title b {
+  white-space: nowrap;
+}
+.vibrations-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 4cqw, 30px);
+  margin: 20px 0 0;
+}
+.vibrations-panels .alarm {
+  --point: #ac431e;
+}
+.vibrations-panels strong,
+.vibrations-panels span {
+  display: block;
+  font-size: 14px;
+  font-weight: 660;
+  color: var(--point);
+  text-align: center;
+}
+.vibrations-panels span {
+  font-size: 13px;
+  text-align: right;
+}
+@container (min-width: 430px) {
+  .vibrations-panels span::before {
+    content: "Dernier point ";
+    font-weight: 450;
+    color: var(--dim);
+  }
+}
+.vibrations-panels svg {
+  display: block;
+  width: 100%;
+  height: 220px;
+  height: clamp(165px, 37cqw, 220px);
+  stroke: none;
+  fill: currentColor;
+  margin: 4px 0;
+}
+.vibrations-panels text {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.vibrations-axis {
+  text-align: center;
+  margin-top: 5px;
+}
+.vibrations-controls {
+  margin-top: 8px;
+}
+.vibrations-controls label {
+  min-width: 13ch;
+}
+.vibrations-controls b {
+  color: var(--signal);
+}
+.vibrations-controls > div {
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.vibrations-controls button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.vibrations-controls > div button {
+  font-size: 20px;
+}
+.vibrations-controls button:not(:disabled):hover {
+  color: var(--accent);
+}
+.vibrations-controls button:disabled {
+  color: var(--dim);
+  font-weight: 500;
+  cursor: default;
+}
+#vibrations-shift {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 44px;
+  cursor: pointer;
+  accent-color: var(--signal);
+  touch-action: pan-y;
+}
+#vibrations-shift:focus-visible {
+  outline-offset: 0;
+}
+#vibrations-reset {
+  min-width: 85px;
+  text-align: right;
+}
+@container (max-width: 460px) {
+  .vibrations-chart .vibrations-controls {
+    flex-wrap: wrap;
+    margin-top: 0;
+    gap: 0;
+  }
+  .vibrations-controls > div {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .vibrations-panels,
+  .vibrations-panels span {
+    font-size: 12px;
+  }
+  .vibrations-panels strong {
+    font-size: clamp(11px, 3.6cqw, 14px);
+  }
+  .vibrations-title,
+  .vibrations-title b {
+    font-size: 12px;
+  }
+}
+.vibrations-table {
+  overflow-x: auto;
+  margin: 28px 0;
+  font:
+    16px/1.5 "DM Sans",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.vibrations-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+.vibrations-table :is(td, th) {
+  padding: 10px 8px;
+  border-bottom: var(--hairline);
+  font-weight: 450;
+}
+.vibrations-table thead th {
+  vertical-align: bottom;
+  font-weight: 650;
+}
+.vibrations-table th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.vibrations-table :is(td, th):last-child {
+  padding-right: 0;
+}
+@media (max-width: 600px) {
+  .vibrations-table {
+    font-size: 14px;
+  }
+  .vibrations-table :is(td, th) {
+    padding: 9px 5px;
+  }
+}
+@media print {
+  .vibrations-chart img[hidden] {
+    display: block !important;
+  }
+  .vibrations-graph {
+    display: none;
+  }
+}

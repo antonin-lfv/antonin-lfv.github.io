@@ -9,4 +9,4 @@
 /assets/pdf/
 __pycache__/
 
-/publications/ecg/index.html
+/publications/*/index.html

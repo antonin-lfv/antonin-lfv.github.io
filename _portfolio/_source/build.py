@@ -31,7 +31,41 @@ FILTERS = {
     'software': ('Logiciels', 'Software'), 'tutorial': ('Tutoriels', 'Tutorials'), 'other': ('Autres', 'Other'),
 }
 FEATURED_PAPERS = ('tinyml', 'qmeans')
-READER_PAGE = 'publications/ecg'
+READERS = {
+    'ecg': {
+        'name': 'ECG', 'title': 'Générer des battements ECG avec un auto-encodeur variationnel',
+        'related': ('vibrations', 'tinyml'),
+        'toc': [('signal', 'Le signal ECG'), ('modele', 'Le modèle'), ('perte', 'La fonction de perte'),
+                ('architecture', 'L’architecture'), ('experience', 'L’expérience'),
+                ('variations', 'Les variations'), ('limites', 'Les limites')],
+    },
+    'vibrations': {
+        'name': 'Vibrations', 'title': 'Auto-encodeur de débruitage pour la détection d’anomalies vibratoires',
+        'related': ('ecg', 'tinyml'),
+        'toc': [('signal', 'Le montage'), ('modele', 'Le débruitage'), ('architecture', 'L’architecture'),
+                ('relecture', 'L’alerte'), ('experience', 'Les essais'), ('position', 'La position du pic'),
+                ('limites', 'Les limites')],
+    },
+    'simulation': {
+        'name': 'Simulation', 'title': 'Simulation épidémiologique et modèles à compartiments',
+        'related': ('ecg', 'ia-sante'),
+        'toc': [('individus', 'Le modèle Python'), ('parametres', 'Les paramètres'), ('effectifs', 'Les effectifs'),
+                ('sir', 'Le modèle SIR'), ('pic', 'Le pic d’infections'), ('sidr', 'Le modèle SIDR'),
+                ('comparaison', 'La comparaison'), ('conclusion', 'Conclusion')],
+    },
+    'qmeans': {
+        'name': 'Q-Means', 'title': 'Q-Means, une approche quantique du clustering',
+        'related': ('simulation', 'vibrations'), 'cover': 'figure-25.png',
+        'toc': [('kmeans', 'K-means'), ('quantique', 'Les qubits'), ('grover', 'Grover'),
+                ('distances', 'Les distances'), ('exemple', 'Le circuit en pratique'),
+                ('comparaison', 'La comparaison'), ('minimum', 'Le minimum'), ('qmeans', 'Q-Means'),
+                ('discussion', 'Discussion'), ('conclusion', 'Conclusion'), ('references', 'Références')],
+    },
+}
+
+
+def reader_path(key):
+    return 'publications/' + key
 
 
 def bilingual(fr, en):
@@ -68,16 +102,20 @@ def write_page(page, content, description, article_title=None):
         socials = f'<a href="{root}index.html">{bilingual("Retour à l’accueil", "Back home")}</a>'
     extra_head = ''
     if article_title:
+        key = page.split('/')[-1]
+        cover = READERS[key].get('cover', 'figure-1.png')
         extra_head = f'''
   <meta property="og:type" content="article">
   <meta property="og:title" content="{escape(article_title)}">
   <meta property="og:description" content="{escape(description)}">
   <meta property="og:url" content="{ORIGIN}/{page}/">
-  <meta property="og:image" content="{ORIGIN}/assets/ecg/figure-1.png">
+  <meta property="og:image" content="{ORIGIN}/assets/{key}/{cover}">
   <link rel="stylesheet" href="{root}reader.css">
-  <link rel="stylesheet" href="{root}ecg-chart.css">
-  <script defer src="{root}reader.js"></script>
-  <script defer src="{root}ecg-chart.js"></script>'''
+  <link rel="stylesheet" href="{root}{key}-chart.css">
+  <script defer src="{root}reader.js?v=2"></script>
+  <script defer src="{root}{key}-chart.js"></script>'''
+        if key == 'qmeans':
+            extra_head += f'\n  <link rel="stylesheet" href="{root}qmeans.css">'
     html = f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -95,7 +133,7 @@ def write_page(page, content, description, article_title=None):
   </script>
   <link rel="stylesheet" href="{root}style.css">
   <script defer src="{root}site.js"></script>
-  <script defer src="{root}analytics.js"></script>{extra_head}
+  <script defer src="{root}analytics.js?v=2"></script>{extra_head}
 </head>
 <body id="top">
 {ICONS}
@@ -171,11 +209,14 @@ def info(p):
 
 
 def article_preview(p):
-    return f'''      <a href="{paper_link(p)}" hreflang="fr">
+    web = p['id'] in READERS
+    url = route(reader_path(p['id'])) if web else paper_link(p)
+    action = bilingual('Lire l’article', 'Read in French') if web else 'PDF<span lang="en"> in French</span>'
+    return f'''      <a href="{url}" hreflang="fr">
         <div class="art paper-art">{paper_image(p, '')}</div>
-        <h3>{bilingual(**p['title'])}{icon('out')}</h3>
+        <h3>{bilingual(**p['title'])}{icon('right' if web else 'out')}</h3>
         <p>{bilingual(**p['description'])}</p>
-        <span class="meta">{info(p)} · PDF<span lang="en"> in French</span></span>
+        <span class="meta">{info(p)} · {action}</span>
       </a>'''
 
 
@@ -225,9 +266,9 @@ def paper_row(p, root='../'):
     url = paper_link(p, root)
     label = bilingual('Lire le PDF', 'Read PDF') + icon('out')
     suffix = '<span class="sr"> (PDF)</span>'
-    if p['id'] == 'ecg':
+    if p['id'] in READERS:
         extra = f'<a href="{url}" hreflang="fr">PDF{icon("out")}</a>'
-        url = root + route(READER_PAGE)
+        url = root + route(reader_path(p['id']))
         label = bilingual('Lire l’article', 'Read article') + icon('right')
         suffix = ''
     if 'medium' in p:
@@ -283,42 +324,66 @@ def contact():
     </div>'''
 
 
-def ecg_reader():
-    papers = {p['id']: p for p in PAPERS}
-    pdf = paper_link(papers['ecg'], '../../')
-    body = (SOURCE / 'ecg.html').read_text(encoding='utf-8')
+def ecg_chart():
     chart = (SOURCE / 'ecg-chart.html').read_text(encoding='utf-8')
     with (SOURCE / 'ecg-chart.csv').open() as f:
         traces = [list(map(float, row)) for row in csv.reader(f)]
     assert len(traces) == 30 and all(len(row) == 250 and row.index(max(row)) == 115 for row in traces)
     chart = chart.replace('__ECG_DATA__', json.dumps(traces, allow_nan=False, separators=(',', ':')))
+    return chart
+
+
+def webp_size(path):
+    # Les aperçus sont encodés en WebP sans perte (VP8L).
+    with path.open('rb') as f:
+        header = f.read(25)
+    if header[8:16] != b'WEBPVP8L' or header[20] != 47:
+        raise ValueError(f'Aperçu WebP invalide {path}')
+    bits = int.from_bytes(header[21:25], 'little')
+    return 1 + (bits & 16383), 1 + ((bits >> 14) & 16383)
+
+
+def reader(key, config):
+    papers = {p['id']: p for p in PAPERS}
+    article = papers[key]
+    name = config['name']
+    pdf = paper_link(article, '../../')
+    body = (SOURCE / f'{key}.html').read_text(encoding='utf-8')
+    byline = (SOURCE / 'byline.html').read_text(encoding='utf-8').format(year=article['year'])
+    assert body.count('{byline}') == 1
+    body = body.replace('{byline}', byline)
+    if key == 'ecg':
+        body = body.replace('{chart}', ecg_chart())
+    elif key == 'qmeans':
+        assert body.count('{interactive}') == 1
+        body = body.replace('{interactive}', (SOURCE / 'qmeans-chart.html').read_text(encoding='utf-8'))
     # Réserver la place des graphiques avant leur chargement et permettre leur lecture sans JS.
     def size_figure(match):
         src = match[1]
-        with (SITE / 'assets/ecg' / Path(src).name).open('rb') as f:
+        with (SITE / 'assets' / key / Path(src).name).open('rb') as f:
             w, h = struct.unpack('>II', f.read(24)[16:])
         return f'<img src="{src}" width="{w}" height="{h}"'
-    body = re.sub(r'<img\s+src="([^"]+\.png)"', size_figure, body)
-    sections = [
-        ('introduction', 'Introduction'), ('signal', 'Le signal ECG'), ('modele', 'Le modèle'),
-        ('perte', 'La fonction de perte'), ('architecture', 'L’architecture'),
-        ('experience', 'L’expérience'), ('variations', 'Les variations'), ('limites', 'Les limites'),
-    ]
-    toc = '\n'.join(f'<a href="#{key}">{text}</a>' for key, text in sections)
-    related = '\n'.join(paper_row(papers[key], '../../') for key in ('vibrations', 'tinyml'))
-    page_images = ''.join(
-        f'<img src="../../assets/ecg/page-{i}.webp" width="1550" height="2193" alt="ECG · Page {i}" loading="lazy">'
-        for i in range(1, papers['ecg']['pages'] + 1))
+    body = re.sub(r'<img\s+src="([^"]+\.png)"(?![^>]*\bwidth=)', size_figure, body)
+    sections = [('introduction', 'Introduction'), *config['toc']]
+    for anchor, _ in sections:
+        if f'id="{anchor}"' not in body:
+            raise ValueError(f'Ancre inconnue {key}#{anchor}')
+    toc = '\n'.join(f'<a href="#{anchor}">{text}</a>' for anchor, text in sections)
+    related = '\n'.join(paper_row(papers[item], '../../') for item in config['related'])
+    pages = []
+    for i in range(1, article['pages'] + 1):
+        path = f'assets/{key}/page-{i}.webp'
+        width, height = webp_size(SITE / path)
+        pages.append(f'<img src="../../{path}" width="{width}" height="{height}" alt="{name} · Page {i}" loading="lazy">')
     content = (SOURCE / 'reader.html').read_text(encoding='utf-8').format(
-        body=body, chart=chart, toc=toc, pdf=pdf, related=related, pages=page_images,
+        body=body, toc=toc, pdf=pdf, related=related, pages=''.join(pages), name=name,
         previous=bilingual('Page précédente', 'Previous page'), following=bilingual('Page suivante', 'Next page'),
         enlarge=bilingual('Agrandir', 'Zoom'), plus=icon('plus'),
         arrow=icon('right'), close=icon('close'), download=icon('download'),
         summary=bilingual('Sommaire', 'Contents'), back=bilingual('Tous les articles', 'All articles'),
         open_pdf=bilingual('Voir le PDF', 'View PDF'), save_pdf=bilingual('Télécharger le PDF', 'Download PDF'),
         also=bilingual('À lire aussi', 'Related articles'), dismiss=bilingual('Fermer', 'Close'))
-    write_page(READER_PAGE, content, papers['ecg']['description']['fr'],
-               article_title='Générer des battements ECG avec un auto-encodeur variationnel')
+    write_page(reader_path(key), content, article['description']['fr'], article_title=config['title'])
 
 
 def copy_assets():
@@ -330,9 +395,13 @@ def copy_assets():
     assets = {'mark.svg', 'dm-sans.ttf', 'OFL.txt', 'antonin.jpg'}
     assets.update(p['image'] for p in PROJECTS)
     assets.update(f'paper-{p["id"]}.webp' for p in PAPERS)
-    assets.update(f'ecg/figure-{i}.png' for i in range(1, 7))
-    assets.update(f'ecg/page-{i}.webp' for i in range(1, 9))
-    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js', 'reader.css', 'reader.js', 'ecg-chart.css', 'ecg-chart.js')]
+    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js', 'reader.css', 'reader.js', 'qmeans.css')]
+    for key, config in READERS.items():
+        folder = SITE / 'assets' / key
+        if not (folder / config.get('cover', 'figure-1.png')).is_file():
+            raise ValueError(f'Illustration manquante pour {key}')
+        files.extend(SITE / f'{key}-chart.{extension}' for extension in ('css', 'js'))
+        files.extend(path for path in sorted(folder.rglob('*')) if path.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.svg'))
     files.extend(SITE / 'assets' / name for name in sorted(assets))
     copies = [(src, DEST / src.relative_to(SITE)) for src in files]
     for paper in PAPERS:
@@ -352,7 +421,7 @@ def copy_assets():
 
 
 def write_index_files():
-    urls = [f'{ORIGIN}/{page}/' if page else ORIGIN + '/' for page in (*PAGES, READER_PAGE)]
+    urls = [f'{ORIGIN}/{page}/' if page else ORIGIN + '/' for page in (*PAGES, *map(reader_path, READERS))]
     entries = ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)
     (DEST / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -388,4 +457,5 @@ if __name__ == '__main__':
     write_page('projects', projects(), 'Les projets d’Antonin Lefevre en IA, électronique, développement logiciel et astrophotographie.')
     write_page('publications', publications(), 'Les articles techniques d’Antonin Lefevre sur le TinyML, QMeans, le traitement du signal et la simulation.')
     write_page('contact', contact(), 'Contacter Antonin Lefevre pour une formation technique, un projet ou une question sur un article.')
-    ecg_reader()
+    for key, config in READERS.items():
+        reader(key, config)

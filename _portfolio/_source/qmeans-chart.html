@@ -1,0 +1,48 @@
+<div class="bit-reading" id="exemple">
+  <h3>Comment lire les 4 096 mesures ?</h3>
+  <div class="bit-selector" role="group" aria-label="Choisir le point à étudier" hidden>
+    <button aria-pressed="false">Point p₁</button>
+    <button aria-pressed="true">Point p₂</button>
+    <button aria-pressed="false">Point p₃</button>
+  </div>
+  <table>
+    <caption class="sr">
+      Nombre de mesures de chaque suite de trois bits, dans l’ordre des points
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">p₁</th>
+        <th scope="col">p₂</th>
+        <th scope="col">p₃</th>
+        <th scope="col">Mesures</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>3 689</td>
+      </tr>
+      <tr>
+        <td>0</td>
+        <td>0</td>
+        <td>1</td>
+        <td>322</td>
+      </tr>
+      <tr>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+        <td>81</td>
+      </tr>
+      <tr>
+        <td>0</td>
+        <td>1</td>
+        <td>1</td>
+        <td>4</td>
+      </tr>
+    </tbody>
+  </table>
+  <output aria-live="polite">Pour p₂, le deuxième bit vaut 1 dans 81 + 4 = 85 mesures.</output>
+</div>

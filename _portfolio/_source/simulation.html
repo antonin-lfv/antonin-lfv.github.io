@@ -1,0 +1,608 @@
+<section id="introduction">
+  <h1>Simulation <mark>épidémiologique</mark> et modèles à compartiments</h1>
+  {byline}
+  <p class="lead">
+    Entre les étapes 5 et 6 de la simulation ci-dessous, 162 personnes sont contaminées. Pourtant, si l’on regarde la courbe orange, on compte 39
+    personnes infectées de moins. Comment expliquer cette différence ?
+  </p>
+  <figure id="figure-1" class="opening-chart">
+    <div class="simulation-chart">
+      <img
+        src="../../assets/simulation/figure-1.png"
+        alt="Les nouvelles infections culminent à l’étape 3 avec 519 cas. Le nombre d’infectés atteint son maximum à l’étape 5 avec 1 151 personnes."
+      />
+      <div class="simulation-graph" hidden="">
+        <div class="simulation-legend">
+          <span>Infectés <b id="sim-infected"></b></span>
+          <span>Nouvelles infections <b id="sim-entries"></b></span>
+        </div>
+        <svg
+          role="img"
+          aria-label="Nombre d’individus par étape. Les nouvelles infections culminent à l’étape 3 et les personnes infectées à l’étape 5."
+        ></svg>
+        <div class="simulation-controls">
+          <label for="simulation-step">Étape <b id="sim-index"></b> sur 20</label>
+          <input id="simulation-step" type="range" min="1" max="20" step="1" value="6" />
+          <span id="sim-balance"></span>
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>Figure 1.</strong> Simulation de 2 000 individus enregistrée avec Plotly. La courbe orange donne l’effectif des infectés à chaque étape.
+      La courbe bleue indique combien de personnes ont été contaminées depuis l’étape précédente. Ses valeurs sont calculées à partir des effectifs de
+      la simulation.
+    </figcaption>
+  </figure>
+  <p>
+    Ce projet a pour objectif de modéliser une épidémie et de simuler sa propagation au sein d’une population d’individus. On supposera qu’un individu
+    immunisé le reste durant toute la simulation.
+  </p>
+  <p>
+    Nous étudierons tout d’abord le modèle créé avec Python, dans lequel chaque individu est représenté par un point. Nous comparerons ensuite cette
+    simulation aux modèles mathématiques SIR et SIDR, qui appartiennent à la famille des modèles à compartiments et reposent sur des équations
+    différentielles.
+  </p>
+</section>
+<section id="individus">
+  <h2>Le modèle Python</h2>
+  <p class="lead">
+    Lors de la simulation, plusieurs paramètres entrent en jeu. Il y a tout d’abord le nombre d’individus dans la population. On choisira ici deux
+    populations, l’une de 2 000 individus et l’autre de 10 000.
+  </p>
+  <p>
+    Chaque individu est représenté par un point du plan. Au départ, on choisit au hasard un individu infecté. Tous les autres sont susceptibles d’être
+    contaminés. Les individus ne se déplacent pas au cours de la simulation.
+  </p>
+  <h3>Répartition de la population</h3>
+  <p>
+    La répartition des individus est donnée par le paramètre <code>variance_pop</code>. Plus ce nombre est grand, plus la population est étalée. Dans
+    la fonction <code>make_blobs</code>, ce paramètre correspond à l’écart type du nuage de points <a href="#ref-1">[1]</a>.
+  </p>
+  <figure id="figure-2">
+    <img
+      src="../../assets/simulation/figure-2.png"
+      alt="Au pas 20, le nuage de points compte 18 individus susceptibles en périphérie, 148 infectés, 1 272 immunisés et 562 décédés."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 2.</strong> Répartition des 2 000 individus à la dernière étape de la simulation de la figure 1. Chaque point reprend les
+      coordonnées et l’état enregistrés dans le fichier Plotly. Les deux axes ont la même échelle, en unités du modèle.
+    </figcaption>
+  </figure>
+  <h3>Rayon de contamination</h3>
+  <p>
+    Le paramètre <code>rayon_contamination</code> correspond à la distance en dessous de laquelle un individu infecté peut transmettre le virus à un
+    individu susceptible. On calcule donc la distance entre deux points du plan, de coordonnées (<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>)
+    et (<var>x</var><sub>2</sub>, <var>y</var><sub>2</sub>).
+  </p>
+  <div class="equation">
+    <math display="block">
+      <mi>d</mi><mo>=</mo>
+      <msqrt>
+        <msup
+          ><mrow
+            ><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub
+            ><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        >
+        <mo>+</mo>
+        <msup
+          ><mrow
+            ><mo>(</mo><msub><mi>y</mi><mn>2</mn></msub
+            ><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        > </msqrt
+      ><mo>.</mo>
+    </math>
+  </div>
+  <p>
+    Si les deux individus sont suffisamment proches, on effectue un tirage au sort. C’est à ce moment qu’intervient le paramètre que nous avons appelé
+    <em>infectiosité</em>.
+  </p>
+</section>
+<section id="parametres">
+  <h2>Les paramètres de la simulation</h2>
+  <p class="lead">
+    Faisons varier l’infectiosité et regardons tout d’abord ce qui se passe pour deux individus situés à l’intérieur du rayon de contamination.
+    Comment le programme décide-t-il si l’un va contaminer l’autre ?
+  </p>
+  <h3>Le tirage au sort</h3>
+  <p>
+    Dans la version de la simulation réalisée avec Plotly, on utilise la fonction suivante. Son argument <code>p</code> est ici la valeur de
+    l’infectiosité.
+  </p>
+  <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">chance_infecte</span>(p):
+    <span class="kw">return</span> rd.<span class="fn">randint</span>(<span class="num">0</span>, <span class="num">100</span>) &lt; <span class="fn">int</span>(p * <span class="num">100</span>)</code></pre>
+  <p>
+    Pour une valeur de 0,10, la condition est vérifiée si le nombre tiré est compris entre 0 et 9. On a donc dix possibilités sur 101, puisque la
+    fonction <code>randint</code> inclut les deux bornes <a href="#ref-2">[2]</a>.
+  </p>
+  <table class="simulation-table">
+    <caption class="sr">
+      Probabilité de transmission selon l’infectiosité
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Valeur du paramètre</th>
+        <th scope="col">Entiers acceptés</th>
+        <th scope="col">Probabilité par tirage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">0,10</th>
+        <td>0 à 9</td>
+        <td>10/101 ≈ 9,90 %</td>
+      </tr>
+      <tr>
+        <th scope="row">0,30</th>
+        <td>0 à 29</td>
+        <td>30/101 ≈ 29,70 %</td>
+      </tr>
+      <tr>
+        <th scope="row">0,70</th>
+        <td>0 à 69</td>
+        <td>70/101 ≈ 69,31 %</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Ce calcul concerne un seul tirage. Au cours d’une même étape, un individu peut se trouver dans le rayon de contamination de plusieurs personnes
+    infectées.
+  </p>
+  <h3>Guérison et décès</h3>
+  <p>
+    Chaque individu infecté le reste jusqu’à ce qu’il devienne immunisé ou qu’il décède. Dans le programme, on effectue d’abord les tirages de
+    transmission. Les nouveaux infectés ne peuvent à leur tour transmettre le virus qu’à l’étape suivante. On les inclut en revanche dès cette étape
+    dans le tirage qui détermine quels individus deviennent immunisés.
+  </p>
+  <p>
+    On effectue enfin le tirage des décès parmi ceux qui restent dans cette liste. Le paramètre de décès intervient donc à chaque étape. Il ne donne
+    pas directement la proportion des personnes infectées qui décéderont au cours de la simulation.
+  </p>
+  <h3>Mise en place d’un confinement</h3>
+  <p>
+    On peut simuler un confinement de la population en diminuant la dispersion des individus au sein de chaque groupe et en augmentant le nombre de
+    groupes distincts. Une autre possibilité étudiée dans le projet consiste à réduire le rayon de contamination et l’infectiosité dès que le nombre
+    d’infectés dépasse un seuil fixé au départ.
+  </p>
+</section>
+<section id="effectifs">
+  <h2>Évolution du nombre d’individus infectés</h2>
+  <p class="lead">
+    Reprenons l’exemple de la <a href="#figure-1">première figure</a>. À l’étape 5, on compte 1 151 individus infectés. Pour connaître l’effectif à
+    l’étape suivante, il faut tenir compte à la fois des personnes qui entrent dans ce groupe et de celles qui en sortent.
+  </p>
+  <table class="simulation-table">
+    <thead>
+      <tr>
+        <th scope="col">Population de 2 000 individus</th>
+        <th scope="col">Étape 5</th>
+        <th scope="col">Étape 6</th>
+        <th scope="col">Variation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Susceptibles</th>
+        <td>338</td>
+        <td>176</td>
+        <td>−162</td>
+      </tr>
+      <tr>
+        <th scope="row">Infectés</th>
+        <td>1 151</td>
+        <td>1 112</td>
+        <td>−39</td>
+      </tr>
+      <tr>
+        <th scope="row">Immunisés</th>
+        <td>349</td>
+        <td>489</td>
+        <td>+140</td>
+      </tr>
+      <tr>
+        <th scope="row">Décédés</th>
+        <td>162</td>
+        <td>223</td>
+        <td>+61</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Les 162 nouvelles infections correspondent à la diminution du nombre d’individus susceptibles. Durant le même intervalle, 140 personnes sont
+    devenues immunisées et 61 sont décédées. On retrouve bien le nombre d’infectés de l’étape 6.
+  </p>
+  <div class="equation">
+    <math display="block"> <mn>1 151</mn><mo>+</mo><mn>162</mn><mo>−</mo><mn>140</mn><mo>−</mo><mn>61</mn><mo>=</mo><mn>1 112</mn><mo>.</mo> </math>
+  </div>
+  <h3>Et pour une population de 10 000 individus ?</h3>
+  <p>
+    Intéressons-nous maintenant au nombre de nouvelles infections à chaque étape. On le compare au nombre d’individus qui quittent le groupe des
+    infectés pendant le même intervalle.
+  </p>
+  <figure id="figure-3">
+    <img
+      src="../../assets/simulation/figure-3.png"
+      alt="Les nouvelles infections culminent au pas 5 avec 2 074 entrées. Les sorties culminent au pas 7 à 922 et dépassent les entrées au pas 8."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 3.</strong> Seconde simulation du projet, enregistrée avec Plotly. À chaque pas, on calcule le nombre de nouvelles infections par
+      différence des effectifs susceptibles et le nombre de sorties en additionnant les nouveaux immunisés et les nouveaux décès.
+    </figcaption>
+  </figure>
+  <p>
+    À l’étape 5, on observe le plus grand nombre de nouvelles infections, soit 2 074. Le nombre d’infectés continue pourtant d’augmenter jusqu’à
+    l’étape 7, où il atteint 5 512. À l’étape 8, on compte 602 entrées pour 859 sorties. L’effectif diminue alors de 257 personnes.
+  </p>
+  <aside class="note">
+    <h3>Lecture de l’axe horizontal</h3>
+    <p>Un pas correspond à une exécution de la boucle du programme. Dans les modèles mathématiques qui suivent, le temps est exprimé en jours.</p>
+  </aside>
+</section>
+<section id="sir">
+  <h2>Le modèle SIR</h2>
+  <p class="lead">
+    Le modèle SIR est un modèle mathématique déterministe à compartiments permettant de simuler de façon simplifiée l’évolution d’une population face
+    à une épidémie <a href="#ref-3">[3]</a>.
+  </p>
+  <p>
+    Dans ce modèle, la population est divisée en trois catégories. On note <var>S</var>(<var>t</var>) le nombre d’individus susceptibles d’être
+    contaminés, <var>I</var>(<var>t</var>) le nombre d’individus infectés et contagieux et <var>R</var>(<var>t</var>) le nombre d’individus retirés
+    (<em>removed</em>), c’est-à-dire ceux qui ne peuvent plus transmettre le virus.
+  </p>
+  <figure id="figure-4">
+    <img
+      src="../../assets/simulation/figure-4.png"
+      alt="Les susceptibles S deviennent infectés I au rythme βSI/N. Les infectés rejoignent ensuite les retirés R au rythme λI."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 4.</strong> Représentation du modèle SIR. Les flèches indiquent le sens des passages d’un compartiment à l’autre. Les expressions
+      au-dessus des flèches donnent le nombre de passages par unité de temps.
+    </figcaption>
+  </figure>
+  <h3>Modélisation mathématique</h3>
+  <p>
+    On note <var>β</var> le taux de transmission et <var>λ</var> le taux de retrait. Dans ces équations, le temps est exprimé en jours et les deux
+    taux en jour<sup>−1</sup>. Soit <var>N</var> le nombre d’individus dans la population. Les équations différentielles qui régissent le modèle
+    s’écrivent
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mtable
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>S</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mo>−</mo><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>−</mo><mi>λ</mi><mi>I</mi><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd><mi>λ</mi><mi>I</mi><mo>.</mo></mtd></mtr
+        ></mtable
+      ></math
+    >
+  </div>
+  <p>
+    La première équation traduit la diminution du nombre d’individus susceptibles. En effet, dans le modèle où l’on se place, les personnes infectées
+    ne peuvent pas redevenir susceptibles. La dernière équation donne la vitesse à laquelle les individus quittent le groupe des infectés.
+  </p>
+  <p>
+    On retrouve dans la deuxième équation le calcul fait dans la simulation individuelle. Le terme <var>β</var> <var>S</var> <var>I</var> / <var
+      >N</var
+    >
+    représente les entrées par unité de temps et <var>λ</var> <var>I</var> les sorties. Le nombre d’infectés diminue lorsque les sorties deviennent
+    plus nombreuses que les entrées.
+  </p>
+  <h3>Conservation de l’effectif</h3>
+  <p>On remarque que les termes se compensent lorsqu’on additionne les trois équations.</p>
+  <div class="equation">
+    <math display="block"
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>S</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>+</mo
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>+</mo
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>=</mo><mn>0</mn><mo>.</mo></math
+    >
+  </div>
+  <p>La somme des trois effectifs reste donc constante au cours du temps.</p>
+  <div class="equation">
+    <math display="block"
+      ><mi>S</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>I</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>R</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>=</mo><mi>N</mi><mo>.</mo></math
+    >
+  </div>
+</section>
+<section id="pic">
+  <h2>À quel moment atteint-on le pic ?</h2>
+  <p class="lead">
+    Dans ce projet, aucun individu n’est immunisé à l’instant initial et une seule personne est infectée. Le vecteur des effectifs à l’instant
+    <var>t</var> = 0 est donc (<var>N</var> − 1, 1, 0).
+  </p>
+  <p>
+    On définit le nombre de reproduction de base <var>ℛ</var><sub>0</sub> = <var>β</var> / <var>λ</var>. Dans ce modèle, il représente le nombre moyen
+    de personnes qu’un individu infecté contaminerait au cours de sa période infectieuse dans une population entièrement susceptible.
+  </p>
+  <p>Si l’on factorise la deuxième équation par <var>λ</var> <var>I</var>, on obtient</p>
+  <div class="equation">
+    <math display="block"
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>=</mo><mi>λ</mi><mi>I</mi
+      ><mrow
+        ><mo>(</mo><msub><mi>ℛ</mi><mn>0</mn></msub
+        ><mfrac><mi>S</mi><mi>N</mi></mfrac
+        ><mo>−</mo><mn>1</mn><mo>)</mo></mrow
+      ><mo>.</mo></math
+    >
+  </div>
+  <p>
+    Tant que <var>I</var> &gt; 0, le signe de cette dérivée dépend de la proportion d’individus encore susceptibles d’être contaminés. Si <var>ℛ</var
+    ><sub>0</sub> <var>S</var> / <var>N</var> &gt; 1, le nombre d’infectés augmente. Lorsqu’on passe en dessous de 1, il diminue.
+  </p>
+  <h3>Application numérique</h3>
+  <p>
+    Reprenons les paramètres du programme <code>modele_SIR.py</code>. Pour une population de 10 000 individus, on a <var>β</var> = 0,6 et
+    <var>λ</var> = 1 / 7 par jour. Le nombre de reproduction de base vaut alors 4,2. Au maximum de la courbe des infectés, il reste
+    <var>N</var> / <var>ℛ</var><sub>0</sub>, soit environ 2 381 individus susceptibles.
+  </p>
+  <figure id="figure-5">
+    <img
+      src="../../assets/simulation/figure-5.png"
+      alt="Le nombre d’infectés augmente jusqu’au voisinage du jour 23, puis diminue. Le nombre de retirés approche 10 000 au jour 90."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 5.</strong> Modèle SIR recalculé avec les paramètres du projet. Sur les 90 instants de la grille de calcul entre les jours 0 et
+      90, l’effectif infecté le plus élevé est d’environ 4 198 individus, à <var>t</var> ≈ 23,26 jours.
+    </figcaption>
+  </figure>
+  <aside class="note">
+    <h3>Le cas limite</h3>
+    <p>
+      Si <var>ℛ</var><sub>0</sub> = 1, la quantité <var>ℛ</var><sub>0</sub> <var>S</var> / <var>N</var> ne peut pas dépasser 1. Avec un individu déjà
+      infecté au départ, on a même <var>S</var>(0) &lt; <var>N</var>. Le nombre d’infectés diminue alors dès le début.
+    </p>
+  </aside>
+</section>
+<section id="sidr">
+  <h2>Le modèle SIDR</h2>
+  <p class="lead">
+    Ce modèle, tout comme le modèle SIR, appartient à la famille des modèles à compartiments en épidémiologie. On découpe cette fois-ci la population
+    en quatre catégories afin de distinguer les personnes décédées des personnes rétablies.
+  </p>
+  <p>
+    On note <var>D</var>(<var>t</var>) le nombre cumulé d’individus décédés et <var>R</var>(<var>t</var>) le nombre d’individus rétablis. Les
+    notations <var>S</var>(<var>t</var>) et <var>I</var>(<var>t</var>) restent les mêmes. Les personnes décédées restent comptabilisées dans la
+    population initiale. On a donc, pour tout <var>t</var>,
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mi>S</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>I</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>D</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>R</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>=</mo><mi>N</mi><mo>.</mo></math
+    >
+  </div>
+  <h3>Modélisation mathématique</h3>
+  <p>
+    Le taux de transmission est toujours noté <var>β</var>. On introduit deux taux de sortie du compartiment des infectés, <var>θ</var> pour les décès
+    et <var>μ</var> pour les guérisons. Les équations qui régissent ce modèle sont alors
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mtable
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>S</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mo>−</mo><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>−</mo><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><mi>θ</mi><mo>)</mo></mrow
+            ><mi>I</mi><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>D</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd><mi>θ</mi><mi>I</mi><mo>,</mo></mtd></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd><mi>μ</mi><mi>I</mi><mo>.</mo></mtd></mtr
+        ></mtable
+      ></math
+    >
+  </div>
+  <p>
+    Pour connaître la variation du nombre de personnes décédées ou rétablies par unité de temps, on fait simplement le produit du coefficient
+    correspondant et de l’effectif infecté à l’instant <var>t</var>.
+  </p>
+  <figure id="figure-6">
+    <img
+      src="../../assets/simulation/figure-6.png"
+      alt="Les infectés atteignent un pic voisin de 565. Au jour 90, on compte environ 3 810 rétablis et 1 769 décès cumulés."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 6.</strong> Modèle SIDR recalculé à partir de <code>modele_SIDR.py</code>, avec 10 000 individus, <var>β</var> = 0,6,
+      <var>μ</var> = 0,28 et <var>θ</var> = 0,13 par jour. Le maximum de la courbe orange sur la grille de calcul est d’environ 565 individus.
+    </figcaption>
+  </figure>
+  <p>
+    À la fin des 90 jours, le modèle donne environ 3 810 personnes rétablies et 1 769 décès cumulés. Dans cet exemple, les deux courbes sont
+    proportionnelles car leurs valeurs initiales sont nulles et les taux de sortie sont constants.
+  </p>
+</section>
+<section id="comparaison">
+  <h2>Comparaison des modèles</h2>
+  <p class="lead">
+    Comparons maintenant le modèle mathématique SIR et le modèle créé avec Python. Reprenons pour cela une population de 10 000 individus, dont un
+    seul est infecté au départ.
+  </p>
+  <p>
+    Dans le modèle individuel, on calcule les distances entre les personnes. Deux individus assez éloignés l’un de l’autre ne peuvent pas se
+    contaminer directement. Dans le modèle SIR, on ne dispose plus des coordonnées des individus. Le nombre de nouveaux cas par unité de temps dépend
+    des effectifs <var>S</var> et <var>I</var> et du taux de transmission <var>β</var>.
+  </p>
+  <figure id="figure-7">
+    <img
+      src="../../assets/simulation/figure-7.png"
+      alt="La simulation individuelle atteint 5 512 infectés au pas 7. Les pics des modèles SIR et SIDR sont respectivement proches de 4 198 et 565."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 7.</strong> À gauche, l’effectif des infectés enregistré dans la simulation individuelle. À droite, les effectifs calculés avec
+      les modèles SIR et SIDR des figures 5 et 6. Les deux graphiques ont la même échelle verticale. L’axe horizontal est propre à chaque modèle.
+    </figcaption>
+  </figure>
+  <p>
+    Dans la simulation individuelle, le nombre d’infectés augmente rapidement pour arriver à son maximum au pas 7, puis diminue. Le programme s’arrête
+    au pas 21, alors que 728 personnes sont encore infectées. Une fois dix relevés enregistrés, la boucle s’arrête dès que le nombre d’infectés est
+    inférieur ou égal à 8 % de la population.
+  </p>
+  <h3>Comparaison SIR et SIDR</h3>
+  <p>
+    Intéressons-nous maintenant à la différence de hauteur entre les deux pics du graphique de droite. Dans les deux programmes, <var>β</var> vaut 0,6
+    par jour. En revanche, le taux de retrait vaut 1 / 7 par jour dans le premier et 0,28 + 0,13 = 0,41 par jour dans le second.
+  </p>
+  <p>
+    Que se passe-t-il si l’on choisit <var>λ</var> = <var>μ</var> + <var>θ</var> ? En additionnant les deux dernières équations du modèle SIDR, on
+    obtient
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mfrac
+        ><mrow
+          ><mi mathvariant="normal">d</mi><mrow><mo>(</mo><mi>D</mi><mo>+</mo><mi>R</mi><mo>)</mo></mrow></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>=</mo><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><mi>θ</mi><mo>)</mo></mrow
+      ><mi>I</mi><mo>=</mo><mi>λ</mi><mi>I</mi><mo>.</mo></math
+    >
+  </div>
+  <p>
+    On retrouve ainsi les trois équations du modèle SIR. Si l’on prend <var>λ</var> = 0,41 par jour dans le premier programme, en gardant les mêmes
+    conditions initiales et le même taux de transmission, les deux courbes des infectés se superposent. Distinguer les décès des guérisons permet de
+    suivre ces deux effectifs séparément.
+  </p>
+</section>
+<section id="conclusion">
+  <h2>Conclusion</h2>
+  <p class="lead">
+    Dans la première simulation, on compte le plus grand nombre de nouvelles infections à l’étape 3. Il faut attendre deux étapes de plus pour que le
+    nombre d’individus infectés atteigne son maximum.
+  </p>
+  <p>
+    On peut donc avoir de nouvelles infections à chaque étape et observer en même temps une diminution du nombre de personnes infectées. C’est le cas
+    entre les étapes 5 et 6. Il y a bien eu 162 nouvelles infections, mais 201 personnes ont quitté le groupe des infectés durant le même intervalle.
+  </p>
+  <p>
+    On retrouve cette différence entre les entrées et les sorties dans les deux modèles mathématiques. Le modèle individuel permet également de
+    visualiser la répartition des individus dans le plan et de suivre, d’une étape à l’autre, l’évolution des effectifs de chaque catégorie.
+  </p>
+  <h3>Limites de la simulation</h3>
+  <p>
+    Ces modélisations ne prennent pas en compte certains facteurs, tels que la vaccination, la mise en quarantaine des individus dès qu’ils sont
+    infectés ou encore le déplacement des individus dans la population. On suppose également qu’une personne rétablie reste immunisée pendant toute la
+    durée de la simulation.
+  </p>
+  <p>
+    Dans le modèle individuel, le choix du premier individu infecté se fait au hasard. Même si l’on conserve les mêmes paramètres, le nombre de
+    personnes situées à proximité de ce premier individu peut donc varier d’une simulation à l’autre.
+  </p>
+  <p>
+    Les deux simulations présentées ici illustrent le fonctionnement du programme. Tous les effectifs de cet article sont simulés. Ils ne constituent
+    pas une estimation du nombre de cas ou de décès d’une épidémie réelle.
+  </p>
+  <aside class="note">
+    <h3>Origine des graphiques</h3>
+    <p>
+      Les figures 1 à 3 reprennent les données de deux simulations enregistrées avec Plotly en octobre 2022. La figure 4 représente les équations du
+      modèle SIR. Les figures 5 et 6 reprennent les paramètres des programmes Python du projet. La figure 7 rapproche ces résultats pour une même
+      taille de population. Les tableaux de données et le script de vérification accompagnent les sources de l’article.
+    </p>
+  </aside>
+  <h3 id="references">Références</h3>
+  <ol class="references">
+    <li id="ref-1">
+      scikit-learn, <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_blobs.html">sklearn.datasets.make_blobs</a>.
+    </li>
+    <li id="ref-2">
+      Python Software Foundation,
+      <a href="https://docs.python.org/fr/3/library/random.html#random.randint">Génération de nombres pseudo-aléatoires, fonction random.randint</a>.
+    </li>
+    <li id="ref-3">
+      W. O. Kermack et A. G. McKendrick, <a href="https://doi.org/10.1098/rspa.1927.0118">A contribution to the mathematical theory of epidemics</a>,
+      <em>Proceedings of the Royal Society of London. Series A</em>, vol. 115, nᵒ 772, p. 700–721, 1927.
+    </li>
+  </ol>
+</section>
