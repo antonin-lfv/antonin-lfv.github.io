@@ -54,8 +54,15 @@
 <dialog id="viewer" aria-labelledby="viewer-label">
   <div class="viewer-actions">
     <strong id="viewer-label"></strong>
+    <div class="page-controls" hidden>
+      <button id="prev-page">{arrow}<span class="sr">{previous}</span></button>
+      <output id="page-counter"></output>
+      <button id="next-page">{arrow}<span class="sr">{following}</span></button>
+      <button id="zoom-page" aria-pressed="false">{plus}<span class="sr">{enlarge}</span></button>
+    </div>
     <a href="{pdf}" download="ECG-Antonin-Lefevre.pdf">{download}<span>{save_pdf}</span></a>
     <button id="dismiss">{close}<span class="sr">{dismiss}</span></button>
   </div>
-  <div class="viewer-content"></div>
+  <div class="viewer-content" tabindex="0"></div>
+  <template id="pdf-pages">{pages}</template>
 </dialog>

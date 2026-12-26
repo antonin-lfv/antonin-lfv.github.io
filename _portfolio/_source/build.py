@@ -306,8 +306,13 @@ def ecg_reader():
     ]
     toc = '\n'.join(f'<a href="#{key}">{text}</a>' for key, text in sections)
     related = '\n'.join(paper_row(papers[key], '../../') for key in ('vibrations', 'tinyml'))
+    page_images = ''.join(
+        f'<img src="../../assets/ecg/page-{i}.webp" width="1550" height="2193" alt="ECG · Page {i}" loading="lazy">'
+        for i in range(1, papers['ecg']['pages'] + 1))
     content = (SOURCE / 'reader.html').read_text(encoding='utf-8').format(
-        body=body, chart=chart, toc=toc, pdf=pdf, related=related,
+        body=body, chart=chart, toc=toc, pdf=pdf, related=related, pages=page_images,
+        previous=bilingual('Page précédente', 'Previous page'), following=bilingual('Page suivante', 'Next page'),
+        enlarge=bilingual('Agrandir', 'Zoom'), plus=icon('plus'),
         arrow=icon('right'), close=icon('close'), download=icon('download'),
         summary=bilingual('Sommaire', 'Contents'), back=bilingual('Tous les articles', 'All articles'),
         open_pdf=bilingual('Voir le PDF', 'View PDF'), save_pdf=bilingual('Télécharger le PDF', 'Download PDF'),
@@ -326,6 +331,7 @@ def copy_assets():
     assets.update(p['image'] for p in PROJECTS)
     assets.update(f'paper-{p["id"]}.webp' for p in PAPERS)
     assets.update(f'ecg/figure-{i}.png' for i in range(1, 7))
+    assets.update(f'ecg/page-{i}.webp' for i in range(1, 9))
     files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js', 'reader.css', 'reader.js', 'ecg-chart.css', 'ecg-chart.js')]
     files.extend(SITE / 'assets' / name for name in sorted(assets))
     copies = [(src, DEST / src.relative_to(SITE)) for src in files]

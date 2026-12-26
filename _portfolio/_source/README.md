@@ -24,10 +24,11 @@ La commande `python3 _portfolio/_source/build.py --output _site` produit le site
 
 ## Lecture de l’ECG
 
-La fiche ECG du catalogue mène à [la version web](../publications/ecg/index.html). L’adresse du PDF et les autres articles restent inchangés. Le texte en français provient du Typst validé. La langue du site modifie les commandes et la navigation. Sur ordinateur, le PDF s’ouvre au-dessus de la page si le navigateur dispose d’un lecteur intégré. Sur écran tactile ou en l’absence de lecteur intégré, le lien ouvre directement le fichier.
+La fiche ECG du catalogue mène à [la version web](../publications/ecg/index.html). L’adresse du PDF et les autres articles restent inchangés. Le texte en français provient du Typst validé. La langue du site modifie les commandes et la navigation. Le bouton « Voir le PDF » affiche les huit pages dans une fenêtre de lecture. Le lien de téléchargement donne le fichier original. Sans JavaScript, le bouton ouvre directement le PDF.
 
 - Les gabarits `_source/reader.html` et `_source/ecg.html` contiennent l’introduction, la navigation et les sept sections. Les figures proviennent des sources Typst de la même édition.
 - `_source/ecg-chart.csv` contient les trente premières lignes de données de `figures/signaux.csv` du projet ECG, sans la colonne de numéro du tirage ni l’en-tête. Le script de construction vérifie les dimensions et la position des maxima. Les valeurs sont incluses dans le HTML pour que le graphique soit utilisable hors ligne.
+- Pour reproduire les huit aperçus du PDF, utiliser `pdftocairo -png -scale-to-x 1550 -scale-to-y -1 ECG.pdf page` et convertir chaque fichier PNG avec `cwebp -lossless`. Ranger les images dans `assets/ecg/page-1.webp` à `page-8.webp`. Elles sont chargées à l’ouverture de la fenêtre.
 - En cas de révision, mettre à jour le texte, les figures, les données et le PDF ensemble. Contrôler le sommaire, le curseur, le téléchargement et le retour au catalogue en français et en anglais.
 
 ## Mesure d’audience
