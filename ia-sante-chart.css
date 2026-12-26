@@ -1,0 +1,127 @@
+.referral {
+  --ref-label: 7.4em;
+  --ref-value: 4.2em;
+  --ref-gap: clamp(6px, 2vw, 15px);
+  --ref-blue: #194f80;
+  font:
+    15px/1.45 "DM Sans",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.referral-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: min(100%, 380px);
+  gap: 4px;
+  padding: 4px;
+  background: #f3f1ec;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+.referral-controls button {
+  min-height: 44px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.referral-controls button:hover {
+  color: var(--accent);
+}
+.referral-controls button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+.referral-title {
+  display: block;
+  max-width: 46ch;
+  font-size: 1.24em;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.referral-set {
+  margin-top: 24px;
+}
+.referral-set strong {
+  display: block;
+  font-size: 1.06em;
+  font-weight: 660;
+  margin-bottom: 5px;
+}
+.referral-row {
+  display: grid;
+  grid-template-columns: var(--ref-label) 1fr var(--ref-value);
+  align-items: center;
+  gap: var(--ref-gap);
+  padding-block: 4px;
+  color: var(--dim);
+  --series: #837e75;
+}
+.referral-row:last-child {
+  --series: var(--ref-blue);
+  color: var(--ref-blue);
+}
+.referral-row b {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 680;
+}
+.referral-track {
+  display: block;
+  position: relative;
+  background: #f0eeea;
+  height: 15px;
+  border-radius: 3px;
+}
+.referral-track i {
+  display: block;
+  height: 100%;
+  background: var(--series);
+  border-radius: inherit;
+}
+.referral-scale {
+  position: relative;
+  margin: 4px calc(var(--ref-value) + var(--ref-gap)) 0 calc(var(--ref-label) + var(--ref-gap));
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+}
+.referral-scale span {
+  font-size: 0.85em;
+}
+.referral-scale span:nth-child(2) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .referral-track i {
+    transition: width 0.28s var(--ease);
+  }
+}
+@media (max-width: 600px) {
+  .referral {
+    font-size: 13px;
+    --ref-label: 6.8em;
+    --ref-value: 3.85em;
+  }
+  .referral-title {
+    font-size: 1.28em;
+    min-height: 3.96em;
+  }
+  .referral-track {
+    height: 12px;
+  }
+}
+@media print {
+  .referral-controls {
+    display: none;
+  }
+  .referral-track {
+    print-color-adjust: exact;
+  }
+}
