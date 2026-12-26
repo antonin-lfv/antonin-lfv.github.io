@@ -526,10 +526,17 @@ loss = (err + kl).<span class="fn">mean</span>()</code></pre>
 <dialog id="viewer" aria-labelledby="viewer-label">
   <div class="viewer-actions">
     <strong id="viewer-label"></strong>
+    <div class="page-controls" hidden>
+      <button id="prev-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page précédente</span><span lang="en">Previous page</span></span></button>
+      <output id="page-counter"></output>
+      <button id="next-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page suivante</span><span lang="en">Next page</span></span></button>
+      <button id="zoom-page" aria-pressed="false"><svg aria-hidden="true"><use href="#plus"/></svg><span class="sr"><span lang="fr">Agrandir</span><span lang="en">Zoom</span></span></button>
+    </div>
     <a href="../../assets/pdf/Auto_Encodeur_variationnel_pour_la_generation_delectrocardiogrammes.pdf" download="ECG-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
     <button id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg><span class="sr"><span lang="fr">Fermer</span><span lang="en">Close</span></span></button>
   </div>
-  <div class="viewer-content"></div>
+  <div class="viewer-content" tabindex="0"></div>
+  <template id="pdf-pages"><img src="../../assets/ecg/page-1.webp" width="1550" height="2193" alt="ECG · Page 1" loading="lazy"><img src="../../assets/ecg/page-2.webp" width="1550" height="2193" alt="ECG · Page 2" loading="lazy"><img src="../../assets/ecg/page-3.webp" width="1550" height="2193" alt="ECG · Page 3" loading="lazy"><img src="../../assets/ecg/page-4.webp" width="1550" height="2193" alt="ECG · Page 4" loading="lazy"><img src="../../assets/ecg/page-5.webp" width="1550" height="2193" alt="ECG · Page 5" loading="lazy"><img src="../../assets/ecg/page-6.webp" width="1550" height="2193" alt="ECG · Page 6" loading="lazy"><img src="../../assets/ecg/page-7.webp" width="1550" height="2193" alt="ECG · Page 7" loading="lazy"><img src="../../assets/ecg/page-8.webp" width="1550" height="2193" alt="ECG · Page 8" loading="lazy"></template>
 </dialog>
 
   </main>

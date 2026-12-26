@@ -51,25 +51,67 @@
   const download = viewer.querySelector("a");
   function show(node, title, isPdf) {
     label.textContent = title;
-    download.hidden = !isPdf;
+    download.hidden = controls.hidden = !isPdf;
+    content.classList.remove("expanded");
+    zoom.setAttribute("aria-pressed", "false");
+    viewer.classList.toggle("show-pages", isPdf);
     content.replaceChildren(node);
     viewer.showModal();
-    content.scrollLeft = Math.max(0, (content.scrollWidth - content.clientWidth) / 2);
+    content.scrollTo(Math.max(0, (content.scrollWidth - content.clientWidth) / 2), 0);
   }
   viewer.querySelector("#dismiss").addEventListener("click", () => viewer.close());
   viewer.addEventListener("close", () => content.replaceChildren());
   viewer.addEventListener("click", (event) => {
     if (event.target === viewer) viewer.close();
   });
-  // Les navigateurs mobiles affichent parfois uniquement la première page dans un cadre.
+  // L’aperçu reprend les pages du PDF, même dans un navigateur sans lecteur intégré.
+  const controls = viewer.querySelector(".page-controls");
+  const count = document.getElementById("page-counter");
+  const zoom = document.getElementById("zoom-page");
+  const prev = document.getElementById("prev-page");
+  const next = document.getElementById("next-page");
+  let pages = [],
+    current = 0;
+  function pageNumber() {
+    if (controls.hidden || !viewer.open) return;
+    const edge = content.getBoundingClientRect().top + content.clientHeight / 2;
+    current = pages.reduce((n, page, index) => (page.getBoundingClientRect().top <= edge ? index : n), 0);
+    const text = current + 1 + " / " + pages.length;
+    if (count.textContent !== text) count.textContent = text;
+    prev.disabled = current === 0;
+    next.disabled = current === pages.length - 1;
+  }
+  function turn(delta) {
+    const page = pages[current + delta];
+    if (page) content.scrollTo((content.scrollWidth - content.clientWidth) / 2, page.offsetTop - content.offsetTop);
+    pageNumber();
+  }
+  prev.addEventListener("click", () => turn(-1));
+  next.addEventListener("click", () => turn(1));
+  content.addEventListener("scroll", pageNumber, { passive: true });
+  addEventListener("resize", pageNumber);
+  viewer.addEventListener("keydown", (event) => {
+    if (controls.hidden) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      turn(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  zoom.addEventListener("click", () => {
+    const center = (content.scrollTop + content.clientHeight / 2) / content.scrollHeight;
+    zoom.setAttribute("aria-pressed", String(content.classList.toggle("expanded")));
+    content.scrollTo((content.scrollWidth - content.clientWidth) / 2, center * content.scrollHeight - content.clientHeight / 2);
+    pageNumber();
+  });
+  pdf.setAttribute("aria-haspopup", "dialog");
   pdf.addEventListener("click", (event) => {
-    if (!navigator.pdfViewerEnabled || matchMedia("(pointer: coarse)").matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-      return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const frame = document.createElement("iframe");
-    frame.src = pdf.href + "#view=FitH";
-    frame.title = document.querySelector(".paper h1").textContent;
-    show(frame, "ECG · PDF", true);
+    const images = document.getElementById("pdf-pages").content.cloneNode(true);
+    pages = Array.from(images.querySelectorAll("img"));
+    show(images, "ECG · PDF", true);
+    pageNumber();
+    content.focus({ preventScroll: true });
   });
   for (const img of document.querySelectorAll(".paper figure > img")) {
     const button = document.createElement("button");
