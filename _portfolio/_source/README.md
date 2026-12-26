@@ -6,7 +6,7 @@ Dans l’archive autonome, ouvrir `index.html` à la racine du dossier. Les quat
 
 - `_source/home.html` contient la présentation dans les deux langues.
 - `_source/projects.json` reprend les projets du dépôt. Les deux premiers figurent sur l’accueil. Les deux projets Eliobot utilisent le même fichier `assets/eliobot.jpg`.
-- `_source/articles.json` distingue les six articles retenus et les quatre archives. Les couvertures reproduisent les premières pages des PDF. Les éditions révisées de l’ECG, des vibrations et de la simulation remplacent les fichiers d’origine à leurs adresses habituelles.
+- `_source/articles.json` distingue les six articles retenus et les quatre archives. Les couvertures reproduisent les premières pages des PDF. Les six éditions révisées conservent leurs adresses habituelles.
 - `_source/build.py` définit la sélection d’articles de l’accueil dans `FEATURED_PAPERS`, les coordonnées et les éléments communs aux pages.
 - `style.css` et `site.js` sont partagés par les quatre pages.
 
