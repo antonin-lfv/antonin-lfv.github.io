@@ -1,0 +1,371 @@
+<section id="signal">
+  <h2>Que représente un tracé ?</h2>
+  <p class="lead">
+    Dans l’application, chaque colonne du fichier CSV contient 250 valeurs. Pour comprendre pourquoi les pics se superposent, il faut d’abord regarder
+    comment le code découpe un enregistrement.
+  </p>
+  <p>
+    Un électrocardiogramme enregistre l’activité électrique du cœur au cours du temps <a href="#ref-1">[1]</a>. Ici, je travaille sur une fenêtre
+    autour d’un battement. Le projet utilise la position annotée du pic R comme point de repère. Pour une fenêtre complète, il extrait les
+    échantillons d’indices <var>r</var> − 115 à <var>r</var> + 134 inclus, où <var>r</var> désigne le repère dans l’enregistrement.
+  </p>
+  <figure id="figure-2">
+    <img
+      src="../../assets/ecg/figure-2.png"
+      alt="Le repère R est placé à l’indice 115 d’une fenêtre de 250 points, entre 115 points avant et 134 après."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 2.</strong> Découpage prévu par le script du projet. Les indices locaux commencent à zéro. Le point R s’ajoute aux 115
+      échantillons qui le précèdent et aux 134 qui le suivent.
+    </figcaption>
+  </figure>
+  <h3>Ce que l’alignement change</h3>
+  <p>
+    Imaginons deux enregistrements dont les battements surviennent à des instants différents. Après découpage, les deux repères R occupent la même
+    colonne. Le réseau peut donc apprendre une position très stable. C’est une explication plausible du pic de la figure 1. Pour la tester, il
+    faudrait comparer des modèles entraînés avec et sans cet alignement.
+  </p>
+  <h3>Du choix de la catégorie au fichier CSV</h3>
+  <p>
+    L’application Streamlit propose dix catégories. Chaque sélection charge un décodeur avec ses propres poids. Pour chaque tracé demandé, le
+    programme tire 25 nombres indépendants dans une loi normale standard. Le décodeur transforme ce vecteur, noté <var>z</var>, en 250 amplitudes.
+    L’utilisateur peut les superposer puis les exporter.
+  </p>
+  <p>
+    J’ai retenu le décodeur nommé <code>NOR</code> dans le projet pour les mesures qui suivent. Cette étiquette identifie le fichier de poids utilisé.
+    Elle ne suffit pas à qualifier médicalement un signal généré.
+  </p>
+  <p>Voici le tirage utilisé pour l’expérience. Le décodeur chargé dans <code>model</code> traite les vecteurs un à un.</p>
+  <pre tabindex="0"><code>model.<span class="fn">eval</span>()
+g = torch.<span class="fn">Generator</span>(device=<span class="str">"cpu"</span>).<span class="fn">manual_seed</span>(<span class="num">2026</span>)
+z = torch.<span class="fn">randn</span>(<span class="num">128</span>, <span class="num">25</span>, generator=g)
+<span class="kw">with</span> torch.<span class="fn">inference_mode</span>():
+    traces = torch.<span class="fn">cat</span>([<span class="fn">model</span>(row[<span class="kw">None</span>, :]) <span class="kw">for</span> row <span class="kw">in</span> z], dim=<span class="num">0</span>)</code></pre>
+  <aside class="note">
+    <h3>Pourquoi les axes sont-ils en indices ?</h3>
+    <p>
+      La fréquence d’échantillonnage et le prétraitement des données qui ont servi à entraîner ce décodeur restent à documenter. J’utilise donc
+      l’indice du point sur l’axe horizontal et la valeur brute de sortie sur l’axe vertical.
+    </p>
+  </aside>
+</section>
+<section id="modele">
+  <h2>De la reconstruction à la génération</h2>
+  <p class="lead">
+    Pour reconstruire un battement, je peux en fournir un exemple au réseau. Pour en créer un, il me faut une règle qui indique où tirer les 25
+    coordonnées.
+  </p>
+  <h3>Un vecteur ou une distribution</h3>
+  <p>
+    Un auto-encodeur classique transforme un signal <var>x</var> en un code <var>h</var>, puis un décodeur tente de retrouver <var>x</var> à partir de
+    <var>h</var>. L’apprentissage peut ainsi donner d’excellentes reconstructions tout en laissant certaines régions de l’espace des codes peu
+    explorées. Que produira le décodeur si on lui donne un point dans l’une de ces régions ?
+  </p>
+  <p>
+    L’auto-encodeur variationnel (VAE) introduit une distribution de référence <var>p</var>(<var>z</var>) = 𝒩(0, <var>I</var><sub>25</sub>). Pour
+    chaque entrée, l’encodeur décrit une autre distribution, <var>q</var><sub>φ</sub>(<var>z</var> ∣ <var>x</var>), dans laquelle on tire le vecteur à
+    décoder durant l’apprentissage <a href="#ref-2">[2]</a>. Pour générer un nouveau signal sans exemple de départ, on tire directement dans
+    <var>p</var>(<var>z</var>).
+  </p>
+  <figure id="figure-3">
+    <img src="../../assets/ecg/figure-3.png" alt="Deux densités gaussiennes, l’une centrée sur 0 et l’autre, plus étroite, sur 1,5." loading="lazy" />
+    <figcaption>
+      <strong>Figure 3.</strong> Exemple théorique. La courbe la plus large indique la loi de référence. La distribution prédite pour une entrée
+      fictive concentre les tirages près de 1,5. Les deux courbes ont une aire égale à 1.
+    </figcaption>
+  </figure>
+  <h3>Comment échantillonner pendant l’apprentissage ?</h3>
+  <p>
+    Pour chaque battement, l’encodeur calcule deux vecteurs de taille 25, la moyenne <var>μ</var> et le logarithme de la variance <var>ℓ</var>. Le
+    symbole <var>φ</var> désigne les paramètres de l’encodeur. La matrice identité <var>I</var><sub>25</sub> indique que les 25 coordonnées du tirage
+    de référence sont indépendantes et de variance unitaire.
+  </p>
+  <p>Avec une covariance diagonale, on peut tirer chaque composante séparément.</p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><msub><mi>σ</mi><mi>j</mi></msub
+      ><mo>=</mo><mi>exp</mi><mo>(</mo><msub><mi>ℓ</mi><mi>j</mi></msub
+      ><mo>/</mo><mn>2</mn><mo>)</mo><mo>,</mo><mspace width="1em" /><msub><mi>z</mi><mi>j</mi></msub
+      ><mo>=</mo><msub><mi>μ</mi><mi>j</mi></msub
+      ><mo>+</mo><msub><mi>σ</mi><mi>j</mi></msub
+      ><msub><mi>ε</mi><mi>j</mi></msub
+      ><mo>,</mo><mspace width="1em" /><msub><mi>ε</mi><mi>j</mi></msub
+      ><mo>∼</mo><mi>𝒩</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>.</mo></math
+    >
+  </div>
+  <p>
+    Le bruit <var>ε</var> est indépendant des paramètres du réseau. Une fois ce bruit tiré, <var>z</var> dépend de <var>μ</var> et de <var>ℓ</var> par
+    des opérations différentiables. C’est la <strong>reparamétrisation</strong>. Le produit de l’écart-type par le bruit s’effectue coordonnée par
+    coordonnée, ce qui conserve les 25 valeurs de <var>z</var>.
+  </p>
+</section>
+<section id="perte">
+  <h2>Ce que minimise le réseau</h2>
+  <p class="lead">
+    Si la variance visée vaut 4, il faut multiplier un bruit standard par 2. Le multiplier par 4 donnerait une variance de 16. Cette distinction
+    change à la fois le tirage et le calcul de la perte.
+  </p>
+  <h3>Conserver le signal et régulariser les codes</h3>
+  <p>
+    Pour un battement <var>x</var> et un tirage <var>z</var>, je note <var>x̂</var> = <var>D</var><sub>θ</sub>(<var>z</var>) le signal reconstruit.
+    J’additionne les erreurs quadratiques sur les 250 points. À cette somme s’ajoute la divergence de Kullback-Leibler (KL) entre la distribution de
+    l’encodeur et la loi de référence. Voici l’estimation de la perte pour un tirage, avec un poids de régularisation égal à 1.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><mi>L</mi><mo>=</mo
+      ><munderover
+        ><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow
+        ><mn>249</mn></munderover
+      ><msup
+        ><mrow
+          ><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub
+          ><mo>−</mo
+          ><msub
+            ><mover accent="true"><mi>x</mi><mo>^</mo></mover
+            ><mi>t</mi></msub
+          ><mo>)</mo></mrow
+        ><mn>2</mn></msup
+      ><mo>+</mo><msub><mi>D</mi><mtext>KL</mtext></msub
+      ><mo>(</mo><msub><mi>q</mi><mi>φ</mi></msub
+      ><mo>(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>)</mo><mo>∥</mo><mi>p</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo></math
+    >
+  </div>
+  <p>
+    Pour deux lois gaussiennes, avec la covariance diagonale retenue ici et <var>ℓ</var><sub>j</sub> = ln(<var>σ</var><sub>j</sub>²), le second terme
+    s’écrit directement <a href="#ref-2">[2]</a>.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><msub><mi>D</mi><mtext>KL</mtext></msub
+      ><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac
+      ><munderover
+        ><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow
+        ><mn>24</mn></munderover
+      ><mo>(</mo><msubsup><mi>μ</mi><mi>j</mi><mn>2</mn></msubsup
+      ><mo>+</mo><mi>exp</mi><mo>(</mo><msub><mi>ℓ</mi><mi>j</mi></msub
+      ><mo>)</mo><mo>−</mo><mn>1</mn><mo>−</mo><msub><mi>ℓ</mi><mi>j</mi></msub
+      ><mo>)</mo></math
+    >
+  </div>
+  <p>
+    Le premier terme de la perte favorise la fidélité au signal. La divergence pénalise chaque moyenne qui s’écarte de zéro et chaque variance qui
+    s’écarte de un.
+  </p>
+  <p>Si toutes les entrées avaient exactement la même distribution, le code ne permettrait plus de les distinguer.</p>
+  <h3>Traduction en PyTorch</h3>
+  <p>
+    Dans cet extrait, <code>mu</code> et <code>logvar</code> contiennent 25 colonnes et une ligne par exemple. Le décodeur du projet accepte une seule
+    ligne à la fois. La somme porte sur chaque tracé ou vecteur latent. Seule la dernière moyenne porte sur le lot. Passer de la somme des carrés à
+    leur moyenne sur les 250 points sans ajuster la KL multiplierait par 250 le poids relatif de la régularisation.
+  </p>
+  <pre tabindex="0"><code>std = torch.<span class="fn">exp</span>(<span class="num">0.5</span> * logvar)
+z = mu + std * torch.<span class="fn">randn_like</span>(mu)
+kl = <span class="num">0.5</span> * (mu.<span class="fn">square</span>() + logvar.<span class="fn">exp</span>() - <span class="num">1</span> - logvar).<span class="fn">sum</span>(dim=-<span class="num">1</span>)
+x_hat = <span class="fn">decoder</span>(z)
+err = (x - x_hat).<span class="fn">square</span>().<span class="fn">sum</span>(dim=-<span class="num">1</span>)
+loss = (err + kl).<span class="fn">mean</span>()</code></pre>
+  <aside class="note">
+    <h3>Correction apportée à la formulation initiale</h3>
+    <p>
+      Dans mon premier code, une même grandeur jouait le rôle d’écart-type pour le tirage et de variance pour la KL. L’extrait ci-dessus corrige cette
+      incohérence. Les résultats des pages suivantes utilisent les poids déjà disponibles. Mesurer l’effet de cette correction demanderait un nouvel
+      entraînement.
+    </p>
+  </aside>
+</section>
+<section id="architecture">
+  <h2>Deux chemins pour un battement</h2>
+  <p class="lead">
+    Une branche parcourt de courts motifs du signal. L’autre reçoit les 250 valeurs ensemble. Le réseau réunit ces deux descriptions avant de calculer
+    la distribution latente.
+  </p>
+  <p>
+    J’ai adapté l’architecture proposée par Kuznetsov et ses coauteurs <a href="#ref-3">[3]</a>. Leur modèle travaille sur 400 points par cycle. J’ai
+    conservé la taille de l’espace latent, soit 25 coordonnées, et adapté les couches à des fenêtres de 250 points.
+  </p>
+  <figure id="figure-4">
+    <img
+      src="../../assets/ecg/figure-4.png"
+      alt="Deux branches parallèles, l’une convolutionnelle et l’autre dense, passent de 250 valeurs à deux vecteurs de 25 paramètres. Le décodeur transforme 25 valeurs en 250 amplitudes."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 4.</strong> Les deux branches fonctionnent en parallèle. L’encodeur produit deux vecteurs de paramètres. Un tirage dans la
+      distribution correspondante fournit les 25 valeurs transmises au décodeur.
+    </figcaption>
+  </figure>
+  <h3>Ce que fait chaque branche</h3>
+  <p>
+    Dans l’encodeur, deux blocs associant convolution, normalisation par lot, activation ReLU et réduction par maximum ramènent la longueur à 25. Une
+    dernière convolution ramène le nombre de canaux à un. La branche dense fournit elle aussi 25 valeurs. Deux projections du vecteur concaténé de
+    taille 50 donnent les paramètres de l’encodage.
+  </p>
+  <p>
+    Dans le décodeur, une convolution suivie d’une normalisation et d’une ReLU produit 16 canaux. Le suréchantillonnage porte la longueur à 250. Deux
+    convolutions transposées de noyau 1 × 1 ramènent le nombre de canaux de 16 à 8 puis à 1. La branche dense et la branche convolutionnelle
+    fournissent chacune 250 valeurs à la projection finale.
+  </p>
+  <h3>Du modèle entraîné au décodeur</h3>
+  <p>
+    Le script prévoit un VAE par catégorie. Il sélectionne au plus 300 battements de chaque catégorie dans l’ordre des enregistrements, puis les
+    mélange. L’optimiseur Adam reçoit un exemple à la fois pendant 200 époques. Seul le décodeur est sauvegardé. Celui de l’expérience contient
+    <strong>161 243 paramètres</strong>. La configuration exacte utilisée pour produire ces poids reste à confirmer.
+  </p>
+</section>
+<section id="experience">
+  <h2>Quel axe modifie le plus le tracé ?</h2>
+  <p class="lead">
+    Pour isoler l’effet d’une coordonnée, je donne au décodeur deux vecteurs qui ne diffèrent que par une seule valeur. Je regarde ensuite comment ces
+    deux entrées modifient la sortie.
+  </p>
+  <p>
+    Je tire 128 vecteurs de 25 composantes indépendantes selon une loi normale standard. Pour un vecteur donné, je remplace la coordonnée
+    <var>j</var> par −2, puis par +2, sans toucher aux 24 autres. Je compare les deux signaux obtenus, point par point, et je répète cette opération
+    pour chacun des 25 indices.
+  </p>
+  <h3>Mesurer un effet sur tout le signal</h3>
+  <p>
+    Je calcule la racine de la moyenne des carrés des écarts (RMS) entre les deux sorties. En notant <var>x</var><sup>+</sup> et <var>x</var
+    ><sup>−</sup> ces sorties, on obtient une mesure par vecteur et par coordonnée, soit 128 × 25 = 3 200 comparaisons.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><msub><mi>Δ</mi><mi>j</mi></msub
+      ><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo
+      ><msqrt
+        ><mfrac><mn>1</mn><mn>250</mn></mfrac
+        ><munderover
+          ><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow
+          ><mn>249</mn></munderover
+        ><msup
+          ><mrow
+            ><mo>(</mo><msubsup><mi>x</mi><mi>t</mi><mo>+</mo></msubsup
+            ><mo>−</mo><msubsup><mi>x</mi><mi>t</mi><mo>−</mo></msubsup
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        ></msqrt
+      ></math
+    >
+  </div>
+  <figure id="figure-5">
+    <img src="../../assets/ecg/figure-5.png" alt="Écarts RMS des 25 coordonnées. La plus forte médiane est observée à l’indice 7." loading="lazy" />
+    <figcaption>
+      <strong>Figure 5.</strong> Chaque point indique la médiane des 128 écarts et chaque segment relie les premier et troisième quartiles. La médiane
+      est la plus élevée à l’indice 7. Les indices 2, 13 et 22 sont détaillés à la figure 6.
+    </figcaption>
+  </figure>
+  <h3>Un effet qui dépend du point de départ</h3>
+  <p>
+    La coordonnée 7 produit la plus forte médiane, <strong>0,00496</strong>, contre <strong>0,00189</strong> pour la coordonnée 0. Pour l’indice 7, la
+    moitié centrale des écarts s’étend de 0,00346 à 0,00635. Une même modification peut donc avoir un effet très différent selon les 24 valeurs
+    conservées.
+  </p>
+  <p>
+    Ce classement porte sur un contraste précis entre deux valeurs. Une coordonnée dont les effets seraient symétriques autour de zéro pourrait
+    produire des signaux proches aux deux extrémités, tout en les modifiant fortement entre les deux.
+  </p>
+</section>
+<section id="variations">
+  <h2>Où le signal change-t-il ?</h2>
+  <p class="lead">
+    Dans la première version de ce projet, j’avais associé trois coordonnées à des variations visibles près des déflexions Q, R et S. Pour revenir sur
+    cette hypothèse, je mesure cette fois l’écart à chaque instant.
+  </p>
+  <p>
+    Pour chaque indice de sortie <var>t</var>, je calcule la moyenne des écarts absolus
+    <math
+      ><mo>|</mo><msubsup><mi>x</mi><mi>t</mi><mo>+</mo></msubsup
+      ><mo>−</mo><msubsup><mi>x</mi><mi>t</mi><mo>−</mo></msubsup
+      ><mo>|</mo></math
+    >
+    sur les 128 paires. Le trait en pointillés situe le maximum observé dans les signaux de départ. Le point sur chaque courbe indique où l’écart
+    moyen est le plus élevé.
+  </p>
+  <figure id="figure-6">
+    <img
+      src="../../assets/ecg/figure-6.png"
+      alt="Les écarts moyens culminent avant le sommet du tracé pour la coordonnée 2 et après pour les coordonnées 13 et 22."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 6.</strong> Les profils utilisent la même échelle. Les écarts maximaux se trouvent aux indices 105, 121 et 116, respectivement
+      pour les coordonnées 2, 13 et 22. Ces indices commencent à zéro.
+    </figcaption>
+  </figure>
+  <h3>Une hypothèse à tester</h3>
+  <p>
+    Pour la coordonnée 2, l’écart maximal se situe dix points avant le sommet. L’effet moyen de la coordonnée 22 culmine juste après celui-ci. Pour la
+    coordonnée 13, le maximum d’écart se trouve six échantillons après le sommet. Chacune des trois interventions modifie aussi d’autres régions du
+    signal.
+  </p>
+  <p>
+    Le plus grand écart moyen observé pour la coordonnée 22 vaut environ 0,0114 à l’indice 116. Le maximum correspondant pour la coordonnée 2 vaut
+    0,0052 à l’indice 105. La figure 5 résume l’effet sur l’ensemble des 250 points et masque ce contraste local.
+  </p>
+  <p>
+    Ces observations invitent à distinguer <strong>localisation</strong> et <strong>interprétation</strong>. Plusieurs coordonnées peuvent modifier
+    une même région. Rien ne garantit qu’un axe latent corresponde à une caractéristique isolée <a href="#ref-4">[4]</a>. Il faudrait vérifier la
+    stabilité des effets sur d’autres entraînements et avec des repères annotés pour leur attribuer un sens physiologique.
+  </p>
+</section>
+<section id="limites">
+  <h2>Ce que l’expérience établit</h2>
+  <p class="lead">
+    Sur ce décodeur, les 25 coordonnées font varier les amplitudes d’un tracé dont le sommet reste remarquablement stable. L’alignement des battements
+    explique peut-être une partie de cette régularité.
+  </p>
+  <p>
+    Les 128 maxima se trouvent à l’indice 115. La médiane de leur amplitude vaut 0,832. Pour juger de la diversité de ces sorties, il manque une
+    comparaison avec les battements réels qui ont servi de référence. Mesurer l’erreur de reconstruction demanderait en plus l’encodeur correspondant
+    et les signaux d’entrée.
+  </p>
+  <h3>Deux expériences pour aller plus loin</h3>
+  <p>
+    <strong>Faire varier l’alignement.</strong> Entraîner deux modèles sur les mêmes patients avec la formulation corrigée, l’un sur les fenêtres
+    alignées, l’autre avec un léger décalage aléatoire du début des fenêtres. Comparer les distributions de position du maximum sur de nouveaux
+    tirages.
+  </p>
+  <p>
+    <strong>Évaluer la diversité.</strong> Réserver dès le départ des patients pour le test. Comparer les distributions de forme et d’amplitude des
+    signaux réels et synthétiques. Rechercher aussi les sorties anormalement proches d’un exemple d’apprentissage. Une telle évaluation demande de
+    connaître les unités et le prétraitement des données d’origine.
+  </p>
+  <h3>Peut-on reproduire l’expérience ?</h3>
+  <p>
+    Les poids disponibles permettent de répéter les tirages et de comparer les sorties. Le script d’entraînement archivé est plus récent que ces
+    poids. Pour reproduire l’apprentissage, il faudrait retrouver la configuration d’origine, la préparation des enregistrements et la répartition des
+    patients utilisée à l’époque.
+  </p>
+  <aside class="note">
+    <h3>Reproduire les figures</h3>
+    <p>
+      Le <a href="https://github.com/antonin-lfv/ECG_Generator/tree/5f8a38681f74507b31e99a46ebf856cdeeb98c34">dépôt ECG Generator</a> fournit le
+      décodeur <code>NOR</code>. Le script <code>experience.py</code> joint aux sources de cet article l’exécute en mode évaluation sur CPU. Il fixe
+      la graine à 2026 et tire en une fois une matrice de 128 lignes et 25 colonnes. Les figures 1, 5 et 6 utilisent ces mêmes tirages. Les données
+      d’entraînement ne sont pas nécessaires pour reproduire cette expérience.
+    </p>
+  </aside>
+  <h3 id="references">Références</h3>
+  <ol class="references">
+    <li id="ref-1">
+      American Heart Association,
+      <a href="https://www.heart.org/en/health-topics/heart-attack/diagnosing-a-heart-attack/electrocardiogram">Electrocardiogram (EKG or ECG)</a>.
+    </li>
+    <li id="ref-2">
+      D. P. Kingma et M. Welling, <a href="https://doi.org/10.48550/arXiv.1312.6114">Auto-Encoding Variational Bayes</a>, arXiv:1312.6114, 2013.
+    </li>
+    <li id="ref-3">
+      V. V. Kuznetsov, V. A. Moskalenko et N. Y. Zolotykh,
+      <a href="https://doi.org/10.48550/arXiv.2002.00254">Electrocardiogram Generation and Feature Extraction Using a Variational Autoencoder</a>,
+      arXiv:2002.00254, 2020.
+    </li>
+    <li id="ref-4">
+      F. Locatello et al.,
+      <a href="https://proceedings.mlr.press/v97/locatello19a.html"
+        >Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations</a
+      >, <em>Proceedings of the 36th International Conference on Machine Learning</em>, 2019, p. 4114–4124.
+    </li>
+  </ol>
+</section>

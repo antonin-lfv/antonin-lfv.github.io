@@ -1,7 +1,10 @@
 """Construit le portfolio statique avec la seule bibliothèque standard."""
 import argparse
+import csv
 import json
+import re
 import shutil
+import struct
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -28,6 +31,7 @@ FILTERS = {
     'software': ('Logiciels', 'Software'), 'tutorial': ('Tutoriels', 'Tutorials'), 'other': ('Autres', 'Other'),
 }
 FEATURED_PAPERS = ('tinyml', 'qmeans')
+READER_PAGE = 'publications/ecg'
 
 
 def bilingual(fr, en):
@@ -52,15 +56,28 @@ def navigation(current, root):
     return '\n      '.join(links)
 
 
-def write_page(page, content, description):
-    root = '../' if page else ''
-    titles = [f'{t} — Antonin Lefevre' for t in PAGES[page]] if page else [
+def write_page(page, content, description, article_title=None):
+    root = '../' * len(Path(page).parts)
+    labels = (article_title, article_title) if article_title else PAGES[page]
+    titles = [escape(f'{t} — Antonin Lefevre') for t in labels] if page else [
         'Antonin Lefevre — Ingénieur IA et formateur technique',
         'Antonin Lefevre — AI engineer and technical trainer',
     ]
     socials = f'<a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{MEDIUM}">Medium</a>'
     if page == 'contact':
         socials = f'<a href="{root}index.html">{bilingual("Retour à l’accueil", "Back home")}</a>'
+    extra_head = ''
+    if article_title:
+        extra_head = f'''
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{escape(article_title)}">
+  <meta property="og:description" content="{escape(description)}">
+  <meta property="og:url" content="{ORIGIN}/{page}/">
+  <meta property="og:image" content="{ORIGIN}/assets/ecg/figure-1.png">
+  <link rel="stylesheet" href="{root}reader.css">
+  <link rel="stylesheet" href="{root}ecg-chart.css">
+  <script defer src="{root}reader.js"></script>
+  <script defer src="{root}ecg-chart.js"></script>'''
     html = f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -78,7 +95,7 @@ def write_page(page, content, description):
   </script>
   <link rel="stylesheet" href="{root}style.css">
   <script defer src="{root}site.js"></script>
-  <script defer src="{root}analytics.js"></script>
+  <script defer src="{root}analytics.js"></script>{extra_head}
 </head>
 <body id="top">
 {ICONS}
@@ -86,12 +103,12 @@ def write_page(page, content, description):
   <header class="wrap">
     <a class="wordmark" href="{root}index.html"><img src="{root}assets/mark.svg" width="24" height="24" alt="">Antonin Lefevre</a>
     <nav id="nav" aria-label="Navigation">
-      {navigation(page, root)}
+      {navigation(page.split('/')[0], root)}
     </nav>
     <button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>
     <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden>{icon("menu")}</button>
   </header>
-  <main class="wrap {page or 'home'}" id="main">
+  <main class="wrap {'reader' if article_title else page or 'home'}" id="main">
 {content}
   </main>
   <footer class="wrap">
@@ -203,21 +220,29 @@ def projects():
     {project_grid()}'''
 
 
-def paper_row(p):
+def paper_row(p, root='../'):
     extra = ''
+    url = paper_link(p, root)
+    label = bilingual('Lire le PDF', 'Read PDF') + icon('out')
+    suffix = '<span class="sr"> (PDF)</span>'
+    if p['id'] == 'ecg':
+        extra = f'<a href="{url}" hreflang="fr">PDF{icon("out")}</a>'
+        url = root + route(READER_PAGE)
+        label = bilingual('Lire l’article', 'Read article') + icon('right')
+        suffix = ''
     if 'medium' in p:
         extra += f'<a href="{p["medium"]}" hreflang="fr">Medium{icon("out")}</a>'
     if 'doi' in p:
         extra += f'<a href="https://doi.org/{p["doi"]}">{bilingual("Chapitre", "Book chapter")}{icon("out")}</a>'
     summary = f'<p>{bilingual(**p["description"])}</p>' if 'description' in p else ''
     return f'''      <li>
-        <div class="cover">{paper_image(p, '../')}</div>
+        <div class="cover">{paper_image(p, root)}</div>
         <div class="summary">
-          <h2><a href="{paper_link(p, '../')}" hreflang="fr">{bilingual(**p["title"])}<span class="sr"> (PDF)</span></a></h2>
+          <h2><a href="{url}" hreflang="fr">{bilingual(**p["title"])}{suffix}</a></h2>
           {summary}
           <div class="links"><span class="meta">{info(p)}</span>{extra}</div>
         </div>
-        <span class="read" aria-hidden="true">{bilingual('Lire le PDF', 'Read PDF')}{icon('out')}</span>
+        <span class="read" aria-hidden="true">{label}</span>
       </li>'''
 
 
@@ -258,6 +283,39 @@ def contact():
     </div>'''
 
 
+def ecg_reader():
+    papers = {p['id']: p for p in PAPERS}
+    pdf = paper_link(papers['ecg'], '../../')
+    body = (SOURCE / 'ecg.html').read_text(encoding='utf-8')
+    chart = (SOURCE / 'ecg-chart.html').read_text(encoding='utf-8')
+    with (SOURCE / 'ecg-chart.csv').open() as f:
+        traces = [list(map(float, row)) for row in csv.reader(f)]
+    assert len(traces) == 30 and all(len(row) == 250 and row.index(max(row)) == 115 for row in traces)
+    chart = chart.replace('__ECG_DATA__', json.dumps(traces, allow_nan=False, separators=(',', ':')))
+    # Réserver la place des graphiques avant leur chargement et permettre leur lecture sans JS.
+    def size_figure(match):
+        src = match[1]
+        with (SITE / 'assets/ecg' / Path(src).name).open('rb') as f:
+            w, h = struct.unpack('>II', f.read(24)[16:])
+        return f'<img src="{src}" width="{w}" height="{h}"'
+    body = re.sub(r'<img\s+src="([^"]+\.png)"', size_figure, body)
+    sections = [
+        ('introduction', 'Introduction'), ('signal', 'Le signal ECG'), ('modele', 'Le modèle'),
+        ('perte', 'La fonction de perte'), ('architecture', 'L’architecture'),
+        ('experience', 'L’expérience'), ('variations', 'Les variations'), ('limites', 'Les limites'),
+    ]
+    toc = '\n'.join(f'<a href="#{key}">{text}</a>' for key, text in sections)
+    related = '\n'.join(paper_row(papers[key], '../../') for key in ('vibrations', 'tinyml'))
+    content = (SOURCE / 'reader.html').read_text(encoding='utf-8').format(
+        body=body, chart=chart, toc=toc, pdf=pdf, related=related,
+        arrow=icon('right'), close=icon('close'), download=icon('download'),
+        summary=bilingual('Sommaire', 'Contents'), back=bilingual('Tous les articles', 'All articles'),
+        open_pdf=bilingual('Voir le PDF', 'View PDF'), save_pdf=bilingual('Télécharger le PDF', 'Download PDF'),
+        also=bilingual('À lire aussi', 'Related articles'), dismiss=bilingual('Fermer', 'Close'))
+    write_page(READER_PAGE, content, papers['ecg']['description']['fr'],
+               article_title='Générer des battements ECG avec un auto-encodeur variationnel')
+
+
 def copy_assets():
     # Dans le dépôt, les PDF sont partagés avec les anciennes pages Jekyll.
     # L'archive autonome contient les mêmes fichiers à côté des illustrations.
@@ -267,7 +325,8 @@ def copy_assets():
     assets = {'mark.svg', 'dm-sans.ttf', 'OFL.txt', 'antonin.jpg'}
     assets.update(p['image'] for p in PROJECTS)
     assets.update(f'paper-{p["id"]}.webp' for p in PAPERS)
-    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js')]
+    assets.update(f'ecg/figure-{i}.png' for i in range(1, 7))
+    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js', 'reader.css', 'reader.js', 'ecg-chart.css', 'ecg-chart.js')]
     files.extend(SITE / 'assets' / name for name in sorted(assets))
     copies = [(src, DEST / src.relative_to(SITE)) for src in files]
     for paper in PAPERS:
@@ -287,7 +346,7 @@ def copy_assets():
 
 
 def write_index_files():
-    urls = [f'{ORIGIN}/{page}/' if page else ORIGIN + '/' for page in PAGES]
+    urls = [f'{ORIGIN}/{page}/' if page else ORIGIN + '/' for page in (*PAGES, READER_PAGE)]
     entries = ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)
     (DEST / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -323,3 +382,4 @@ if __name__ == '__main__':
     write_page('projects', projects(), 'Les projets d’Antonin Lefevre en IA, électronique, développement logiciel et astrophotographie.')
     write_page('publications', publications(), 'Les articles techniques d’Antonin Lefevre sur le TinyML, QMeans, le traitement du signal et la simulation.')
     write_page('contact', contact(), 'Contacter Antonin Lefevre pour une formation technique, un projet ou une question sur un article.')
+    ecg_reader()

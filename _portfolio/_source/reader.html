@@ -1,0 +1,61 @@
+<div class="reading-layout">
+  <aside class="guide">
+    <a class="to-list" href="../index.html">{arrow}{back}</a>
+    <div class="toc">
+      <strong id="contents-label">{summary}</strong>
+      <button id="contents-toggle" aria-expanded="false" aria-controls="sections" hidden>{summary}{arrow}</button>
+      <div id="sections" role="navigation" aria-labelledby="contents-label" lang="fr-FR">{toc}</div>
+    </div>
+    <div class="pdf-tools">
+      <a class="button primary" href="{pdf}" id="read-pdf" hreflang="fr">{open_pdf}</a>
+      <a class="button" href="{pdf}" download="ECG-Antonin-Lefevre.pdf">{download}<span class="sr">{save_pdf}</span></a>
+    </div>
+  </aside>
+  <article class="paper" lang="fr-FR">
+    <section id="introduction">
+      <h1>Générer des <mark>battements ECG</mark> avec un auto‑encodeur variationnel</h1>
+      <div class="byline">
+        <img src="../../assets/antonin.jpg" width="36" height="36" alt="" />
+        <div><strong>Antonin Lefevre</strong><span>Projet de 2023 · Édition révisée</span></div>
+      </div>
+      <p class="lead">
+        Quand je demande à mon générateur de produire trente battements, les courbes se superposent presque parfaitement. Le pic central tombe
+        toujours au même endroit. Que changent alors les vingt-cinq nombres tirés au hasard pour créer chaque tracé ?
+      </p>
+      <figure class="opening-chart" id="figure-1">
+        {chart}
+        <figcaption>
+          <strong>Figure 1.</strong> Les trente premières sorties de l’expérience. Le trait pointillé marque l’indice 115. Les amplitudes sont
+          exprimées dans l’échelle du modèle.
+        </figcaption>
+      </figure>
+      <p>
+        J’ai construit une application qui génère des segments d’électrocardiogramme (ECG) de 250 échantillons. Pour comprendre ce que le réseau a
+        appris, je reprends ici un de ses décodeurs et je fais varier les coordonnées de son entrée une par une.
+      </p>
+      <p>
+        Sur les 128 tirages, la position du maximum reste fixe. Son amplitude varie entre 0,806 et 0,853. Les écarts dépendent de la coordonnée
+        modifiée et de la partie du signal observée.
+      </p>
+      <p>Ces mesures décrivent la sensibilité du décodeur. Elles ne permettent pas de conclure à la validité clinique des tracés.</p>
+    </section>
+    {body}
+  </article>
+</div>
+<section class="related">
+  <div class="heading">
+    <h2>{also}</h2>
+    <a href="../index.html" class="button more">{back}{arrow}</a>
+  </div>
+  <ul class="papers">
+    {related}
+  </ul>
+</section>
+<dialog id="viewer" aria-labelledby="viewer-label">
+  <div class="viewer-actions">
+    <strong id="viewer-label"></strong>
+    <a href="{pdf}" download="ECG-Antonin-Lefevre.pdf">{download}<span>{save_pdf}</span></a>
+    <button id="dismiss">{close}<span class="sr">{dismiss}</span></button>
+  </div>
+  <div class="viewer-content"></div>
+</dialog>

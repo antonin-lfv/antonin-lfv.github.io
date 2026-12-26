@@ -1,0 +1,21 @@
+<div class="ecg-chart">
+  <img
+    src="../../assets/ecg/figure-1.png"
+    alt="Les trente battements générés se superposent presque parfaitement. Les trente maxima se trouvent à l’indice 115."
+    width="1997"
+    height="1197"
+  />
+  <div class="ecg-graph" hidden>
+    <div class="ecg-heading"><span>Amplitude de sortie</span><span>Décodeur NOR</span></div>
+    <svg role="img" aria-label="Trente battements de 250 points superposés. Leurs maxima coïncident à l’indice 115."></svg>
+    <div class="ecg-axis">Indice de l’échantillon</div>
+    <div class="ecg-controls">
+      <label for="ecg-trace">Tracé <b id="ecg-index">1</b> sur 30</label>
+      <input id="ecg-trace" type="range" min="1" max="30" step="1" value="1" />
+      <span class="ecg-peak">Pic <b id="ecg-peak"></b></span>
+    </div>
+  </div>
+</div>
+<script id="ecg-data" type="application/json">
+  __ECG_DATA__
+</script>

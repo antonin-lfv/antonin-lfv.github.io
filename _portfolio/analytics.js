@@ -5,7 +5,7 @@
   if (
     location.origin !== "https://antonin-lfv.github.io" ||
     window.top !== window.self ||
-    !/^\/(?:(projects|publications|contact)\/)?(?:index\.html)?$/.test(location.pathname)
+    !/^\/(?:(projects|publications(?:\/ecg)?|contact)\/)?(?:index\.html)?$/.test(location.pathname)
   )
     return;
 
