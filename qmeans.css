@@ -1,0 +1,115 @@
+/* Les numéros du tirage imprimé sont conservés dans les titres et les renvois.
+   Le sommaire réunit plusieurs de ces sections sous une seule entrée. */
+#sections a::before {
+  content: none;
+}
+#sections a {
+  padding-block: 5px;
+}
+.paper h4 {
+  font:
+    650 0.96em/1.35 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.015em;
+  margin: 28px 0 12px;
+}
+.paper .q-chapter,
+.paper .eq-no {
+  color: var(--dim);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.paper h4,
+.paper .equation {
+  scroll-margin-top: 85px;
+}
+.paper :is(h2, h3, h4, p, li) {
+  overflow-wrap: anywhere;
+}
+.paper .q-list {
+  margin-block: 22px;
+  padding-left: 1.4em;
+}
+.q-list li + li {
+  margin-top: 0.9em;
+}
+.q-list li::marker {
+  font:
+    600 0.86em "DM Sans",
+    sans-serif;
+  color: var(--dim);
+}
+.paper .note + p {
+  margin-top: 1em;
+}
+.paper .gate img {
+  max-width: 180px;
+  margin-inline: auto;
+}
+.paper .small-circuit img {
+  max-width: min(100%, 450px);
+  margin-inline: auto;
+}
+.paper .equation {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-block: 16px;
+  padding-block: 14px;
+}
+.paper .eq-no {
+  flex: none;
+  font:
+    500 0.75em "DM Sans",
+    sans-serif;
+}
+.paper .equation math {
+  flex-shrink: 0;
+}
+.paper .q-formula {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  padding-block: 3px;
+}
+.paper .equation,
+.paper .q-formula {
+  scrollbar-width: thin;
+  scrollbar-color: #b6b3ac transparent;
+}
+.derivation > mtr > mtd:nth-child(2) {
+  text-align: left;
+}
+.paper .truth {
+  margin: 28px auto;
+  width: min(100%, 460px);
+  border-collapse: collapse;
+  text-align: center;
+}
+.truth :is(td, th) {
+  border-bottom: var(--hairline);
+  padding-block: 7px;
+  font-weight: 400;
+}
+.truth th {
+  padding-bottom: 10px;
+}
+.q-algo h3 {
+  font-weight: 550;
+}
+.q-algo h3 strong {
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .paper .equation {
+    gap: 12px;
+    font-size: 0.94em;
+  }
+  .paper .q-list {
+    padding-left: 1.1em;
+  }
+  .paper .truth {
+    font-size: 16px;
+  }
+}

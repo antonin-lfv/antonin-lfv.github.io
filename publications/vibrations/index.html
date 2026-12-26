@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-fr="Auto-encodeur de débruitage pour la détection d’anomalies vibratoires — Antonin Lefevre" data-en="Auto-encodeur de débruitage pour la détection d’anomalies vibratoires — Antonin Lefevre">Auto-encodeur de débruitage pour la détection d’anomalies vibratoires — Antonin Lefevre</title>
+  <meta name="description" content="Pourquoi le plus grand pic ne déclenche-t-il pas d’alerte ? Je reprends les mesures de mon accéléromètre et le signal reconstruit par l’auto-encodeur.">
+  <link rel="canonical" href="https://antonin-lfv.github.io/publications/vibrations/">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <script>
+    try {
+      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
+      if (preference === 'en') document.documentElement.lang = 'en';
+    } catch { /* Le stockage peut être désactivé. */ }
+  </script>
+  <link rel="stylesheet" href="../../style.css">
+  <script defer src="../../site.js"></script>
+  <script defer src="../../analytics.js?v=2"></script>
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Auto-encodeur de débruitage pour la détection d’anomalies vibratoires">
+  <meta property="og:description" content="Pourquoi le plus grand pic ne déclenche-t-il pas d’alerte ? Je reprends les mesures de mon accéléromètre et le signal reconstruit par l’auto-encodeur.">
+  <meta property="og:url" content="https://antonin-lfv.github.io/publications/vibrations/">
+  <meta property="og:image" content="https://antonin-lfv.github.io/assets/vibrations/figure-1.png">
+  <link rel="stylesheet" href="../../reader.css">
+  <link rel="stylesheet" href="../../vibrations-chart.css">
+  <script defer src="../../reader.js?v=2"></script>
+  <script defer src="../../vibrations-chart.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 15H3V5a2 2 0 0 1 2-2h10v1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M3.3 1.5h17.4c1 0 1.8.8 1.8 1.8v17.4c0 1-.8 1.8-1.8 1.8H3.3c-1 0-1.8-.8-1.8-1.8V3.3c0-1 .8-1.8 1.8-1.8Zm1.5 8v9.7h3V9.5Zm1.5-4.9a1.76 1.76 0 1 0 .01 3.52 1.76 1.76 0 0 0-.01-3.52Zm4 4.9v9.7h3v-4.9c0-1.28.26-2.57 1.94-2.57 1.66 0 1.68 1.56 1.68 2.64v4.83h3v-5.3c0-2.6-.54-4.64-3.62-4.64-1.41 0-2.52.75-3 1.54h-.04V9.5Z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2.15c-3.22.7-3.89-1.38-3.89-1.38-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.2 11.2 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.43-2.7 5.41-5.27 5.7.42.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
+    </symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  </svg>
+  <a class="skip" href="#main"><span lang="fr">Aller au contenu</span><span lang="en">Skip to content</span></a>
+  <header class="wrap">
+    <a class="wordmark" href="../../index.html"><img src="../../assets/mark.svg" width="24" height="24" alt="">Antonin Lefevre</a>
+    <nav id="nav" aria-label="Navigation">
+      <a href="../../index.html"><span lang="fr">Accueil</span><span lang="en">Home</span></a>
+      <a href="../../projects/index.html"><span lang="fr">Projets</span><span lang="en">Projects</span></a>
+      <a href="../../publications/index.html" aria-current="page">Articles</a>
+      <a href="../../contact/index.html">Contact</a>
+    </nav>
+    <button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>
+    <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden><svg aria-hidden="true"><use href="#menu"/></svg></button>
+  </header>
+  <main class="wrap reader" id="main">
+<div class="reading-layout">
+  <aside class="guide">
+    <a class="to-list" href="../index.html"><svg aria-hidden="true"><use href="#right"/></svg><span lang="fr">Tous les articles</span><span lang="en">All articles</span></a>
+    <div class="toc">
+      <strong id="contents-label"><span lang="fr">Sommaire</span><span lang="en">Contents</span></strong>
+      <button id="contents-toggle" aria-expanded="false" aria-controls="sections" hidden><span lang="fr">Sommaire</span><span lang="en">Contents</span><svg aria-hidden="true"><use href="#right"/></svg></button>
+      <div id="sections" role="navigation" aria-labelledby="contents-label" lang="fr-FR"><a href="#introduction">Introduction</a>
+<a href="#signal">Le montage</a>
+<a href="#modele">Le débruitage</a>
+<a href="#architecture">L’architecture</a>
+<a href="#relecture">L’alerte</a>
+<a href="#experience">Les essais</a>
+<a href="#position">La position du pic</a>
+<a href="#limites">Les limites</a></div>
+    </div>
+    <div class="pdf-tools">
+      <a class="button primary" href="../../assets/pdf/Auto_Encodeur_de_debruitage_pour_la_detection_danomalies_vibratoires.pdf" id="read-pdf" data-label="Vibrations" hreflang="fr"><span lang="fr">Voir le PDF</span><span lang="en">View PDF</span></a>
+      <a class="button" href="../../assets/pdf/Auto_Encodeur_de_debruitage_pour_la_detection_danomalies_vibratoires.pdf" download="Vibrations-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span class="sr"><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
+    </div>
+  </aside>
+  <article class="paper" lang="fr-FR"><section id="introduction">
+  <h1>Auto-encodeur de débruitage pour la détection <mark>d’anomalies</mark> vibratoires</h1>
+  <div class="byline">
+  <img src="../../assets/antonin.jpg" width="36" height="36" alt="" />
+  <div><strong>Antonin Lefevre</strong><span>Projet de 2023 · Édition révisée</span></div>
+</div>
+
+  <p class="lead">
+    Si l’on regarde les deux courbes ci-dessous, on pourrait s’attendre à ce qu’une alerte se déclenche au niveau du pic à droite. Or, en reprenant
+    les données du projet, on s’aperçoit que c’est sur la fenêtre de gauche que l’alerte se déclenche. Comment l’expliquer ?
+  </p>
+  <figure id="figure-1">
+    <div class="vibrations-chart">
+      <img src="../../assets/vibrations/figure-1.png" width="1936" height="972"
+        alt="Deux fenêtres de 200 mesures. Le score de gauche atteint 140,034, celui de droite 132,628 malgré le pic à 16,74 m/s²."
+      />
+      <div class="vibrations-graph" hidden>
+        <div class="vibrations-title"><b>Accélération (m/s²)</b><span>Alerte si le score dépasse 140</span></div>
+        <div class="vibrations-panels">
+          <div><strong></strong><svg role="img"></svg><span></span></div>
+          <div><strong></strong><svg role="img"></svg><span></span></div>
+        </div>
+        <div class="vibrations-axis">Indice de la mesure</div>
+        <div class="vibrations-controls">
+          <label for="vibrations-shift">Décalage <b id="vibrations-offset"></b></label>
+          <div>
+            <button type="button" aria-label="Reculer d’une mesure">−</button>
+            <input id="vibrations-shift" type="range" min="-200" max="200" step="1" value="0" />
+            <button type="button" aria-label="Avancer d’une mesure">+</button>
+          </div>
+          <button type="button" id="vibrations-reset">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+    <!-- Mesures et distances par indice de fin de fenêtre dans figures/relecture.csv, autour des indices 1 212 et 4 017. -->
+    <!-- prettier-ignore -->
+    <script id="vibrations-data" type="application/json">[{"start":813,"values":[8.36,8.33,8.33,8.44,8.41,8.39,8.44,8.34,8.47,8.44,8.38,16.02,7.95,8.3,8.34,8.38,8.41,8.54,8.49,8.47,8.33,8.32,8.35,8.4,8.34,8.45,8.38,8.45,8.35,8.25,7.68,8.9,8.32,8.46,8.41,8.37,8.33,8.49,8.4,8.38,8.52,8.38,8.45,8.4,8.46,8.79,8.36,8.46,8.35,8.37,8.4,8.43,8.45,8.38,8.38,8.35,8.4,1.61,8.96,8.46,8.44,8.33,8.43,8.45,8.44,8.43,8.4,8.46,8.44,8.42,8.5,8.35,8.4,8.36,8.51,8.32,8.36,8.37,8.47,8.4,8.41,8.33,8.35,8.41,8.45,8.44,8.38,9.25,8.4,8.49,8.43,8.33,8.41,8.33,8.45,8.4,8.44,8.4,8.54,7.91,8.29,8.4,8.35,8.42,8.51,8.34,8.33,8.49,8.39,8.46,8.5,8.69,8.36,4.72,8.43,8.41,8.44,8.49,8.43,8.47,8.36,8.38,8.33,8.39,9.3,7.7,8.39,8.51,8.48,8.38,8.44,8.39,8.4,8.43,8.44,8.47,5.9,8.3,8.35,8.4,8.44,8.45,8.34,8.4,8.39,8.36,8.39,8.47,8.38,8.39,7.93,8.6,8.42,8.33,8.36,8.48,8.44,8.36,8.42,8.33,8.41,8.41,8.5,9.23,7.44,8.66,10.42,8.28,8.38,8.37,8.41,8.39,8.42,8.35,8.4,8.35,8.33,8.41,8.44,8.38,8.41,9.52,11.42,7.24,8.29,8.43,8.32,8.36,8.38,8.42,8.38,8.38,8.4,8.43,8.37,8.43,8.41,8.51,8.52,9.33,3.52,8.78,8.37,8.41,8.41,8.49,8.44,8.42,8.42,8.46,8.44,8.36,8.42,8.74,8.44,9.08,9.36,8.58,8.36,8.41,8.36,8.38,8.36,8.41,8.43,8.46,8.32,8.32,8.36,8.37,8.63,8.75,10.23,8.39,8.39,8.37,8.46,8.39,8.39,8.32,8.42,8.37,8.41,8.45,8.4,8.44,8.34,8.35,8.38,8.37,8.39,8.37,8.37,9.07,13.67,8.34,8.43,8.43,8.35,8.38,8.35,8.39,8.44,8.36,8.46,8.39,8.4,8.36,9.1,7.46,8.48,8.37,8.46,8.38,8.39,8.35,8.36,8.39,8.13,13.82,8.14,8.4,8.36,8.44,8.44,9.52,3.75,8.64,8.32,8.44,8.39,8.42,8.37,8.75,7.88,8.34,8.43,8.43,8.47,8.43,8.47,8.4,8.42,8.05,13.45,8.02,8.4,8.51,8.42,8.42,8.38,8.48,8.47,9.1,12.93,8.14,8.43,8.37,8.4,8.39,8.35,8.4,8.39,8.4,8.39,8.38,8.41,8.42,8.36,8.38,8.31,8.39,8.4,8.48,8.39,8.46,8.36,8.48,8.48,8.38,8.38,8.43,8.32,8.36,8.39,8.39,8.37,8.41,8.38,8.38,8.38,8.41,8.42,8.42,8.36,12.6,8.3,8.39,8.34,8.46,8.41,8.39,8.47,8.45,6.44,8.53,8.38,8.45,8.35,8.48,8.41,8.59,7.41,8.58,8.38,8.49,8.39,8.47,8.43,8.49,8.41,8.42,8.42,8.39,8.38,8.41,8.45,8.51,15.21,7.98,8.45,8.39,8.49,8.45,8.39,8.3,8.34,8.4,8.42,8.86,1.02,9.05,8.41,8.45,8.34,8.38,8.37,8.42,8.48,8.43,8.29,8.46,8.31,8.4,8.38,8.46,8.25,8.53,8.64,8.19,9.13,8.39,7.92,9.12,8.29,7.7,8.44,8.28,8.11,8.34,7.76,9.13,8.33,8.68,8.45,6.64,7.48,7.48,8.4,8.12,8.35,8.45,8.09,8.36,8.13,8.38,8.59,8.51,8.45,8.59,8.79,8.08,8.61,8.1,7.26,9.57,7.83,7.86,8.34,8.07,8.29,8.39,8.15,8.63,8.97,7.88,8.59,7.15,8.63,10.47,7.82,7.33,8.86,6.7,7.96,7.42,8.78,7.99,8.31,8.24,8.71,7.67,8.55,9.46,8.51,7.63,8.49,8.29,8.82,7.11,8.05,8.78,8.32,8.36,8.43,8.32,8.37,8.47,8.33,8.45,8.42,8.44,8.42,8.46,8.36,8.35,8.44,8.32,8.4,8.39,8.47,8.4,8.15,8.33,8.11,8.2,8.78,8.31,9.58,8.58,8.36,8.43,10.23,8.5,8.45,8.38,8.33,8.09,8.36,8.29,6.67,8.57,7.66,8.34,7.85,8.71,8.46,8.45,12.28,8.49,8.4,8.39,10.61,8.37,8.43,8.43,8.34,4.86,8.59,8.46,8.38,8.45,8.34,8.42,8.39,8.41,8.4,8.41,8.42,8.45,8.4,8.45,7.17,7.87,8.45,8.38,8.47,8.38,8.34,8.39,8.33,8.46,8.42,8.49,8.39,8.41,11.24,8.16,8.41,8.38,8.45,8.38,8.36,8.49,8.37,8.41,8.37,8.48,8.39,8.42,8.42,8.4,8.35,8.41,10.72,7.73,8.48,8.41,8.41,8.43],"scores":[135.11621984,134.07425771,135.17440654,135.19336069,134.76064638,132.88232932,134.76209825,134.83899577,134.29159315,131.87977444,134.44045579,135.23841702,133.26284886,132.34567938,133.79066084,134.67215366,133.35475546,132.48568788,133.89714769,135.46107136,133.92475115,132.45647507,133.86308172,134.93950161,133.48450989,132.54693989,133.84181784,134.87114422,133.63838708,132.70313105,133.90648362,134.99735066,133.46153224,133.15629188,134.58770131,135.52328129,133.90987567,132.9021972,134.22164619,135.22552213,134.00235923,132.98757223,134.03689323,135.13346805,133.96363417,132.91830017,134.08051428,135.12026329,133.95789947,132.92969434,134.06099856,135.16900184,133.79790324,133.11717742,134.26885416,135.7554352,135.25836795,134.43749923,134.97824656,136.57761894,135.53607221,134.73011776,136.50567386,136.4995986,134.78798845,134.54722155,136.45348876,136.48592168,134.81449921,134.57419712,136.63728679,136.58776793,135.0297271,134.7422073,136.64249888,136.54403646,134.88181191,134.48312391,136.28922746,136.35095881,135.63658135,135.6069587,136.99837603,136.33329623,135.91654032,135.47939783,137.06877649,138.19182622,135.76632895,134.87506957,136.48522635,137.25894185,135.40137667,134.72042528,136.15515338,137.02341156,135.28838667,134.63445342,136.07841533,137.04307509,135.26474728,134.60448194,136.09640485,136.97161481,135.13645678,135.35780986,137.20329331,137.60404083,135.11646925,135.77719692,137.3654971,137.55191012,136.60722756,135.41604758,137.20779431,138.10675951,137.87340221,136.33633595,137.09029495,138.27554193,138.08011513,136.36736479,138.43138054,138.05308711,137.06029595,136.12712679,138.4455426,138.13819346,136.9865053,136.11497898,138.46918928,138.10442584,137.12177305,136.23293194,138.46229129,138.04448248,137.28015786,136.61291021,138.53404033,138.26785371,137.36239223,136.66755652,138.542634,138.1955238,137.39722205,136.6351695,138.52434968,138.28310116,137.35223395,136.58764427,138.56894098,138.31644528,137.3482412,136.64755657,138.5812259,138.26488523,138.00375041,137.66520554,139.1776311,138.18538773,138.05451485,138.118443,138.96215959,139.39224877,137.69004041,136.83252328,138.53837583,139.15380411,138.0747033,137.12987277,138.53012814,139.03384709,137.65267561,136.45744276,138.50911892,138.72615671,137.78698071,136.82924497,138.40090191,138.73684518,137.35720432,136.07701954,137.87801085,138.29364361,137.56421956,136.09009328,137.80741787,138.30890342,137.58203223,137.06751879,139.1583324,138.89568703,137.54163896,137.43955446,138.76817465,139.27706933,139.68974353,137.10435303,138.60910467,139.00854896,140.03432109,138.20330195,139.06740897,139.15983742,139.81041105,137.12894481,138.95000556,139.45940435,139.21902215,136.88668001,138.31556463,138.89514266,139.26738141,136.71714028,138.33703076,138.80266123,139.06267284,136.60287061,138.26404956,138.71199408,138.97390826,136.68950572,138.40687452,138.96787053,139.31898159,136.77396779,138.48217011,138.90666822,139.01027143,136.64999189,138.12907881,138.46648551,138.61200301,136.29666994,138.07862636,138.83864894,138.30419471,136.47638945,138.06888101,138.29624417,138.36738516,136.01238205,137.85656023,138.09944449,138.25619333,135.66156018,137.54597008,138.06067929,137.97169618,135.57554303,137.46920577,137.77065952,137.38615936,135.41735234,136.43540128,137.09902898,137.59376382,135.15106012,136.25105274,137.01939661,137.40447769,135.06020683,135.83240856,137.18946108,137.34542427,134.8243272,135.79037394,137.45415656,137.17800586,134.69749676,136.03061724,137.56505225,137.61865955,134.73970695,135.65211128,136.79454217,137.25999891,134.39120206,135.28192087,135.87425664,136.62452561,134.3221243,134.7772615,135.02706624,136.38678776,134.6346356,135.64331423,136.06371113,136.43615202,134.54069358,135.14115464,135.96088505,136.84004826,134.20467186,135.50839016,136.1774024,136.32762802,134.12925997,134.80798416,135.55114908,136.22499241,133.9481261,134.32738397,135.61497327,135.32017924,133.44835257,134.55304554,135.44671138,134.73061043,133.47525085,134.37666178,135.22926158,134.4251681,133.13870646,133.63339264,134.40888054,134.5200443,132.93763745,133.3761753,134.61915418,134.94175764,133.27521033,133.46324654,135.09876681,135.02150681,133.4454804,133.4985965,134.79026785,134.81545393,133.09764471,133.5717855,134.61922805,134.7153426,132.97110349,133.85112615,134.95750898,134.55821029,132.79874261,133.55364646,134.99624873,135.37769392,133.0150453,133.13293079,135.01850435,135.44904789,133.30018116,134.4062828,134.8835479,135.21268083,132.75792682,134.67782655,134.75956005,134.65089813,132.11862652,134.52496874,133.5711027,133.90601689,132.20623018,134.28478531,133.2997772,133.96662302,132.22824225,134.32271868,133.08773237,134.345289,132.78263647,134.27408276,133.65055153,134.25725872,132.6582875,134.20393901,133.37743529,134.18431885,132.76527118,134.19631632,133.45163743,134.21903624,133.3772598,134.95364038,133.90516258,134.14589587,133.25080599,134.33998742,133.64429987,134.70161066,132.800451,133.53538237,133.50866915,133.33702031,132.04868075,133.65814854,132.91806873,132.81743857,132.11596519,133.66156812,133.2836059,133.66126426,132.59314472,133.57357406,133.532186,134.10074846]},{"start":3618,"values":[8.37,5.79,8.8,8.33,13.2,7.92,8.48,7.84,8.29,8.44,8.83,9.16,8.28,8.28,9.83,8.73,12.12,8.03,8.33,8.3,7.93,8.37,8.41,8.53,8.42,8.49,8.46,8.41,7.44,8.57,8.45,4.68,8.42,8.4,3.34,8.64,8.51,8.39,4.63,8.55,8.03,11.52,7.1,8.36,4.72,8.49,8.53,7.31,8.32,8.44,8.4,8.43,8.45,8.43,9.17,8.35,8.44,2.88,8.48,8.42,8.53,8.81,8.4,8.31,3.46,7.81,8.29,7.0,8.45,8.29,13.8,7.9,8.4,7.98,7.98,8.33,8.33,9.55,8.27,8.37,7.78,8.31,8.41,4.54,8.77,8.41,8.37,8.06,8.39,8.33,13.17,8.16,8.1,7.92,8.17,8.45,3.77,8.78,8.36,6.23,8.37,8.42,8.39,8.4,8.34,8.43,8.45,8.34,8.36,8.44,8.38,8.53,8.4,8.43,8.45,8.37,8.39,8.34,8.36,8.69,8.41,8.46,9.42,8.31,8.39,6.86,8.33,8.39,2.83,8.27,8.34,8.42,6.72,8.59,8.38,7.98,8.7,8.4,7.19,8.56,8.48,10.81,8.38,8.44,8.45,9.41,8.54,8.4,7.89,8.39,8.38,3.64,8.57,8.41,12.8,8.4,8.41,9.86,8.87,8.59,10.16,9.72,8.2,3.23,8.93,8.28,5.73,8.75,8.32,11.87,7.95,8.43,8.42,7.68,8.46,8.43,8.82,8.43,8.33,5.95,8.41,8.35,8.41,7.87,8.29,8.52,8.48,7.09,8.69,9.28,8.31,8.38,6.08,8.51,8.36,8.31,9.01,8.42,8.26,7.87,8.48,8.37,8.35,8.39,8.44,10.54,8.44,8.41,2.88,9.05,8.92,4.08,9.89,8.16,11.99,8.4,8.32,11.84,8.16,8.44,12.21,7.96,8.51,4.05,8.13,8.35,8.38,9.76,8.46,8.47,6.55,8.65,8.36,8.27,7.93,8.45,9.86,9.18,8.42,11.87,8.07,8.58,10.08,8.32,8.41,7.23,8.62,8.33,7.73,8.8,8.4,7.1,8.66,8.34,8.35,7.21,8.33,6.7,8.22,6.4,7.87,8.7,8.69,5.19,8.05,8.45,8.42,9.21,8.39,8.46,10.92,8.29,8.35,13.9,7.87,8.44,14.49,8.44,8.52,7.62,8.16,8.34,8.4,11.26,6.95,8.32,7.45,7.1,8.11,6.64,8.32,8.37,5.52,8.71,8.42,8.26,7.45,8.5,8.35,8.04,8.48,8.32,9.75,8.38,8.42,11.79,8.37,8.44,5.08,5.94,8.71,7.42,6.64,8.18,3.68,8.92,8.41,8.36,9.19,8.42,8.43,8.33,8.3,8.47,8.34,8.41,8.42,8.41,8.37,8.3,8.4,8.45,8.44,8.39,8.35,8.46,8.55,8.42,8.38,8.31,8.43,7.72,8.45,8.38,13.02,8.31,8.37,8.19,7.93,8.45,7.89,8.14,8.27,8.41,5.71,8.46,8.41,8.44,8.55,8.44,9.01,8.53,8.32,11.72,8.23,8.48,3.71,8.07,8.5,10.62,8.54,8.38,5.31,8.31,8.36,10.06,8.42,8.37,8.26,8.38,8.38,8.31,8.27,8.4,8.42,7.31,8.61,8.46,8.8,8.56,8.36,7.51,8.29,8.43,7.49,8.49,8.33,10.51,8.48,16.74,8.36,8.32,5.4,7.64,8.07,8.4,6.92,8.39,8.39,8.38,8.42,8.4,8.29,8.38,8.48,8.47,8.47,8.31,8.46,8.47,8.39,8.39,8.37,8.41,8.36,8.34,8.44,8.36,8.34,8.44,8.4,8.28,8.38,8.38,8.42,8.44,8.46,8.43,9.24,8.31,8.36,9.72,8.4,8.42,7.72,8.34,8.47,9.07,8.28,8.43,12.34,8.4,8.43,7.19,8.28,8.36,7.3,8.7,8.45,8.42,9.53,8.4,8.31,7.48,8.42,8.42,9.63,8.45,8.38,9.51,8.32,8.37,8.45,8.34,8.43,3.0,8.71,8.21,8.9,7.79,8.39,8.36,9.21,8.35,7.17,8.47,8.36,8.04,8.14,8.42,8.45,8.41,7.91,6.18,5.23,8.79,16.59,8.08,8.51,12.44,7.78,8.49,7.0,8.81,8.34,8.42,11.46,8.25,8.38,8.01,8.41,8.29,8.3,8.37,8.37,7.96,7.49,6.56,8.15,7.93,9.29,8.3,8.44,9.96,8.42,8.36,6.47,8.52,8.5,12.02,8.41,8.43,8.42,8.36,8.4,8.38,8.44,8.46,8.33,8.41,8.35,8.42,8.31,8.36,8.44,8.46,8.37,8.37,8.44,8.46,8.45,8.36,8.31,8.45,8.35,8.44,8.39,8.31,8.41,8.4,8.31,8.38,8.39,8.35,8.36,8.47,8.47,8.38,8.4,8.41,8.21,8.04,8.49,8.31,7.72,8.53,8.43,9.36,8.48,8.38,6.57,8.51,8.22,8.36,8.37,8.5,8.88,8.43,8.45,6.1,8.58,8.36,8.07,8.31,8.39,7.48,8.5,10.03,8.36,8.35],"scores":[128.37998507,129.43898883,129.79936386,127.41912607,127.95534306,129.04132056,130.65974036,127.86515856,127.93723532,129.17291858,131.34683469,127.09033673,127.22559162,128.81906822,130.13568557,126.9900491,126.40868142,128.51666437,130.04281796,126.74936569,126.38855005,128.73348005,130.57718756,126.49089856,125.83184758,129.35775344,129.75369386,126.58774963,126.15519563,129.33273696,129.93718846,126.63027455,126.22097752,129.13175082,130.51931673,127.47090529,126.4533406,129.48993338,131.03022711,128.20498941,126.82052903,130.85620877,131.03997075,128.1696845,127.34432949,131.53882447,131.25276859,129.44352146,127.33833048,131.26689194,131.15918642,129.74402637,127.22146411,131.14361947,130.96964597,129.89893345,127.33230469,131.26367763,131.44224844,129.54735827,126.92105262,131.34190014,131.2893471,129.42617337,127.13588489,132.00271994,131.09717829,129.64907817,126.89935617,131.90939246,130.4361263,128.75005413,127.36971107,131.75388155,130.65990345,129.68742542,126.81326026,131.88267617,130.83711372,129.85277167,126.42540378,133.2054395,130.8477374,130.12224469,128.97355871,133.91613239,130.7326767,129.99211863,128.39184262,133.46029013,130.9871388,129.77538814,128.60334617,132.50250886,130.91412035,129.70140973,128.96899641,132.85321381,130.82573169,129.93375709,128.8774259,132.97351906,130.81712047,129.98488495,129.15938271,132.91948753,131.3581871,130.69859195,129.01978739,132.47242298,131.09504942,130.5201469,128.73223159,132.66008235,131.06328112,129.43361124,128.57833323,131.93877855,130.6772781,128.66721344,127.98859144,131.82693245,130.69948446,128.18351962,127.84224165,131.69102613,130.58595004,128.48949301,128.34107686,132.68732345,130.91798568,128.91608635,128.69989709,132.90651601,130.94118489,129.01074869,128.96921512,132.77992339,131.06041507,129.00432265,128.8972341,132.6097202,130.72260116,128.98287973,128.62526485,132.97355657,131.81624113,129.74266131,128.52468988,132.84821111,131.50159509,130.20055196,130.44489608,133.02319492,131.31961218,129.77720288,130.44432969,132.5816598,130.69899698,129.89922211,130.69889422,132.0581656,130.37806961,130.06141853,131.3932033,133.44892107,131.16277947,130.55466243,131.71121443,132.84831788,131.4319502,130.49012971,131.32944166,132.32940321,131.14460495,130.23112,131.59823556,132.00578942,131.28648386,130.29480856,131.17804101,131.88270817,131.14907738,130.35527891,131.39575713,131.92145066,130.86796961,130.6932584,131.56816058,132.22172733,131.24770172,130.77741544,131.65458553,132.22447607,130.73603936,130.73490545,131.79469608,132.09549307,130.99533407,131.25993142,132.62779617,133.41791587,131.6751197,130.27497007,132.29596083,133.11589892,131.52211005,132.89094408,133.17754335,132.49769167,132.08300072,133.11589749,133.72275591,132.95128049,132.10676269,132.51940857,133.92409994,132.61793176,131.46397529,132.53762664,133.58763233,131.96556705,132.0072522,132.59845672,134.10438984,132.15277557,132.20987846,132.79723975,133.83639408,132.39228598,132.25575841,132.83924985,134.11596596,132.49109626,132.62966925,132.91463985,134.16379192,132.15112394,132.53373509,132.42843471,133.9731967,132.36222166,132.69861739,132.41782492,134.41958278,132.5694051,132.62320822,132.28654322,134.36130247,132.76904536,133.00302761,132.86427489,135.40985071,132.78498573,132.84197243,132.73268417,135.27970186,132.91418265,134.60657295,133.28892606,135.62146669,133.28561736,134.46500383,133.78802895,135.71485005,132.93858602,134.58384189,133.67696658,136.18897113,133.27864486,135.22237367,133.67996697,136.30983008,133.00897236,133.95311205,133.41701971,135.22068253,131.79660458,134.21315658,132.28286513,133.90142533,131.29584316,134.23599769,131.61184945,133.64928197,131.99972492,134.06653187,131.90400653,133.83025453,132.12096281,134.48566015,132.0411052,133.84928155,132.2967446,134.1250529,132.46216552,133.71562266,133.20974259,134.08675208,132.71045165,134.21590266,133.58398406,134.36342336,132.56313017,135.03269327,132.96264438,133.7128705,133.59215915,135.82366813,133.37263808,133.25141237,133.82581797,136.1009189,133.68041,134.75362483,134.68161588,136.10030192,134.02163606,135.03570004,134.45488473,136.07207654,133.69376885,134.61754364,134.76016676,136.46862073,133.8961579,134.81078705,134.50802375,136.15420127,133.43099751,134.6207014,134.89334315,136.57354072,133.1815204,134.38637523,134.68287748,136.46660137,134.02764682,134.16545595,134.20445392,136.22088304,134.06926666,133.83188874,134.0921871,135.44024988,133.56757114,133.93334902,133.9321866,135.19697097,133.58459042,134.08449104,134.17947369,135.35405162,133.69012161,134.40234438,134.45384552,135.40480785,133.69621174,134.56563636,134.49018956,135.19164017,133.51178296,134.53112674,134.36988031,134.57984541,133.90341737,134.73566763,134.65605965,135.14489385,134.39884649,134.61759014,134.84356666,135.29067466,134.51340963,134.37444568,135.0622818,135.36267693,134.54530416,134.44823281,135.30556699,135.51018704,134.90717234,134.5290028,134.9476216,135.62947486,134.79038618,134.6976812,134.76810734,135.21715633,134.49133822,134.42825565,134.64382522,135.21087751,134.59002816,134.45249822,134.96955639,135.12310814,133.72105907,134.72558249,134.33136403,134.25100458]}]</script>
+    <figcaption>
+      <strong>Figure 1.</strong> Données du capteur et scores recalculés avec le modèle de 2023. Au départ, la fenêtre de gauche est la seule dont le
+      score dépasse 140. Elle se termine sur une mesure de 8,86 m/s². À droite, le maximum de l’enregistrement atteint 16,74 m/s². Le point marque la
+      dernière des 200 mesures de chaque fenêtre. Les indices commencent à zéro.
+    </figcaption>
+  </figure>
+  <p>
+    Dans cet article, nous présentons une application de détection d’anomalies vibratoires à l’aide d’un auto-encodeur de débruitage et de données
+    d’accélération obtenues à partir d’un capteur MPU-6050. Le but est de détecter des chocs en mesurant la différence entre le signal d’entrée et le
+    signal reconstruit par le réseau. Dans cette édition, nous reprenons les 5 000 mesures du projet et nous étudions, sur quelques exemples, ce que
+    le modèle conserve du signal d’origine.
+  </p>
+</section>
+<section id="signal">
+  <h2>Acquisition des données</h2>
+  <p class="lead">
+    Le MPU-6050 est un capteur à six axes composé d’un accéléromètre et d’un gyroscope, couramment utilisé dans les projets Arduino pour mesurer
+    l’accélération et la rotation. Dans notre cas, on utilise uniquement l’accéléromètre.
+  </p>
+  <p>
+    Le code d’acquisition est écrit en C++ pour l’environnement Arduino. Nous utilisons la bibliothèque <code>Wire.h</code> pour établir une connexion
+    I²C avec le module GY-521.
+  </p>
+  <p>
+    Le code lit les données d’accélération brutes sur les axes X, Y et Z, puis les convertit en m/s². On utilise ensuite un script Python pour stocker
+    les données dans un fichier texte.
+  </p>
+  <figure id="figure-2">
+    <img src="../../assets/vibrations/figure-2.png" width="1027" height="770"
+      alt="Sur la plaque d’essai, le module GY-521 est relié par des fils à une carte ELEGOO UNO R3 alimentée par USB."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 2.</strong> Photo du montage réalisé en 2023. À gauche, le module GY-521. À droite, la carte ELEGOO UNO R3, compatible Arduino
+      Uno. La transmission série est réglée à 9 600 bauds.
+    </figcaption>
+  </figure>
+  <h3>Traitement des données brutes</h3>
+  <p>
+    Pour chaque axe, on multiplie la valeur brute par (2 × 9,81) / 32 768. Cette conversion suppose que l’accéléromètre est réglé sur la plage
+    ±2 <var>g</var> <a href="#ref-1">[1]</a>. Les données sont ensuite utilisées pour calculer la norme du vecteur accélération.
+  </p>
+  <pre
+    tabindex="0"
+  ><code><span class="kw">float</span> ax_mps2 = ax * (<span class="num">2.0</span> * <span class="num">9.81</span>) / <span class="num">32768.0</span>;
+<span class="kw">float</span> ay_mps2 = ay * (<span class="num">2.0</span> * <span class="num">9.81</span>) / <span class="num">32768.0</span>;
+<span class="kw">float</span> az_mps2 = az * (<span class="num">2.0</span> * <span class="num">9.81</span>) / <span class="num">32768.0</span>;
+<span class="kw">float</span> magnitude = <span class="fn">sqrt</span>(ax_mps2 * ax_mps2 + ay_mps2 * ay_mps2
+                       + az_mps2 * az_mps2);
+Serial.<span class="fn">println</span>(magnitude);</code></pre>
+  <p>
+    La norme donne l’amplitude totale de l’accélération, indépendamment de sa direction. C’est cette valeur que l’on utilise en entrée de
+    l’auto-encodeur de débruitage. Elle comprend la contribution de la pesanteur.
+  </p>
+  <h3>Durée d’une fenêtre</h3>
+  <p>
+    Avec la pause de 100 ms prévue dans le code Arduino, il faut environ vingt secondes pour réunir 200 points. Un choc bref peut passer entre deux
+    lectures. Le fichier ne contient pas l’heure des mesures, d’où l’utilisation des indices sur les graphiques.
+  </p>
+  <aside class="note">
+    <h3>Les mesures du projet</h3>
+    <p>
+      Les 5 000 valeurs du fichier vont de 1,02 à 16,74 m/s², avec une médiane de 8,40 m/s². On ne connaît ni les conditions d’étalonnage ni les
+      périodes pendant lesquelles le capteur était au repos.
+    </p>
+  </aside>
+</section>
+<section id="modele">
+  <h2>Auto-encodeur de débruitage</h2>
+  <p class="lead">
+    Les auto-encodeurs (AE) sont des réseaux de neurones dont le but est de reconstruire les données d’entrée avec le plus de précision possible. Ils
+    sont composés de deux parties, un encodeur et un décodeur. L’encodeur transforme les données en une représentation intermédiaire dans ce que l’on
+    appelle l’espace latent. Le décodeur reconstruit ensuite les données à partir de cette représentation.
+  </p>
+  <p>
+    Dans le cas d’un auto-encodeur de débruitage (DAE), on corrompt intentionnellement les données d’entrée <var>x</var> de manière aléatoire pour
+    générer un nouveau vecteur <var>x̃</var>, qui est ensuite transmis au réseau. La sortie du DAE, notée <var>x̂</var>, est comparée à la version
+    originale des données <var>x</var> <a href="#ref-2">[2]</a>.
+  </p>
+  <h3>Intuition</h3>
+  <p>
+    On peut faire le parallèle avec notre capacité à identifier un objet ou une scène, même si une partie de l’image est masquée. Dans notre cas, si
+    l’on remplace un point de la courbe, peut-on retrouver sa valeur initiale à partir des points qui l’entourent ?
+  </p>
+  <figure id="figure-3">
+    <img src="../../assets/vibrations/figure-3.png" width="1936" height="752"
+      alt="Quatre points remplacés entre les indices 4 000 et 4 030. Le pic enregistré à l’indice 4 017 passe de 16,74 à 26 m/s²."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 3.</strong> La courbe bleue représente les données du capteur. Pour l’<a href="#experience">essai de débruitage</a>, on a
+      remplacé quatre valeurs sur cet extrait. Les points orange indiquent les valeurs choisies artificiellement.
+    </figcaption>
+  </figure>
+  <p>
+    À l’indice 4 005, la moyenne des deux points voisins vaut 8,705. On est donc assez proche des 8,46 mesurés. À l’indice 4 017, si l’on fait la même
+    chose, on obtient 8,42 alors que la valeur initiale était de 16,74. On vient de perdre le pic que l’on cherchait à retrouver.
+  </p>
+  <h3>Ajout du bruit</h3>
+  <p>
+    Dans le programme de 2023, on choisit au hasard entre 10 et 20 valeurs dans chaque bloc de 200 mesures et on les remplace par des entiers compris
+    entre 18 et 30. On fait ensuite glisser une fenêtre de 200 points sur les deux séries, d’une mesure à la fois. Deux fenêtres consécutives ont donc
+    199 points en commun.
+  </p>
+  <aside class="note">
+    <h3>Repérer les valeurs modifiées</h3>
+    <p>
+      Le maximum enregistré vaut 16,74. Avec ce choix de bruit, il suffit donc de repérer les valeurs supérieures ou égales à 18 pour savoir quels
+      points ont été modifiés. On utilisera cette règle pour comparer les résultats.
+    </p>
+  </aside>
+</section>
+<section id="architecture">
+  <h2>Architecture du réseau</h2>
+  <p class="lead">
+    L’architecture du réseau est basée sur des couches de convolution 1D pour traiter les séquences de données unidimensionnelles. Ici, une séquence
+    correspond à une fenêtre de 200 mesures d’accélération.
+  </p>
+  <h3>Encodeur et décodeur</h3>
+  <p>
+    L’encodeur est composé de deux couches de convolution 1D, chacune suivie d’une fonction d’activation ReLU et d’une couche de <em>max-pooling</em>.
+    La première convolution prend en entrée un signal à un canal et produit 16 canaux de sortie. La seconde prend en entrée ces 16 canaux et en
+    produit huit. La fonction ReLU ramène les valeurs négatives à zéro et le <em>max-pooling</em> conserve le maximum de chaque paire de points.
+  </p>
+  <p>
+    Le décodeur est composé de deux couches de convolution transposée 1D <a href="#ref-3">[3]</a>. Seule la première est suivie d’une fonction
+    d’activation ReLU. La seconde produit un seul canal de sortie, le signal reconstruit.
+  </p>
+  <div class="vibrations-table" tabindex="0" role="region" aria-label="Canaux et paramètres de chaque couche">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Opération</th>
+          <th scope="col">Canaux × positions</th>
+          <th scope="col">Paramètres</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Entrée</th>
+          <td>1 × 200</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Convolution, ReLU et maximum par paires</th>
+          <td>16 × 100</td>
+          <td>64</td>
+        </tr>
+        <tr>
+          <th scope="row">Convolution, ReLU et maximum par paires</th>
+          <td>8 × 50</td>
+          <td>392</td>
+        </tr>
+        <tr>
+          <th scope="row">Convolution transposée et ReLU</th>
+          <td>16 × 100</td>
+          <td>272</td>
+        </tr>
+        <tr>
+          <th scope="row">Convolution transposée</th>
+          <td>1 × 200</td>
+          <td>33</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Le réseau possède 761 paramètres. L’encodeur réduit la longueur de la séquence à 50 points. Comme on a huit canaux, l’espace latent contient 8 ×
+    50 = 400 valeurs pour 200 en entrée. On parle dans ce cas d’une architecture <em>sur-complète</em>.
+  </p>
+  <h3>Fonction de perte</h3>
+  <p>
+    L’objectif de l’entraînement est de minimiser la différence entre le signal d’origine et le signal reconstruit en ajustant les paramètres du
+    modèle. Nous utilisons l’erreur quadratique moyenne (MSE). Pour une fenêtre de 200 points, on obtient
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block" aria-label="Fonction de perte égale à la moyenne des carrés des écarts entre signal reconstruit et signal de référence.">
+      <mi>ℒ</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo>
+      <mfrac><mn>1</mn><mn>200</mn></mfrac>
+      <munderover
+        ><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow
+        ><mn>199</mn></munderover
+      >
+      <msup
+        ><mrow
+          ><mo>(</mo
+          ><msub
+            ><mover accent="true"><mi>x</mi><mo>^</mo></mover
+            ><mi>i</mi></msub
+          ><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub
+          ><mo>)</mo></mrow
+        ><mn>2</mn></msup
+      >
+      <mo>.</mo></math
+    >
+  </div>
+  <p>
+    Dans le
+    <a
+      href="https://github.com/antonin-lfv/DataScience_IoT_projects/blob/c35ef99a1a0fe07be05b40abdc6a98b9b6ae896b/Projets/Anomalies_vibratoires_accelerometre_AE_debruitage/DenoisingAutoencoder_file.py#L49-L74"
+      >script d’entraînement de 2023</a
+    >, l’entrée et la cible sont inversées. Le réseau reçoit le signal d’origine et doit reconstruire le signal bruité. Pour les essais
+    complémentaires, on corrige cette inversion en passant le signal bruité en entrée et en le comparant, après reconstruction, au signal d’origine.
+  </p>
+  <pre tabindex="0"><code>optimizer.<span class="fn">zero_grad</span>()
+prediction = <span class="fn">model</span>(noisy[ids])
+loss = <span class="fn">loss_fn</span>(prediction, reference[ids])  <span class="str"># nn.MSELoss()</span>
+loss.<span class="fn">backward</span>()
+optimizer.<span class="fn">step</span>()</code></pre>
+  <p>Les poids enregistrés sont conservés à part. Le dépôt ne permet pas de savoir avec certitude quelle version du script les a produits.</p>
+</section>
+<section id="relecture">
+  <h2>Détection d’anomalies en temps réel</h2>
+  <p class="lead">
+    Le modèle développé dans cet article est utilisé pour détecter des chocs à partir des données du capteur transmises en temps réel via une
+    connexion série. Nous utilisons Streamlit pour visualiser ces données et recevoir les notifications.
+  </p>
+  <figure id="figure-4">
+    <img src="../../assets/vibrations/figure-4.png" width="2926" height="1334"
+      alt="Capture du prototype Streamlit. Le bouton de mise en marche et l’avertissement « Shock detected! » occupent la partie gauche. La courbe présente plusieurs pics à droite."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 4.</strong> Capture de l’interface Streamlit en 2023. Pour éviter les notifications répétées, le programme attend cinq secondes
+      avant d’afficher une nouvelle alerte. La fenêtre à l’origine du message est inconnue.
+    </figcaption>
+  </figure>
+  <h3>Une décision sur 200 mesures</h3>
+  <p>
+    Les valeurs d’accélération sont ajoutées à un tampon de même taille que la fenêtre temporelle utilisée pour entraîner le modèle. À chaque nouvelle
+    mesure, la plus ancienne est retirée. La méthode <code>detect_shock</code> compare les données d’entrée <var>u</var> et de sortie <var>v</var> du
+    modèle. Cette détection repose sur la distance euclidienne entre les deux séries.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block" aria-label="Distance D égale à la racine carrée de la somme des deux cents écarts au carré. Alerte si D dépasse 140.">
+      <mi>D</mi><mo>=</mo>
+      <msqrt
+        ><munderover
+          ><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow
+          ><mn>199</mn></munderover
+        >
+        <msup
+          ><mrow
+            ><mo>(</mo><msub><mi>u</mi><mi>i</mi></msub
+            ><mo>−</mo><msub><mi>v</mi><mi>i</mi></msub
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        ></msqrt
+      >
+      <mspace width="1.5em"></mspace><mtext>Alerte si </mtext><mi>D</mi><mo>&gt;</mo><mn>140</mn><mo>.</mo>
+    </math>
+  </div>
+  <p>
+    Le script d’entraînement standardise les données. L’<a
+      href="https://github.com/antonin-lfv/DataScience_IoT_projects/blob/c35ef99a1a0fe07be05b40abdc6a98b9b6ae896b/Projets/Anomalies_vibratoires_accelerometre_AE_debruitage/streamlit_real_time_interface.py#L46-L98"
+      >interface</a
+    >
+    reçoit les mesures brutes et les transmet telles quelles au réseau. On reprend ce fonctionnement avec les poids de 2023.
+  </p>
+  <figure id="figure-5">
+    <img src="../../assets/vibrations/figure-5.png" width="1936" height="604"
+      alt="Entre les indices 1 202 et 1 222, un seul score dépasse le seuil, à l’indice 1 212 avec 140,034."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 5.</strong> Scores recalculés sur les données du projet, sans ajout de bruit. Sur les 4 801 fenêtres complètes, seule celle qui
+      se termine à l’indice 1 212 dépasse le seuil de 140.
+    </figcaption>
+  </figure>
+  <p>
+    À l’indice 1 212, le dernier point ne représente que 0,59 % de la somme des écarts au carré. À l’indice 4 017, l’écart final est plus grand, mais
+    les 199 autres contribuent moins au total. Le score atteint au plus 136,574 tant que le pic est dans la fenêtre.
+  </p>
+</section>
+<section id="experience">
+  <h2>Essais complémentaires de débruitage</h2>
+  <p class="lead">
+    Pour cette nouvelle édition, nous avons entraîné un second réseau en gardant la même architecture. Les données bruitées sont passées à travers
+    l’encodeur. Le décodeur utilise ensuite les caractéristiques extraites pour reconstruire le signal d’origine.
+  </p>
+  <p>
+    On réserve les 3 000 premières mesures à l’apprentissage, les 1 000 suivantes au réglage du seuil et les 1 000 dernières au test. On forme les
+    fenêtres après ce découpage pour éviter de retrouver les mêmes mesures dans l’apprentissage et le test.
+  </p>
+  <p>
+    Les données sont standardisées en utilisant la moyenne (8,424) et l’écart type (0,784) des données d’entraînement. On applique la même
+    transformation au moment du test, puis on ramène la sortie du réseau en m/s².
+  </p>
+  <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">reconstruct</span>(raw):
+    <span class="kw">return</span> mu + sigma * <span class="fn">predict</span>(model, (raw - mu) / sigma)</code></pre>
+  <p>
+    On partage les 1 000 mesures du test en cinq blocs de 200 points. Dans chaque bloc, on remplace 15 valeurs par des entiers tirés au hasard entre
+    18 et 30.
+  </p>
+  <figure id="figure-6">
+    <img src="../../assets/vibrations/figure-6.png" width="1936" height="724"
+      alt="La reconstruction suit le signal de référence mais perd le pic à 16,74 m/s² de l’indice 4 017."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 6.</strong> Même extrait que sur la <a href="#figure-3">figure 3</a>. On voit que le modèle a supprimé le pic artificiel de
+      26 m/s² à l’indice 4 017. En revanche, il n’a pas conservé la forme initiale du signal à cet endroit. On obtient 8,27 m/s² au lieu des
+      16,74 m/s² mesurés.
+    </figcaption>
+  </figure>
+  <h3>Que ferait une règle simple ?</h3>
+  <p>
+    On remplace toute valeur supérieure ou égale à 18 par la moyenne d’apprentissage. On calcule ensuite la racine de l’erreur quadratique moyenne
+    (RMSE) par rapport au signal d’origine. Plus elle est faible, plus la reconstruction est fidèle.
+  </p>
+  <div class="vibrations-table" tabindex="0" role="region" aria-label="Erreurs de reconstruction selon la méthode utilisée">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Erreur en m/s²</th>
+          <th scope="col">75 modifiées</th>
+          <th scope="col">925 intactes</th>
+          <th scope="col">1 000 mesures</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Copie altérée</th>
+          <td>16,553</td>
+          <td>0,000</td>
+          <td>4,533</td>
+        </tr>
+        <tr>
+          <th scope="row">Auto-encodeur</th>
+          <td>1,608</td>
+          <td>0,803</td>
+          <td>0,889</td>
+        </tr>
+        <tr>
+          <th scope="row">Remplacement par la moyenne</th>
+          <td>1,561</td>
+          <td>0,000</td>
+          <td>0,427</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Sur les 75 valeurs remplacées, les erreurs des deux méthodes sont proches. L’avantage de la règle vient surtout des 925 autres mesures. Elle les
+    conserve toutes, alors que le réseau réécrit la fenêtre entière.
+  </p>
+</section>
+<section id="position">
+  <h2>Un seul point suffit-il à donner l’alerte ?</h2>
+  <p class="lead">
+    Dans l’exemple précédent, on connaissait les valeurs que l’on avait remplacées. En temps réel, on dispose uniquement des données du capteur. Pour
+    détecter une anomalie, on mesure donc la différence entre les données d’entrée et leur reconstruction.
+  </p>
+  <p>
+    Le nouveau score est la RMSE entre l’entrée et la sortie du réseau, toutes deux en m/s². On le calcule sur les 801 fenêtres glissantes réservées
+    au réglage, sans ajout de bruit. Une fenêtre de test déclenche une alerte si son score dépasse le maximum obtenu sur ces 801 fenêtres, soit
+    1,070 m/s² après arrondi.
+  </p>
+  <h3>Faire varier la position du pic</h3>
+  <p>
+    On reprend les cinq blocs de test d’origine. On remplace la première mesure du premier bloc par 24, on calcule le score, puis on rétablit la
+    valeur d’origine avant de passer au point suivant. On répète l’opération sur chaque bloc. On fait le même essai avec 12, une valeur comprise dans
+    la plage mesurée.
+  </p>
+  <figure id="figure-7">
+    <img src="../../assets/vibrations/figure-7.png" width="1936" height="840"
+      alt="Les scores de toutes les substitutions par 12 restent sous le seuil de 1,070 m/s². Une seule substitution par 24 reste sous ce seuil."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 7.</strong> Essais avec un seul point modifié artificiellement. Chaque segment relie les scores minimal et maximal des 200 essais
+      sur un bloc. Le point donne la médiane. Dans le quatrième bloc, une seule substitution par 24 reste sous le seuil.
+    </figcaption>
+  </figure>
+  <div class="vibrations-table" tabindex="0" role="region" aria-label="Nombre de dépassements par type de modification">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Entrée</th>
+          <th scope="col">Essais</th>
+          <th scope="col">Score au-dessus du seuil</th>
+          <th scope="col">Maximum ≥ 18</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Bloc d’origine</th>
+          <td>5</td>
+          <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Une mesure à 12</th>
+          <td>1 000</td>
+          <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <th scope="row">Une mesure à 24</th>
+          <td>1 000</td>
+          <td>999</td>
+          <td>1 000</td>
+        </tr>
+        <tr>
+          <th scope="row">Quinze mesures de 18 à 30</th>
+          <td>5</td>
+          <td>5</td>
+          <td>5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    À l’indice 4 698, remplacer 8,48 par 24 fait passer le score du bloc de 0,397 à 1,002 m/s². Malgré cette hausse, le score reste sous le seuil. Les
+    1 000 essais par amplitude sont des copies modifiées de cinq blocs, donc fortement dépendantes.
+  </p>
+</section>
+<section id="limites">
+  <h2>Comment vérifier qu’il s’agit d’un choc ?</h2>
+  <p class="lead">
+    En reprenant la <a href="#figure-1">première figure</a>, on comprend pourquoi le pic de droite n’a pas déclenché d’alerte. La distance est
+    calculée sur l’ensemble des 200 points de la fenêtre. Reste à savoir si un choc a réellement eu lieu au moment où le message s’est affiché.
+  </p>
+  <p>
+    Dans les essais complémentaires, on sait exactement où le bruit a été ajouté. En choisissant des valeurs entre 18 et 30, on a aussi facilité la
+    détection. Toutes dépassent le maximum enregistré et un simple seuil suffit à les repérer. Quand on remplace une mesure par 12, aucune des deux
+    méthodes ne le signale. Dans le fichier de test, 19 mesures sur 1 000 atteignent déjà 12 m/s² ou davantage.
+  </p>
+  <h3>Et sur le montage ?</h3>
+  <p>
+    Le fichier du projet ne contient aucune indication sur les instants où le capteur a subi un choc. Par exemple, à l’indice 4 017, on sait que
+    l’accélération a atteint 16,74 m/s². On ne sait pas ce qui a provoqué cette variation.
+  </p>
+  <p>
+    Pour aller plus loin, on pourrait filmer le montage en synchronisant la vidéo avec les mesures. On aurait ainsi la possibilité de distinguer les
+    chocs, les déplacements du capteur et les périodes de repos. Il serait également intéressant de conserver les trois composantes de l’accélération
+    et d’adapter la fréquence d’acquisition à la durée des chocs.
+  </p>
+  <h3>Comparaison des deux méthodes</h3>
+  <p>
+    Une fois les seuils réglés, on pourrait reprendre les deux méthodes sur un nouvel enregistrement et comparer le nombre de chocs détectés, les
+    fausses alertes par heure et le temps écoulé entre le choc et l’affichage du message.
+  </p>
+  <p>
+    C’est notamment pour les chocs de faible amplitude que la comparaison serait intéressante. À nombre de fausses alertes égal, l’auto-encodeur
+    permettrait-il d’en détecter davantage qu’un simple seuil sur l’accélération ?
+  </p>
+  <aside class="note">
+    <h3>Reproduire les essais</h3>
+    <p>
+      Le
+      <a
+        href="https://github.com/antonin-lfv/DataScience_IoT_projects/tree/c35ef99a1a0fe07be05b40abdc6a98b9b6ae896b/Projets/Anomalies_vibratoires_accelerometre_AE_debruitage"
+        >dépôt du projet</a
+      >
+      fournit <code>Raw_data_5000.txt</code> et <code>model.pt</code>. Le script <code>experience.py</code> joint aux sources de cet article rejoue
+      les poids sur CPU, puis entraîne un second réseau pendant 20 époques avec Adam, un taux de 0,001 et des lots de 64 fenêtres. Les substitutions
+      d’apprentissage sont renouvelées à chaque époque. Les graines sont fixées à 2026 pour l’apprentissage et à 2027 pour les substitutions du test.
+    </p>
+  </aside>
+  <h3 id="references">Références</h3>
+  <ol class="references">
+    <li id="ref-1">
+      InvenSense,
+      <a href="https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf">MPU-6000 and MPU-6050 Register Map and Descriptions</a>,
+      2012.
+    </li>
+    <li id="ref-2">
+      P. Vincent, H. Larochelle, Y. Bengio et P.-A. Manzagol,
+      <a href="https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf"
+        >Extracting and Composing Robust Features with Denoising Autoencoders</a
+      >, <em>Proceedings of the 25th International Conference on Machine Learning</em>, 2008, p. 1096–1103.
+    </li>
+    <li id="ref-3">
+      PyTorch, <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.modules.conv.ConvTranspose1d.html">ConvTranspose1d</a>, documentation
+      de PyTorch.
+    </li>
+  </ol>
+</section>
+</article>
+</div>
+<section class="related">
+  <div class="heading">
+    <h2><span lang="fr">À lire aussi</span><span lang="en">Related articles</span></h2>
+    <a href="../index.html" class="button more"><span lang="fr">Tous les articles</span><span lang="en">All articles</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+  </div>
+  <ul class="papers">
+          <li>
+        <div class="cover"><img src="../../assets/paper-ecg.webp" alt="" loading="lazy"></div>
+        <div class="summary">
+          <h2><a href="../../publications/ecg/index.html" hreflang="fr"><span lang="fr">Générer des battements ECG</span><span lang="en">Generating ECG beats</span></a></h2>
+          <p><span lang="fr">Mon générateur produit trente tracés qui se ressemblent presque tous. Je fais varier les entrées du décodeur une à une pour comprendre ce qui change.</span><span lang="en">My generator produces thirty nearly identical traces. I vary the decoder inputs one at a time to see what changes.</span></p>
+          <div class="links"><span class="meta"><time>2023</time> · 8 pages</span><a href="../../assets/pdf/Auto_Encodeur_variationnel_pour_la_generation_delectrocardiogrammes.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/auto-encodeur-variationnel-pour-la-génération-délectrocardiogrammes-45406e8b98ea" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
+        </div>
+        <span class="read" aria-hidden="true"><span lang="fr">Lire l’article</span><span lang="en">Read article</span><svg aria-hidden="true"><use href="#right"/></svg></span>
+      </li>
+      <li>
+        <div class="cover"><img src="../../assets/paper-tinyml.webp" alt="" loading="lazy"></div>
+        <div class="summary">
+          <h2><a href="../../assets/pdf/TinyML.pdf" hreflang="fr"><span lang="fr">TinyML, l’IA à bord d’un robot</span><span lang="en">TinyML on a robot</span><span class="sr"> (PDF)</span></a></h2>
+          <p><span lang="fr">Comment faire tenir un modèle de reconnaissance vocale sur un ESP32 ? J’explore la quantification, l’élagage et la distillation.</span><span lang="en">How do you fit a voice recognition model on an ESP32? I explore quantization, pruning and knowledge distillation.</span></p>
+          <div class="links"><span class="meta"><time>2026</time> · 51 pages</span></div>
+        </div>
+        <span class="read" aria-hidden="true"><span lang="fr">Lire le PDF</span><span lang="en">Read PDF</span><svg aria-hidden="true"><use href="#out"/></svg></span>
+      </li>
+  </ul>
+</section>
+<dialog id="viewer" aria-labelledby="viewer-label">
+  <div class="viewer-actions">
+    <strong id="viewer-label"></strong>
+    <div class="page-controls" hidden>
+      <button id="prev-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page précédente</span><span lang="en">Previous page</span></span></button>
+      <output id="page-counter"></output>
+      <button id="next-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page suivante</span><span lang="en">Next page</span></span></button>
+      <button id="zoom-page" aria-pressed="false"><svg aria-hidden="true"><use href="#plus"/></svg><span class="sr"><span lang="fr">Agrandir</span><span lang="en">Zoom</span></span></button>
+    </div>
+    <a href="../../assets/pdf/Auto_Encodeur_de_debruitage_pour_la_detection_danomalies_vibratoires.pdf" download="Vibrations-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
+    <button id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg><span class="sr"><span lang="fr">Fermer</span><span lang="en">Close</span></span></button>
+  </div>
+  <div class="viewer-content" tabindex="0"></div>
+  <template id="pdf-pages"><img src="../../assets/vibrations/page-1.webp" width="1550" height="2193" alt="Vibrations · Page 1" loading="lazy"><img src="../../assets/vibrations/page-2.webp" width="1550" height="2193" alt="Vibrations · Page 2" loading="lazy"><img src="../../assets/vibrations/page-3.webp" width="1550" height="2193" alt="Vibrations · Page 3" loading="lazy"><img src="../../assets/vibrations/page-4.webp" width="1550" height="2193" alt="Vibrations · Page 4" loading="lazy"><img src="../../assets/vibrations/page-5.webp" width="1550" height="2193" alt="Vibrations · Page 5" loading="lazy"><img src="../../assets/vibrations/page-6.webp" width="1550" height="2193" alt="Vibrations · Page 6" loading="lazy"><img src="../../assets/vibrations/page-7.webp" width="1550" height="2193" alt="Vibrations · Page 7" loading="lazy"><img src="../../assets/vibrations/page-8.webp" width="1550" height="2193" alt="Vibrations · Page 8" loading="lazy"></template>
+</dialog>
+
+  </main>
+  <footer class="wrap">
+    <div><a href="https://github.com/antonin-lfv">GitHub</a><a href="https://www.linkedin.com/in/antonin-lefevre">LinkedIn</a><a href="https://medium.com/@antoninlefevre45">Medium</a></div>
+    <button id="privacy" aria-controls="consent" aria-expanded="false" hidden><span lang="fr">Gérer les cookies</span><span lang="en">Cookie settings</span></button>
+    <a href="#top"><span lang="fr">Retour en haut</span><span lang="en">Back to top</span><svg aria-hidden="true"><use href="#up"/></svg></a>
+  </footer>
+  <aside id="consent" aria-labelledby="consent-title" hidden>
+    <div class="wrap">
+      <div>
+        <strong id="consent-title"><span lang="fr">Mesure d’audience</span><span lang="en">Site analytics</span></strong>
+        <p id="consent-description">
+          <span lang="fr">Avec ton accord, Google Analytics utilise des cookies pour compter les visites et savoir quelles pages sont consultées.</span><span lang="en">With your permission, Google Analytics uses cookies to count visits and see which pages people read.</span>
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer"><span lang="fr">Comment Google utilise les données</span><span lang="en">How Google uses data</span></a>
+        </p>
+      </div>
+      <div class="choices" role="group" aria-labelledby="consent-title" aria-describedby="consent-description">
+        <button class="button" id="decline"><span lang="fr">Refuser</span><span lang="en">Decline</span></button>
+        <button class="button" id="accept"><span lang="fr">Accepter</span><span lang="en">Accept</span></button>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>

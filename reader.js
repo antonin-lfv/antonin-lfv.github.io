@@ -109,15 +109,16 @@
     event.preventDefault();
     const images = document.getElementById("pdf-pages").content.cloneNode(true);
     pages = Array.from(images.querySelectorAll("img"));
-    show(images, "ECG · PDF", true);
+    show(images, pdf.dataset.label + " · PDF", true);
     pageNumber();
     content.focus({ preventScroll: true });
   });
   for (const img of document.querySelectorAll(".paper figure > img")) {
     const button = document.createElement("button");
     button.className = "zoom";
-    const title = "Figure " + img.parentNode.id.split("-")[1];
-    button.setAttribute("aria-label", "Agrandir la figure " + title.slice(7));
+    const number = img.parentNode.id.match(/^figure-(\d+)$/);
+    const title = number ? "Figure " + number[1] : "Illustration";
+    button.setAttribute("aria-label", number ? "Agrandir la figure " + number[1] : "Agrandir l’illustration");
     button.setAttribute("aria-haspopup", "dialog");
     img.replaceWith(button);
     button.append(img);
