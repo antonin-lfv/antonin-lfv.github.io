@@ -1,0 +1,1483 @@
+<section id="introduction">
+  <h1>IA &amp; <mark>Santé</mark></h1>
+  {byline}
+  <p class="lead">
+    Imaginez un chirurgien en salle d’opération : alors qu’il s’apprête à intervenir, un écran lui indique soudain « Attention, un peu à gauche ! »
+    grâce à une analyse en temps réel des images d’un endoscope. Ou encore, un clinicien en consultation qui, en quelques secondes, reçoit une
+    suggestion de prescription parfaitement adaptée au dossier patient, tenant compte des allergies, de l’historique médical et des dernières lignes
+    directrices cliniques.
+  </p>
+  <p>
+    Ces scénarios, autrefois dignes de la science-fiction, sont aujourd’hui rendus possibles par l’intelligence artificielle (IA). Déjà omniprésente
+    dans les hôpitaux, les dossiers patients et les outils numériques, l’IA promet de transformer la pratique médicale en offrant des capacités
+    d’analyse, de prédiction et d’aide à la décision inégalées. Mais qu’est-ce que l’IA, exactement ? Comment fonctionne-t-elle, quelle est son
+    histoire et pourquoi connaît-elle un essor si spectaculaire aujourd’hui ?
+  </p>
+  <p><a href="#orientation">Comparer les décisions d’orientation vers un dermatologue avec et sans l’aide de l’IA</a></p>
+</section>
+<section id="histoire">
+  <h2>Les débuts de l’IA</h2>
+  <div class="repere">
+    <h3>Années 1940</h3>
+    <figure>
+      <img width="478" height="503" src="../../assets/ia-sante/figure-36.webp" alt="Warren McCulloch et Walter Pitts." loading="lazy" />
+    </figure>
+    <p>
+      Les débuts de l’intelligence artificielle remontent aux années 1940, lorsque deux mathématiciens et neuroscientifiques, Warren McCulloch et
+      Walter Pitts, posèrent les premières pierres du domaine. En 1943, dans leur article révolutionnaire
+      <cite>A Logical Calculus of the Ideas Immanent in Nervous Activity</cite>, ils proposent un modèle mathématique pour représenter le
+      fonctionnement des neurones biologiques, jetant ainsi les bases des réseaux de neurones artificiels.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1950</h3>
+    <figure>
+      <img width="478" height="652" src="../../assets/ia-sante/figure-37.webp" alt="Portrait d’Alan Turing." loading="lazy" />
+    </figure>
+    <p>
+      En 1950, Alan Turing inaugure une étape cruciale avec son fameux test de Turing. Ce test visait à déterminer si une machine pouvait imiter
+      l’intelligence humaine au point de rendre indiscernable sa réponse de celle d’un interlocuteur humain. Ce concept, toujours débattu et revisité,
+      symbolise l’ambition initiale de doter les machines d’une forme de pensée autonome.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1956</h3>
+    <figure>
+      <img width="478" height="433" src="../../assets/ia-sante/figure-38.webp" alt="Des chercheurs réunis autour d’une table." loading="lazy" />
+    </figure>
+    <p>
+      La conférence de Dartmouth en 1956 marque le point d’orgue de l’émergence de ce nouveau domaine en officialisant le terme « intelligence
+      artificielle ». Rassemblant des chercheurs visionnaires, cette rencontre inaugure la recherche formelle en IA et ouvre la voie à de nombreuses
+      expérimentations.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1957</h3>
+    <figure>
+      <img width="478" height="621" src="../../assets/ia-sante/figure-39.webp" alt="Portrait de Frank Rosenblatt." loading="lazy" />
+    </figure>
+    <p>
+      L’année suivante, en 1957, le psychologue américain Frank Rosenblatt améliore les travaux de McCulloch et Pitts en inventant le perceptron.
+      Considéré comme le premier algorithme d’apprentissage dans l’histoire du deep learning, le perceptron démontre la capacité d’un système à
+      apprendre et à s’adapter, illustrant concrètement l’idée que les machines peuvent évoluer grâce à l’expérience.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1974–1980</h3>
+    <p>
+      Les espoirs et les ambitions initiales se heurtent cependant aux limites technologiques de l’époque, conduisant à des périodes de désillusion.
+      Entre 1974 et 1980, l’IA traverse ce que l’on appelle les « hivers de l’IA », durant lesquels les financements et l’enthousiasme se
+      refroidissent face aux résultats souvent décevants.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>Années 1980</h3>
+    <figure>
+      <img
+        width="478"
+        height="447"
+        src="../../assets/ia-sante/figure-40.webp"
+        alt="Schéma d’un réseau de neurones à plusieurs couches interconnectées."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      Pourtant, les années 80 apportent une lueur d’optimisme avec l’émergence du perceptron multicouches. Cette avancée permet de contourner
+      certaines des limitations des modèles précédents et constitue l’un des précurseurs des réseaux de neurones modernes, ouvrant la voie à des
+      approches plus sophistiquées de l’apprentissage automatique.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>Années 1990</h3>
+    <figure>
+      <img
+        width="478"
+        height="376"
+        src="../../assets/ia-sante/figure-41.webp"
+        alt="Page de bienvenue du navigateur Internet Explorer 4.0."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      Les années 90 représentent une période charnière grâce à l’avènement d’Internet. L’accès facilité à d’immenses quantités de données, combiné à
+      l’essor des GPU et à l’amélioration des capacités de stockage, fournit aux chercheurs des ressources sans précédent pour entraîner des modèles
+      toujours plus complexes et performants.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1997</h3>
+    <figure>
+      <img
+        width="478"
+        height="481"
+        src="../../assets/ia-sante/figure-42.webp"
+        alt="Garry Kasparov face à l’échiquier lors de son match contre Deep Blue."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      En 1997, l’un des événements les plus marquants survient avec Deep Blue, le supercalculateur d’IBM, qui bat le champion du monde d’échecs Garry
+      Kasparov. Ce succès symbolise la capacité des machines à maîtriser des domaines jusqu’alors considérés comme réservés à l’intellect humain.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2011</h3>
+    <figure>
+      <img width="478" height="222" src="../../assets/ia-sante/figure-43.webp" alt="Deux versions de l’icône de Siri." loading="lazy" />
+    </figure>
+    <p>
+      L’intégration de l’IA dans le quotidien s’accélère avec l’arrivée de Siri en 2011, illustrant l’application concrète des techniques de
+      compréhension du langage naturel dans un contexte grand public.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2012</h3>
+    <figure>
+      <img
+        width="478"
+        height="359"
+        src="../../assets/ia-sante/figure-44.webp"
+        alt="Comparaison des taux d’erreur lors de la compétition ImageNet de 2012. AlexNet obtient le taux le plus faible."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      Un tournant décisif pour le deep learning survient en 2012 lors de la compétition ImageNet. Une équipe de chercheurs parvient, grâce à un réseau
+      de neurones innovant (AlexNet), à classer des images avec une précision inédite, révolutionnant ainsi le domaine de la vision par ordinateur et
+      confirmant le potentiel du deep learning.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2020</h3>
+    <figure>
+      <img width="478" height="465" src="../../assets/ia-sante/figure-45.webp" alt="Logo d’OpenAI au-dessus du nom GPT-3." loading="lazy" />
+    </figure>
+    <p>
+      En 2020, OpenAI a lancé GPT-3, une avancée majeure dans l’intelligence artificielle. Doté de 175 milliards de paramètres, ce modèle exceptionnel
+      génère des textes fluides et cohérents, répond à des questions complexes, traduit des contenus et rédige des articles. Son apprentissage sur
+      d’immenses corpus a favorisé de nouvelles applications, de la rédaction automatisée au service client, tout en relançant le débat sur les enjeux
+      éthiques d’une IA si puissante.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2022</h3>
+    <figure>
+      <img width="478" height="475" src="../../assets/ia-sante/figure-46.webp" alt="Photographie de groupe de l’équipe d’OpenAI." loading="lazy" />
+    </figure>
+    <p>
+      En 2022, l’apparition de ChatGPT popularise les assistants conversationnels, rendant l’IA accessible à un public toujours plus large. Ce sera le
+      début d’une grande série de modèles et d’une grande compétitivité entre tous les gros acteurs du domaine qui voudront tous se démarquer.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2023</h3>
+    <figure>
+      <img
+        width="478"
+        height="461"
+        src="../../assets/ia-sante/figure-47.webp"
+        alt="Logos de ChatGPT, Mistral AI, Llama 2, Claude, Bard et Grok."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      L’année 2023 marque l’émergence d’une pluralité de modèles de langage avancés tels que GPT-4, Claude, Bard, LLaMA, Mistral ou Grok. Cette
+      diversité témoigne d’une innovation constante dans le domaine. Ces développements illustrent la vitesse à laquelle l’IA évolue et ses
+      perspectives d’applications toujours plus étendues.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2024</h3>
+    <figure>
+      <img
+        width="478"
+        height="702"
+        src="../../assets/ia-sante/figure-48.webp"
+        alt="Image d’une vidéo générée par Sora montrant une femme dans une rue éclairée de nuit."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      Enfin, en 2024, l’intelligence artificielle franchit un nouveau cap avec l’émergence de modèles capables de générer du contenu vidéo de manière
+      autonome. Parmi ces innovations, Sora se distingue par sa capacité à transformer des descriptions textuelles en séquences vidéo réalistes,
+      ouvrant ainsi de nouvelles perspectives pour la création de contenus multimédias.
+    </p>
+    <p>
+      Cette avancée révolutionnaire ne se limite pas à la production artistique ou publicitaire : elle promet également d’enrichir les supports de
+      formation et de communication, notamment dans le secteur de la santé, en facilitant la diffusion d’informations complexes sous forme visuelle et
+      dynamique.
+    </p>
+  </div>
+</section>
+<section id="principes">
+  <h2>Qu’est-ce que l’IA ?</h2>
+  <p>
+    L’intelligence artificielle (IA) donne aux machines la capacité d’apprendre à partir de données et de résoudre des problèmes sans programmation
+    explicite, comme détecter des objets sur des images ou prédire les prix d’un bien immobilier.
+  </p>
+  <p>
+    Il existe deux catégories principales d’IA : l’IA faible, spécialisée dans une tâche précise (comme l’analyse d’images), et l’IA forte, qui
+    viserait une intelligence comparable à celle de l’humain, capable de s’adapter à toute situation. À ce jour, seule l’IA faible existe réellement,
+    l’IA forte restant un concept théorique soulevant des questions éthiques et philosophiques importantes.
+  </p>
+  <p>
+    Techniquement, l’IA utilise des modèles mathématiques traitant de grandes quantités de données. L’apprentissage supervisé est une méthode courante
+    d’apprentissage, qui consiste à entrainer les modèles avec des exemples déjà classifiés.
+  </p>
+  <p>
+    Par exemple, un système apprend à identifier des fractures sur des scanners en étudiant des milliers d’images annotées par des radiologues. Le
+    modèle ajuste ses paramètres pour réduire l’erreur entre sa prédiction et le vrai diagnostic. Dans le contexte médical, cette approche est
+    particulièrement efficace pour l’aide au diagnostic, la classification d’images médicales et la prédiction de risques cliniques.
+  </p>
+  <figure id="figure-1">
+    <img
+      width="1710"
+      height="1076"
+      src="../../assets/ia-sante/figure-1.png"
+      alt="Un modèle analyse des radiographies et ajuste sa prédiction en la comparant à la réponse attendue."
+      loading="lazy"
+    />
+    <figcaption>Entraînement d’un modèle d’intelligence artificielle</figcaption>
+  </figure>
+  <p>
+    L’apprentissage non supervisé représente une autre approche importante où le modèle travaille avec des données non étiquetées, cherchant à
+    identifier des structures ou regroupements naturels. En médecine, cette méthode est précieuse pour la découverte de sous-types de maladies (comme
+    dans l’asthme ou le diabète), la détection d’anomalies dans les paramètres physiologiques, ou l’identification de profils patients similaires pour
+    une médecine personnalisée.
+  </p>
+  <p>
+    Ces modèles peuvent s’appuyer sur des statistiques simples, qui forment le domaine du Machine Learning. Ce domaine utilise des algorithmes comme
+    les arbres de décision ou les modèles de régression, particulièrement adaptés aux données structurées et offrant une bonne interprétabilité,
+    essentielle en médecine. Par exemple, un arbre de décision pourrait aider à orienter le diagnostic en posant une série de questions, comme dans le
+    schéma ci-dessous.
+  </p>
+  <figure id="figure-2" class="illustration-etroite">
+    <img
+      width="1810"
+      height="1705"
+      src="../../assets/ia-sante/figure-2.webp"
+      alt="L’arbre examine la coloration des conjonctives, puis celle des urines dans la branche correspondant à l’ictère."
+      loading="lazy"
+    />
+    <figcaption>Exemple d’arbre de décision</figcaption>
+  </figure>
+  <p>Cette approche permet aux médecins de comprendre clairement le raisonnement derrière chaque décision algorithmique.</p>
+  <p>
+    À l’intérieur du domaine du Machine Learning, se trouve le Deep Learning qui repose sur des réseaux de neurones artificiels, inspirés du cerveau
+    humain, et qui se base sur les mêmes fondamentaux mathématiques que le Machine Learning. Le Deep Learning, lui, excelle dans l’analyse de données
+    complexes et non structurées comme les images, les signaux ou les textes, sans nécessiter d’extraction manuelle des caractéristiques pertinentes.
+  </p>
+  <p>
+    Un réseau de neurones classique comporte une couche d’entrée qui reçoit les données brutes, plusieurs couches cachées qui transforment
+    progressivement ces données, et une couche de sortie qui produit le résultat final. L’architecture la plus simple comporte des neurones tous
+    interconnectés aux neurones de la couche précédente et de la couche suivante.
+  </p>
+  <figure id="figure-3" class="illustration-etroite">
+    <img
+      width="1640"
+      height="2360"
+      src="../../assets/ia-sante/figure-3.webp"
+      alt="Trois entrées en vert sont reliées à des couches cachées en rouge puis à une sortie en bleu."
+      loading="lazy"
+    />
+    <figcaption>Architecture d’un réseau de neurones</figcaption>
+  </figure>
+  <p>
+    Plusieurs architectures spécialisées ont été développées pour répondre à des besoins spécifiques. Les réseaux convolutifs (CNN) excellent dans
+    l’analyse d’images en détectant progressivement des caractéristiques de plus en plus complexes. Par exemple, pour reconnaître un chiffre
+    manuscrit, les premières couches détectent les lignes et courbes, tandis que les couches suivantes identifient des formes plus élaborées jusqu’à
+    reconnaître le chiffre entier.
+  </p>
+  <figure id="figure-4" class="illustration-etroite">
+    <img
+      width="1375"
+      height="2560"
+      src="../../assets/ia-sante/figure-4.webp"
+      alt="Des couches de convolution et de pooling traitent un chiffre manuscrit avant que le réseau ne le reconnaisse comme un 3."
+      loading="lazy"
+    />
+    <figcaption>Architecture d’un réseau de neurones convolutif</figcaption>
+  </figure>
+  <p>
+    En médecine, les CNN révolutionnent l’analyse d’imagerie, permettant la détection automatisée de pathologies sur radiographies, scanners ou IRM
+    avec une précision parfois comparable à celle des spécialistes.
+  </p>
+  <p>
+    Les réseaux récurrents (RNN) sont quant à eux adaptés aux données séquentielles comme par exemple l’évolution temporelle de paramètres
+    biologiques. Dans la pratique médicale, ils permettent d’analyser les signaux d’ECG, de monitorer en continu les patients en soins intensifs et de
+    prédire les détériorations cliniques avant même l’apparition de symptômes manifestes.
+  </p>
+  <figure id="figure-5" class="illustration-etroite">
+    <img
+      width="1830"
+      height="1885"
+      src="../../assets/ia-sante/figure-5.webp"
+      alt="Un tracé électrocardiographique est découpé en séquences transmises aux couches récurrentes du réseau."
+      loading="lazy"
+    />
+    <figcaption>Réseau de neurones récurrent sur des ECG</figcaption>
+  </figure>
+  <p>
+    Enfin, les transformers (au cœur des modèles comme ChatGPT) ont révolutionné le traitement du langage, permettant l’analyse de dossiers médicaux
+    électroniques, l’extraction d’informations cliniques pertinentes et la génération de comptes rendus avec une fluidité proche de celle d’un humain.
+    Ces modèles facilitent également la recherche clinique en analysant efficacement de grandes quantités de littérature médicale.
+  </p>
+  <h3>Les piliers fondamentaux</h3>
+  <h4>Volume de données</h4>
+  <p>
+    L’efficacité des modèles d’IA repose sur la disponibilité d’un large corpus de données. Pour identifier des patterns complexes comme de petites
+    lésions pulmonaires, un modèle doit être exposé à de nombreuses variations du phénomène. En médecine, où chaque patient présente des
+    particularités, un volume important de données permet de reconnaître les manifestations typiques et atypiques d’une pathologie.
+  </p>
+  <p>
+    Avec trop peu d’exemples, l’IA risque de "mémoriser" les cas plutôt que d’apprendre à généraliser. Dans l’imagerie médicale, cela peut signifier
+    des milliers d’images annotées, tandis que les systèmes d’aide au diagnostic nécessitent des millions d’entrées pour capturer la diversité des
+    parcours cliniques.
+  </p>
+  <h4>Qualité des données</h4>
+  <p>
+    La qualité des données est souvent plus déterminante que leur quantité. Des annotations imprécises ou des diagnostics erronés compromettent
+    directement la fiabilité du modèle. Les données doivent refléter la diversité de la population en termes d’âge, de sexe et d’origine ethnique pour
+    éviter les biais systématiques. La variabilité des équipements médicaux doit également être prise en compte pour garantir la robustesse du modèle
+    dans différents contextes cliniques. Pour les applications prédictives, les données longitudinales permettent de suivre une même personne au fil
+    du temps.
+  </p>
+  <h4>Modèle adapté</h4>
+  <p>
+    Le choix architectural du modèle doit correspondre aux spécificités de la tâche clinique visée. Au-delà des réseaux convolutifs pour l’imagerie et
+    des réseaux récurrents pour les séries temporelles, des architectures hybrides permettent d’analyser des séquences d’images complexes.
+  </p>
+  <p>
+    Dans les contextes de données limitées, l’adaptation de modèles pré-entraînés permet d’obtenir des performances élevées malgré un nombre restreint
+    d’exemples. En médecine, la compréhension du raisonnement du modèle est cruciale, et des architectures offrant une meilleure traçabilité des
+    décisions sont essentielles pour l’adoption clinique.
+  </p>
+  <h4>Puissance de calcul</h4>
+  <p>
+    L’aspect computationnel détermine la faisabilité des solutions d’IA médicale. L’entraînement des modèles complexes nécessite des infrastructures
+    puissantes, particulièrement pour les architectures traitant des images 3D ou des séquences vidéo. Des techniques d’optimisation permettent
+    ensuite de déployer des versions allégées sur du matériel clinique standard.
+  </p>
+  <p>
+    Pour les applications critiques, des solutions adaptées aux contraintes locales évitent les délais qui pourraient compromettre les interventions
+    médicales. Ces ressources doivent s’accompagner d’infrastructures sécurisées respectant les normes strictes de confidentialité des données de
+    santé.
+  </p>
+  <h3>Une accélération spectaculaire</h3>
+  <p>
+    Un exemple frappant de cette accélération technologique est la victoire d’AlphaGo sur le champion mondial de Go en 2016. Ce jeu, bien plus
+    complexe que les échecs, était considéré comme un défi insurmontable pour l’IA. Pourtant, grâce à l’apprentissage par renforcement et aux réseaux
+    de neurones profonds, la machine a surpassé l’expertise humaine bien plus tôt que prévu par les spécialistes.
+  </p>
+  <figure id="figure-6" class="illustration-etroite">
+    <img
+      width="760"
+      height="768"
+      src="../../assets/ia-sante/figure-6.webp"
+      alt="Lee Sedol devant le plateau de go lors de sa rencontre avec AlphaGo."
+      loading="lazy"
+    />
+  </figure>
+  <p>
+    Pour l’avenir, les ordinateurs quantiques, encore au stade expérimental, promettent des avancées considérables. Des projets comme Majorana 1
+    explorent l’utilisation de qubits topologiques pour résoudre des problèmes d’optimisation complexes. Contrairement aux ordinateurs classiques
+    utilisant des bits (0 ou 1), les ordinateurs quantiques exploitent des qubits pouvant exister dans plusieurs états simultanément. Ces technologies
+    pourraient révolutionner la découverte de médicaments et la modélisation de processus complexes dans les années à venir.
+  </p>
+  <figure id="figure-7" class="illustration-etroite">
+    <img
+      width="1192"
+      height="1184"
+      src="../../assets/ia-sante/figure-7.webp"
+      alt="Vue du câblage et des étages de refroidissement d’un ordinateur quantique."
+      loading="lazy"
+    />
+  </figure>
+  <h3>L’IA et l’intelligence humaine, une complémentarité essentielle</h3>
+  <p>
+    L’IA n’est pas (encore) là pour remplacer l’intelligence humaine, mais pour la compléter, en offrant des capacités d’analyse, de prédiction et
+    d’automatisation inégalées. Son essor récent est le fruit d’une convergence unique entre abondance de données, avancées technologiques et
+    accessibilité des outils.
+  </p>
+  <p>
+    Malgré ces progrès spectaculaires, plusieurs défis techniques persistent. La qualité des données, les biais algorithmiques et les coûts
+    d’entraînement rappellent que l’IA n’est pas une solution miracle, mais un outil qui doit être utilisé avec discernement.
+  </p>
+  <p>
+    À l’avenir, les progrès dans les technologies quantiques, les modèles d’IA toujours plus sophistiqués, et l’intégration croissante des données
+    multimodales (textes, images, vidéos, sons) pourraient ouvrir de nouvelles perspectives, transformant de nombreux domaines professionnels et
+    industriels.
+  </p>
+  <p>
+    Ces considérations sont particulièrement pertinentes dans le domaine de la santé, où l’IA devient progressivement une alliée précieuse pour les
+    professionnels. Dans la section suivante, nous explorerons comment ces technologies s’appliquent concrètement à la médecine, en examinant des
+    outils, des articles et des exemples pratiques qui illustrent cette révolution en marche.
+  </p>
+  <figure id="figure-8">
+    <img width="1536" height="1024" src="../../assets/ia-sante/figure-8.webp" alt="Une main humaine serre une main robotique." loading="lazy" />
+    <figcaption>Image générée avec FLUX.1.1 PRO ULTRA</figcaption>
+  </figure>
+  <h3>Applications de l’IA dans la santé</h3>
+  <p>
+    Dans cette partie, nous allons explorer les avancées prometteuses de l’intelligence artificielle en médecine, qui occupe une place grandissante
+    dans le parcours de soins. En chirurgie par exemple, des assistants opératoires intelligents et des robots spécialisés réalisent des gestes précis
+    comme les points de suture ou encore augmentent la précision des chirurgiens pendant des opérations délicates, augmentant la sécurité et
+    l’efficacité des interventions. En cardiologie, l’IA analyse rapidement les données issues de la prise des constantes pour un diagnostic plus
+    rapide et fiable.
+  </p>
+  <figure id="figure-9" class="illustration-etroite">
+    <img
+      width="2048"
+      height="2048"
+      src="../../assets/ia-sante/figure-9.webp"
+      alt="Des soignants et un robot autour d’une table d’opération."
+      loading="lazy"
+    />
+    <figcaption>Image générée avec FLUX.1.1 PRO ULTRA</figcaption>
+  </figure>
+  <p>
+    L’IA joue aussi un rôle clé dans la médecine personnalisée en optimisant la gestion des ordonnances et en prédisant les structures biomoléculaires
+    complexes nécessaires au développement de nouveaux traitements. Ces exemples montrent clairement que l’IA peut alléger la charge mentale et
+    administrative des professionnels de santé, leur permettant ainsi de se concentrer sur l’essentiel : la relation avec les patients.
+  </p>
+  <p>
+    La consultation médicale doit rester avant tout un temps privilégié d’échange humain. L’intelligence artificielle apparaît comme une alliée
+    discrète mais efficace, capable d’accompagner chaque étape : préparation des rendez-vous, synthèse des données, examen clinique et prise de
+    décision thérapeutique. Cette complémentarité Homme/IA améliore déjà significativement le parcours patient, les performances des professionnels de
+    santé et la rapidité des soins, tout en préservant leur qualité et leur sécurité.
+  </p>
+</section>
+<section id="cardiologie">
+  <h2>Cardiologie</h2>
+  <h3>Diagnostic de l’insuffisance cardiaque</h3>
+  <p>
+    <a href="https://www.ultromics.com/products/echogo-heart-failure">EchoGo Heart Failure</a> est une solution développée par l’entreprise anglaise
+    Ultromics, acteur de référence dans le domaine de l’intelligence artificielle appliquée à l’imagerie médicale. Ce dispositif s’appuie sur un
+    réseau de neurones convolutif tridimensionnel pour détecter l’insuffisance cardiaque à fraction d’éjection préservée (HFpEF) à partir d’une simple
+    acquisition échocardiographique en vue apicale quatre cavités (A4C), fournissant un résultat en moins de 30 minutes.
+  </p>
+  <p>
+    Cette pathologie, représentant près de la moitié des cas d’insuffisance cardiaque, se révèle particulièrement complexe à diagnostiquer, notamment
+    car la fraction d’éjection reste supérieure ou égale à 50 % et l’atteinte se manifeste essentiellement par une dysfonction diastolique, alors que
+    la fonction systolique demeure préservée. Les méthodes classiques comportent une part de subjectivité et requièrent une expertise avancée. Elles
+    peuvent en outre être limitées par l’hétérogénéité ou l’incomplétude des données, aboutissant fréquemment à des diagnostics indéterminés.
+  </p>
+  <p>
+    Le modèle développé reçoit en entrée une vidéo échocardiographique A4C, qui permet une analyse simultanée des quatre cavités cardiaques, des
+    épaisseurs pariétales et de la cinétique valvulaire. L’architecture du modèle est détaillée ci-dessous :
+  </p>
+  <figure id="figure-10">
+    <img
+      width="1456"
+      height="423"
+      src="../../assets/ia-sante/figure-10.webp"
+      alt="Une vidéo d’échographie traverse les couches du modèle avant la classification."
+      loading="lazy"
+    />
+    <figcaption>
+      Architecture du modèle de détection de l’HFpEF (<a href="https://www.sciencedirect.com/science/article/pii/S2772963X23003125">Voir l’article</a
+      >)
+    </figcaption>
+  </figure>
+  <p>
+    La sortie du modèle se décline en trois catégories : absence d’arguments en faveur de la HFpEF (« Not suggestive of HFpEF »), suspicion de HFpEF
+    (« Suggestive of HFpEF ») ou classification incertaine lorsque l’entropie attendue de la prédiction excède un seuil établi à 0,59 (« Uncertain
+    classification »). L’entraînement et la validation ont porté sur 2 971 patients présentant une HFpEF et 3 785 témoins.
+  </p>
+  <p>
+    Les outils cliniques de référence, à savoir les scores HFA-PEFF et H2FPEF, aboutissaient respectivement à 701 et 776 cas pour lesquels le
+    diagnostic demeurait indéterminé. L’apport du modèle EchoGo s’est traduit par une capacité à reclassifier de façon adéquate 73,5 % des cas
+    indéterminés selon le HFA-PEFF et 73,6 % selon le H2FPEF, témoignant d’une efficacité supérieure à celle des outils traditionnels pour la
+    réduction des diagnostics incertains.
+  </p>
+  <h3>Détection du STEMI et troubles cardiaques</h3>
+  <p>
+    Le papier
+    <a href="https://academic.oup.com/ehjdh/article/2/2/299/6151758"
+      >Usefulness of multi-labelling artificial intelligence in detecting rhythm disorders and acute ST-elevation myocardial infarction on 12-lead
+      electrocardiogram</a
+    >, publié en 2021 dans European Heart Journal - Digital Health par une équipe de chercheurs de Taïwan, présente le développement d’un modèle
+    d’intelligence artificielle (IA) basé sur un réseau neuronal récurrent de type LSTM bidirectionnelle (Long Short-Term Memory) à quatre couches de
+    128 neurones, capable de détecter simultanément l’infarctus du myocarde avec élévation du segment ST (STEMI) et 12 classes de rythme cardiaque à
+    partir d’électrocardiogrammes (ECG) à 12 dérivations.
+  </p>
+  <p>
+    L’objectif est d’améliorer le diagnostic automatisé pour accélérer la prise en charge des patients, notamment dans les cas urgents comme le STEMI.
+  </p>
+  <p>
+    Le modèle a été entraîné et validé sur une large cohorte de 60 537 ECG, représentant 35 981 patients suivis sur une période de dix ans (2009-2018)
+    dans un grand centre universitaire asiatique. La répartition comprenait 70 % d’enregistrements pour l’apprentissage, 20 % pour la validation, 10 %
+    pour un test interne, et un jeu externe de 308 ECG issus de deux hôpitaux différents, utilisé pour la comparaison avec des cliniciens et un
+    algorithme commercial.
+  </p>
+  <p>
+    Concernant le STEMI, près de 1 900 ECG étaient inclus. La majorité des ECG comportaient un seul diagnostic, mais environ 7 % associaient plusieurs
+    troubles du rythme ou un STEMI à d’autres diagnostics de rythme.
+  </p>
+  <figure id="figure-11">
+    <img
+      width="2206"
+      height="1104"
+      src="../../assets/ia-sante/figure-11.webp"
+      alt="De la collecte des ECG aux tests internes et externes, puis à l’évaluation des performances."
+      loading="lazy"
+    />
+    <figcaption>Étapes de la conception du modèle</figcaption>
+  </figure>
+  <p>
+    Sur le jeu de test interne, le taux de bonnes classifications varie de 94,2 % à 99,8 % selon la classe. Pour le STEMI, il atteint 98,3 %. La
+    précision vaut 0,818 et le rappel 0,652. Le score F1, qui combine ces deux mesures, vaut 0,726. Que se passe-t-il si l’on compare les résultats du
+    modèle à ceux des cliniciens ?
+  </p>
+  <p>
+    Sur le test externe, les chercheurs ont présenté les mêmes 308 ECG à l’algorithme, à des cardiologues, à des urgentistes, à des internistes et à
+    un logiciel commercial (MUSE, GE). Les résultats de cette comparaison varient selon le diagnostic recherché. Sur un même ECG, le modèle peut
+    reconnaître plusieurs troubles du rythme et signaler la présence d’un STEMI.
+  </p>
+  <p>
+    Ce type d’outil trouve un intérêt évident pour le triage rapide des syndromes coronariens aigus en pré-hospitalier ou aux urgences, notamment
+    lorsque l’accès à un avis cardiologique expert est limité.
+  </p>
+  <p>
+    Il offre également une ressource précieuse en appui du diagnostic des troubles du rythme complexes, là où la performance des non-spécialistes
+    demeure perfectible. L’automatisation rapide de l’analyse ECG garantit un gain de temps et une standardisation de la prise en charge, tout en
+    facilitant le repérage des cas urgents.
+  </p>
+  <p>
+    Des limitations subsistent cependant. L’absence de confirmation angiographique systématique pour les diagnostics de STEMI peut limiter la valeur
+    de référence pour l’entraînement du modèle. Le système n’établit pas de distinction selon la localisation du STEMI et reste sensible aux artefacts
+    ECG, qui étaient exclus des bases d’entraînement.
+  </p>
+  <p>
+    Certains troubles rares, comme le rythme atrial ectopique ou le bloc complet, restent moins bien reconnus par manque de représentation et le
+    modèle, de type "boîte noire", n’apporte que peu d’informations explicatives sur les bases de ses décisions. Enfin, il n’a pas été testé pour des
+    diagnostics plus complexes, comme certaines tachycardies ventriculaires ou blocs de branche élargis.
+  </p>
+  <figure id="figure-12">
+    <img
+      width="2060"
+      height="1104"
+      src="../../assets/ia-sante/figure-12.webp"
+      alt="Les dérivations de l’ECG sont traitées par le réseau puis réunies pour produire plusieurs prédictions."
+      loading="lazy"
+    />
+    <figcaption>Architecture du modèle</figcaption>
+  </figure>
+</section>
+<section id="chirurgie">
+  <h2>Chirurgie</h2>
+  <h3>Chirurgie par robot interposé</h3>
+  <p>
+    Depuis la première téléchirurgie transatlantique, en 2001 – connue sous le nom d’Opération Lindbergh, où un chirurgien opérait à distance entre
+    New York et Strasbourg –, la robotique opératoire a fait un bond spectaculaire, portée aujourd’hui par l’IA et les réseaux très haut débit.
+  </p>
+  <h4>Robot da Vinci d’Intuitive Surgical</h4>
+  <p>
+    Le robot <a href="https://www.intuitive.com/fr-fr/products-and-services/da-vinci/systems">da Vinci</a>, développé par Intuitive Surgical, une
+    entreprise américaine, s’est imposé comme l’une des références dans le domaine de la chirurgie par robot interposé. Il est utilisé dans plusieurs
+    spécialités, notamment en urologie (prostatectomie), chirurgie digestive, gynécologie, thoracoscopie et pour certaines chirurgies ORL par voie
+    trans-orale, telles que l’ablation de tumeurs bénignes ou malignes de stade initial et les résections de la base de la langue.
+  </p>
+  <p>
+    Grâce à une console immersive offrant une vision 3D, le chirurgien contrôle à distance les bras articulés du robot, dotés d’instruments
+    miniaturisés, ce qui améliore la précision du geste, réduit l’amplitude des mouvements involontaires et permet d’atteindre des zones d’accès
+    difficile tout en limitant la taille des incisions.
+  </p>
+  <p>
+    L’objectif est de diminuer le traumatisme opératoire comparé à la chirurgie ouverte, avec à la clé une réduction de la douleur postopératoire, une
+    récupération plus rapide et moins de complications. Les systèmes da Vinci, disponibles dans leurs versions X et Xi, peuvent être utilisés chez
+    l’adulte aussi bien que chez l’enfant, à l’exception des procédures ORL trans-orales, et doivent être pilotés par des opérateurs expérimentés en
+    salle dédiée.
+  </p>
+  <figure id="figure-13" class="illustration-etroite">
+    <img
+      width="1700"
+      height="1565"
+      src="../../assets/ia-sante/figure-13.webp"
+      alt="Le robot chirurgical vu de face avec ses bras articulés."
+      loading="lazy"
+    />
+    <figcaption>Bras du robot da Vinci Xi</figcaption>
+  </figure>
+  <h4>Robot HUGO de Medtronic</h4>
+  <p>
+    À côté du da Vinci, le robot HUGO, conçu par l’entreprise Medtronic, illustre la dynamique actuelle du marché, longtemps monopolisé par Intuitive
+    Surgical. Ce système vise également à faciliter la chirurgie mini-invasive au moyen de bras robotiques, d’une console de commande permettant au
+    chirurgien de bénéficier d’une vision 3D haute définition et d’un environnement de simulation dédié à l’apprentissage et à l’entrainement. Il
+    intègre plusieurs modules distincts, dont un chariot à bras configurable selon l’intervention, une console immersive et une unité centrale dédiée
+    au contrôle du système.
+  </p>
+  <p>
+    HUGO se compose d’un chariot à bras, configurable en trois ou quatre bras pour la chirurgie robotique, et en un seul bras pour assister les
+    interventions laparoscopiques standards. Il comprend également une console pour le chirurgien, offrant une vision 3D HD du site opératoire (ou de
+    l’environnement de simulation).
+  </p>
+  <p>
+    Cette console permet aussi de simuler diverses tâches : elle crée un environnement immersif en 3D et en HD, où les chirurgiens peuvent s’entraîner
+    au maniement des instruments et de la caméra, à l’application de l’électrochirurgie, ainsi qu’à la manipulation de l’aiguille et à la suture.
+    Enfin, HUGO dispose d’une tour centrale qui assure la gestion et la connectivité du système.
+  </p>
+  <figure id="figure-14">
+    <img
+      width="2526"
+      height="1320"
+      src="../../assets/ia-sante/figure-14.webp"
+      alt="Des bras robotisés et une console de commande en salle d’opération."
+      loading="lazy"
+    />
+    <figcaption>Robot HUGO</figcaption>
+  </figure>
+  <p>
+    Les études initiales publiées sur ces technologies confirment leur sécurité et leur efficacité, avec des résultats cliniques comparables sur les
+    séries récentes. Cependant, le recul reste plus limité pour les systèmes les plus récents comme Hugo, qui bénéficient d’une expérience cumulée
+    encore relativement courte.
+  </p>
+  <p class="source-media">
+    Vidéo - <a href="https://www.youtube.com/watch?v=aeZpNhY2rJc">Présentation de HUGO</a>, du 22 mai 2024 pour What’s up Doc
+  </p>
+  <h3>Apprendre à un robot à suturer</h3>
+  <p>
+    À l’Université de Berkeley, en Californie, une équipe a mis au point l’IA « <a href="https://arxiv.org/pdf/2006.00545">Motion2Vec</a> ». Cet
+    algorithme apprend à reproduire les mouvements d’un chirurgien en s’appuyant sur des vidéos de suture réalisées avec le robot da Vinci.
+    L’expérience porte sur les mouvements des bras du robot. L’interaction entre l’aiguille et les tissus n’est pas modélisée.
+  </p>
+  <figure id="figure-15">
+    <img
+      width="2336"
+      height="1298"
+      src="../../assets/ia-sante/figure-15.webp"
+      alt="Deux vues du geste de suture et leur découpage en étapes."
+      loading="lazy"
+    />
+    <figcaption>À gauche le chirurgien, à droite le robot qui tente de reproduire les mouvements du chirurgien</figcaption>
+  </figure>
+  <p>
+    Le fonctionnement de Motion2Vec repose sur une idée ingénieuse : il analyse les vidéos pour repérer des « segments d’action », c’est-à-dire des
+    étapes spécifiques comme « insérer l’aiguille » ou « tirer le fil ». Pour cela, il utilise un réseau de neurones appelé « réseau siamois », qui
+    compare les images d’une vidéo.
+  </p>
+  <p>
+    Les images d’une même étape sont regroupées dans un espace virtuel (un peu comme une carte), tandis que celles d’étapes différentes sont
+    éloignées. Ce qui est malin, c’est que l’IA n’a besoin que d’un petit nombre de vidéos déjà étiquetées (avec des indications comme « ici, on
+    suture ») pour commencer.
+  </p>
+  <p>
+    Ensuite, elle devine toute seule les étapes dans les autres vidéos grâce à un deuxième réseau, un « réseau récurrent » (RNN), qui tient compte de
+    l’ordre des mouvements dans le temps.
+  </p>
+  <figure id="figure-16">
+    <img
+      width="1188"
+      height="774"
+      src="../../assets/ia-sante/figure-16.webp"
+      alt="Les images successives d’une suture sont regroupées par le modèle pour identifier les différentes étapes du geste."
+      loading="lazy"
+    />
+    <figcaption>Séquençage de la vidéo de suture par le modèle Motion2Vec</figcaption>
+  </figure>
+  <p>
+    Les chercheurs ont utilisé 78 vidéos de suture de la base de données JIGSAWS. On y voit les chirurgiens à l’œuvre sur le robot da Vinci. Le
+    système apprend d’abord à distinguer les étapes de la suture. Les chercheurs comparent ensuite les positions des bras du robot estimées à partir
+    des vidéos aux positions enregistrées. Avec un modèle adapté à chaque chirurgien, la racine de l’erreur quadratique moyenne sur la position est de
+    9,4 mm par observation. L’entraînement a porté sur 62 vidéos et le test sur les 16 autres.
+  </p>
+  <p>
+    Si réaliser des points de suture n’est pas techniquement très complexe pour un chirurgien, c’est une tâche répétitive et chronophage. Avec
+    Motion2Vec, le chirurgien pourrait, en fin d’intervention, laisser la machine prendre le relais pour refermer la zone opératoire de manière
+    autonome.
+  </p>
+  <p>
+    Sous la supervision d’une infirmière de bloc, le robot da Vinci, guidé par cet algorithme, pourrait suturer avec une précision impressionnante,
+    libérant ainsi du temps pour les tâches plus exigeantes. Les chercheurs soulignent toutefois que cette technologie est encore en phase
+    expérimentale, et qu’elle devra être perfectionnée pour une utilisation réelle en salle d’opération.
+  </p>
+</section>
+<section id="consultation">
+  <h2>En consultation</h2>
+  <h3>Assistant IA dans les logiciels de santé</h3>
+  <p>
+    La consultation médicale moderne s’enrichit désormais d’outils d’intelligence artificielle qui s’intègrent au quotidien des praticiens. Ils aident
+    à la rédaction de comptes rendus, à la sécurisation de la prescription et à la prise de constantes vitales. Ces solutions, portées par l’évolution
+    des logiciels métiers et la sophistication croissante des modèles d’IA, ambitionnent de recentrer le médecin sur la clinique tout en réduisant les
+    tâches répétitives et le risque d’erreur.
+  </p>
+  <h4>Dans Doctolib</h4>
+  <p>
+    L’<a href="https://info.doctolib.fr/doctolib-medecin/assistant-consultation">assistant de Doctolib</a> permet de faire une synthèse automatique
+    des consultations, et d’intégrer les informations dans le dossier du patient.
+  </p>
+  <p>Parmi les autres fonctionnalités proposées, on retrouve la dictée et la génération automatique de courriers.</p>
+  <figure id="figure-17">
+    <img
+      width="2166"
+      height="1456"
+      src="../../assets/ia-sante/figure-17.webp"
+      alt="Interface de Doctolib avec une synthèse de consultation dans le dossier du patient."
+      loading="lazy"
+    />
+  </figure>
+  <h4>Dans Maiia</h4>
+  <p>L’assistant pour la médecine de ville est nativement disponible dans le logiciel Maiia Médecin depuis la fin du mois de mars 2025.</p>
+  <p>
+    Cet assistant permet une retranscription de la consultation en écoute active et sélective. Il génère un compte rendu structuré et enregistre
+    automatiquement les informations dans le dossier médical.
+  </p>
+  <p>
+    L’assistant devrait par la suite être adapté à toutes les professions de santé de ville (kinés, sages-femmes, infirmiers, dentistes...). Des
+    modules supplémentaires d’IA (notamment en matière d’analyse documentaire / tri automatique / alerting) seront lancés en 2025 pour apporter aux
+    professionnels de santé un gain de temps, de l’automatisation et de la recommandation au-delà de la consultation, au service de la continuité de
+    la prise en charge.
+  </p>
+  <h4>Dans Medistory</h4>
+  <p>
+    <a href="https://medistory.com/application/loquii-intelligence-artificielle/#activation-loquii">Loquii</a> est l’assistant intégré nativement dans
+    Medistory pour rédiger la synthèse structurée des consultations, créer les ordonnances, mettre à jour les dossiers patients, etc.
+  </p>
+  <h3>Gestion des ordonnances</h3>
+  <p>
+    Comment repérer une erreur de prescription médicamenteuse ? Au moment de rédiger une ordonnance, le médecin peut vérifier les doses prescrites,
+    les contre-indications et les interactions entre les différents médicaments. C’est à cette étape qu’interviennent les outils d’aide à la
+    prescription.
+  </p>
+  <h4>Synapse Med</h4>
+  <p>
+    L’entreprise française <a href="https://www.synapse-medicine.com/fr">Synapse Medicine</a>, en collaboration avec la MACSF, propose une solution
+    innovante de Medication Intelligence destinée à sécuriser l’ensemble du processus de prescription médicale. Cette plateforme, conçue par des
+    médecins pour les professionnels de santé, s’appuie sur une intégration directe des sources officielles telles que l’ANSM, la HAS et la BDPM.
+    L’objectif est de permettre aux professionnels de santé de retrouver les données essentielles pour sécuriser la délivrance de traitements et
+    prévenir les risques liés à l’erreur médicamenteuse ou à la prescription inadaptée.
+  </p>
+  <p>
+    La plateforme Synapse Medicine se distingue par son assistant virtuel, capable d’apporter des réponses instantanées à des questions pointues sur
+    les posologies, les contre-indications, les effets indésirables ou les modalités d’ajustement des traitements.
+  </p>
+  <p>
+    À cela s’ajoute une fonction d’analyse automatisée des ordonnances : elle repère, classifie et hiérarchise les interactions médicamenteuses selon
+    leur gravité, aidant ainsi le prescripteur à prendre les décisions appropriées sans perte de temps. La solution tient aussi compte du « terrain »
+    propre à chaque patient, en signalant explicitement les facteurs de risque individuels liés à l’âge, la grossesse ou d’éventuelles insuffisances
+    rénale, hépatique ou cardiaque.
+  </p>
+  <figure id="figure-18">
+    <img
+      width="1952"
+      height="1260"
+      src="../../assets/ia-sante/figure-18.webp"
+      alt="Aperçu des informations sur les médicaments et des alertes affichées par Synapse Med."
+      loading="lazy"
+    />
+    <figcaption>Application Synapse Med</figcaption>
+  </figure>
+  <p>
+    Pour répondre aux enjeux spécifiques de la gériatrie, Synapse intègre les critères START/STOPP, permettant ainsi d’identifier et d’alerter sur la
+    présence de médicaments inappropriés pour les patients de plus de 65 ans, une population particulièrement exposée à la polymédication et à ses
+    conséquences. La plateforme propose également un accès direct à la liste des effets indésirables, filtrables selon leur fréquence ou selon le
+    médicament concerné, ce qui facilite le repérage rapide d’une causalité médicamenteuse devant une symptomatologie atypique.
+  </p>
+  <p>
+    La solution s’adresse tant aux médecins qu’aux pharmaciens. Pour les prescripteurs, une offre gratuite permet d’accéder aux fonctionnalités de
+    base, tandis que la version Premium donne accès à l’ensemble des fonctionnalités avancées. Une déclinaison spécifique est également proposée aux
+    pharmacies.
+  </p>
+  <p>Synapse est utilisé par des médecins de ville et dans des établissements hospitaliers.</p>
+  <h4>Posos</h4>
+  <p>
+    <a href="https://www.posos.co">Posos</a>, entreprise française fondée en 2018, s’est imposée comme une référence en matière de sécurisation du
+    circuit du médicament grâce à une plateforme de Medication Intelligence qui s’intègre directement aux principaux logiciels médicaux déployés en
+    Europe – parmi lesquels DxCare, Softway, Bow Medical ou Evolucare.
+  </p>
+  <p>
+    Conçue pour répondre aux exigences du terrain hospitalier aussi bien que de la médecine de ville ou de l’officine, la solution s’adresse aux
+    médecins hospitaliers, médecins coordonnateurs, pharmaciens et praticiens libéraux, en leur offrant une approche innovante de la gestion de
+    l’ordonnance et de la prescription.
+  </p>
+  <p>
+    L’un des points forts de Posos réside dans sa capacité à importer instantanément des prescriptions, même complexes : qu’elles soient saisies
+    vocalement via un smartphone ou photographiées sous forme d’ordonnance, les données sont directement structurées et intégrées dans le dossier
+    patient (conformément au standard FHIR). Cette automatisation du transfert d’information évite au professionnel de recopier les traitements dans
+    le dossier du patient.
+  </p>
+  <figure id="figure-19" class="illustration-etroite">
+    <img
+      width="1615"
+      height="2905"
+      src="../../assets/ia-sante/figure-19.webp"
+      alt="L’écran d’accueil de Posos propose notamment d’analyser une ordonnance et de consulter la base des médicaments."
+      loading="lazy"
+    />
+    <figcaption>Application Posos</figcaption>
+  </figure>
+  <p>
+    Au cœur de la solution Posos se trouve une analyse intelligente des ordonnances. L’algorithme identifie et hiérarchise en quelques secondes les
+    risques iatrogènes ou cliniques, en tenant compte du contexte spécifique du patient – âge, antécédents, insuffisance rénale ou hépatique,
+    polypathologies, etc. L’outil formule ensuite des recommandations de gestion médicamenteuse appuyées sur les données de la littérature
+    internationale ; ces préconisations, personnalisées, visent à optimiser la pertinence et la sécurité du traitement proposé.
+  </p>
+  <p>
+    Posos facilite également la réconciliation médicamenteuse à chaque étape du parcours – de l’admission à la sortie, l’ensemble des traitements du
+    patient est revu afin de corriger d’éventuelles erreurs ou interactions indésirables, contribuant ainsi à réduire la iatrogénie médicamenteuse
+    hospitalière ou ambulatoire.
+  </p>
+  <p>
+    Pour les professionnels exerçant de manière individuelle, la version de base permet d’accéder à l’analyse des interactions et des
+    contre-indications selon les caractéristiques propres au patient. La version Premium propose également la saisie automatique des traitements à
+    partir d’une photo de l’ordonnance. Il suffit alors de prendre une photo avec son téléphone. Posos en extrait les dénominations communes
+    internationales (DCI), les posologies et les fréquences de prise pour les intégrer dans le logiciel métier connecté.
+  </p>
+  <p>
+    Cette intégration aux dossiers patients informatisés (DPI) évite aux professionnels de santé de recopier manuellement de longs traitements. Posos
+    accompagne ainsi les soignants dans la conciliation médicamenteuse, l’optimisation et la sécurisation de leurs prescriptions.
+  </p>
+  <p class="source-media">
+    Article -
+    <a href="https://www.posos.co/articles/comment-posos-utilise-lia-pour-aider-les-professionnels-de-sante-dans-leur-prise-de-decision"
+      >Comment POSOS utilise l’IA pour aider les professionnels de santé dans leur prise de décision ?</a
+    >
+  </p>
+  <h3>Prise des constantes</h3>
+  <p>
+    L’intelligence artificielle (IA) transforme la manière dont les constantes vitales sont mesurées, offrant des solutions rapides, non invasives et
+    adaptées à divers contextes cliniques, y compris la téléconsultation.
+  </p>
+  <p>
+    <a href="https://quantiq.io">Quantiq</a>, entreprise française fondée en 2020 par Alain Habra et Fabien Niel, s’impose comme une deeptech de
+    référence dans l’évaluation à distance des constantes vitales et dans la prévention prédictive des risques cardiaques. Grâce à sa technologie,
+    Quantiq utilise la caméra d’un smartphone, d’une tablette ou d’un ordinateur pour mesurer la fréquence du pouls et la fréquence respiratoire. Le
+    patient se place face à la caméra pendant 30 secondes. Cette approche s’intègre aussi bien aux plateformes de télémédecine qu’aux hôpitaux ou aux
+    structures de soins à domicile.
+  </p>
+  <p>
+    La technologie au cœur de Quantiq, baptisée « Cobox », repose sur l’analyse de la lumière absorbée par le sang circulant sous la peau du visage,
+    mesurant avec précision différents indicateurs physiologiques. Le système s’appuie sur une expertise croisée en médecine, en traitement d’image et
+    en intelligence artificielle pour délivrer, à partir d’un flux vidéo, des données médicales exploitables instantanément par les soignants.
+  </p>
+  <figure id="figure-20">
+    <img
+      width="2324"
+      height="1712"
+      src="../../assets/ia-sante/figure-20.webp"
+      alt="Les deux écrans de Quantiq montrent les mesures et l’analyse vidéo du visage."
+      loading="lazy"
+    />
+    <figcaption>Application Quantiq</figcaption>
+  </figure>
+  <p>
+    Comment vérifier la précision des mesures réalisées à partir d’une vidéo ? Pour évaluer Cobox, les mesures effectuées aux urgences ont été
+    comparées à celles obtenues à l’aide de méthodes de référence. La fréquence du pouls a été mesurée à l’aide d’un oxymètre de pouls. Pour la
+    fréquence respiratoire, on compte le nombre de respirations pendant 30 secondes, puis on multiplie le résultat par deux pour obtenir le nombre de
+    respirations par minute.
+  </p>
+  <p>
+    Cobox bénéficie du marquage CE de classe IIa pour la mesure de la fréquence du pouls et de la fréquence respiratoire. Quantiq destine notamment
+    cette solution aux hôpitaux et aux acteurs de la télémédecine. L’entreprise travaille également sur un « modèle de fondation du cœur ». Comme un
+    grand modèle de langage tel que ChatGPT apprend à partir de textes, ce modèle est entraîné à partir de signaux cardiaques. L’un des objectifs de
+    ce projet est de repérer des troubles du rythme cardiaque tels que la fibrillation atriale.
+  </p>
+  <h3>Diagnostic par LLM</h3>
+  <p>
+    L’émergence de modèles de langage de grande taille (LLM) ouvre de nouvelles perspectives dans le domaine du diagnostic médical, en permettant
+    d’analyser de vastes volumes d’informations cliniques et d’entrer en dialogue direct avec le patient.
+  </p>
+  <p>
+    Contrairement aux outils spécialisés dans l’analyse d’images ou de signaux, les LLM exploitent la compréhension contextuelle avancée du langage
+    naturel pour recueillir, structurer et interpréter les symptômes, antécédents et facteurs individuels. Cette nouvelle génération d’outils a pour
+    ambition de soutenir le raisonnement médical à chaque étape de la prise en charge – du diagnostic initial jusqu’à l’élaboration de plans
+    thérapeutiques personnalisés et au suivi longitudinal.
+  </p>
+  <p>
+    <a href="https://research.google/blog/from-diagnosis-to-treatment-advancing-amie-for-longitudinal-disease-management/">AMIE</a>
+    (Articulate Medical Intelligence Explorer), développée par Google DeepMind, incarne une nouvelle génération d’intelligences artificielles dédiées
+    au soutien des professionnels de santé dans la prise en charge globale des patients.
+  </p>
+  <p>
+    Cette solution s’appuie sur un modèle de langage avancé, capable de traiter en profondeur les informations livrées par les patients, d’analyser
+    les symptômes présentés et de proposer des diagnostics argumentés ainsi que des plans de gestion des maladies dans le temps. L’objectif est
+    double : assister le raisonnement médical lors des consultations et permettre une personnalisation fine du suivi, en particulier pour les
+    pathologies chroniques.
+  </p>
+  <p>
+    Le fonctionnement interne d’AMIE repose sur une architecture sophistiquée, articulée autour de deux agents complémentaires. Le premier, dit
+    « agent de dialogue », prend directement en charge la relation avec le patient, recueille activement les informations, pose les questions
+    pertinentes et instaure une communication empathique, essentielle à la fois pour l’adhésion du patient et pour la qualité de la collecte de
+    données.
+  </p>
+  <p>
+    Le second agent, le « Mx Agent », assure l’analyse dynamique de l’ensemble des paramètres recueillis et puise dans les recommandations issues de
+    guides cliniques fondés sur les preuves. Grâce à ce double axe, AMIE est en mesure de proposer des plans structurés, intégrant les investigations
+    adaptées, les traitements potentiels et un suivi personnalisé prenant en compte le contexte du patient aussi bien que les contraintes propres au
+    système de santé.
+  </p>
+  <figure id="figure-21">
+    <img
+      width="1758"
+      height="848"
+      src="../../assets/ia-sante/figure-21.webp"
+      alt="Architecture reliant les échanges avec le patient et les modules de raisonnement du système AMIE."
+      loading="lazy"
+    />
+    <figcaption>Architecture d’AMIE</figcaption>
+  </figure>
+  <p>
+    Lors de consultations simulées, les chercheurs ont comparé AMIE à des médecins généralistes. Pour un même scénario, chaque personne jouant le rôle
+    du patient a mené deux consultations par écrit, l’une avec un médecin, l’autre avec AMIE. Des médecins spécialistes ont ensuite évalué les
+    échanges et les diagnostics proposés. Les personnes qui jouaient le rôle des patients ont également donné leur avis sur le déroulement de chaque
+    consultation.
+  </p>
+  <p>
+    Le test RxQA compare également AMIE à des médecins généralistes (PCP sur le graphique) sur des questions de médication. Les questions, classées
+    par des pharmaciens, sont réparties en deux groupes, les plus simples à gauche et les plus difficiles à droite. Pour chaque groupe, les résultats
+    sont présentés dans deux conditions, sans accès à des ressources externes (« closed-book ») et avec accès à des références (« open-book »).
+  </p>
+  <p>
+    La ligne en pointillé indique le taux de bonnes réponses attendu si l’on répond au hasard. Dans les quatre conditions du graphique, le taux de
+    bonnes réponses d’AMIE est plus élevé. Avec accès aux références, l’écart est de 6,4 points pour les questions simples et de 10,1 points pour les
+    plus difficiles.
+  </p>
+  <figure id="figure-22">
+    <img
+      width="1728"
+      height="826"
+      src="../../assets/ia-sante/figure-22.webp"
+      alt="Deux graphiques comparent les résultats au test RxQA en fonction de la difficulté des questions."
+      loading="lazy"
+    />
+    <figcaption>Résultats entre AMIE et des médecins généralistes sur des questions de médication</figcaption>
+  </figure>
+  <p>
+    Certaines limites doivent néanmoins être signalées. Les essais ont pour l’instant été menés sur des scénarios standardisés, sans intégrer la
+    diversité complète des situations rencontrées en pratique courante : l’interopérabilité avec les dossiers médicaux électroniques, la complexité
+    des cas rencontrés, la diversité linguistique et culturelle des patients, ainsi que les interactions humaines propres à chaque consultation réelle
+    restent à évaluer.
+  </p>
+  <p>
+    Par ailleurs, l’algorithme a été calibré à partir des recommandations d’un seul système de santé, ce qui limite la transposabilité immédiate des
+    résultats à d’autres pays ou contextes de soins. Enfin, la méthode d’évaluation, récente et encore à un stade expérimental, devra faire l’objet de
+    validations complémentaires avant de pouvoir être considérée comme une référence pour juger la pertinence des dispositifs de ce type.
+  </p>
+</section>
+<section id="dermatologie">
+  <h2>Dermatologie</h2>
+  <p>
+    Dans le domaine dermatologique, l’intelligence artificielle commence à transformer les pratiques de dépistage et de diagnostic, en particulier
+    face à l’augmentation constante des cancers de la peau et à la pénurie de spécialistes. Les promesses sont considérables pour renforcer la
+    précocité du dépistage, soutenir les médecins généralistes dans la pratique courante, et rendre les soins dermatologiques plus accessibles,
+    notamment en zones sous-dotées en spécialistes.
+  </p>
+  <h3>Évaluation des lésions cutanées suspectes</h3>
+  <p>
+    En 2024, la FDA a autorisé la commercialisation du <a href="https://www.dermasensor.com">DermaSensor</a>, de l’entreprise américaine du même nom,
+    un dispositif portable et sans fil destiné à l’évaluation rapide des lésions cutanées suspectes de cancer. Cet appareil utilise la spectroscopie
+    de diffusion élastique (Elastic Scattering Spectroscopy, ESS). L’extrémité du dispositif émet de brèves impulsions lumineuses sur la lésion. La
+    lumière renvoyée par les structures cellulaires et subcellulaires est alors analysée par un ordinateur embarqué.
+  </p>
+  <figure id="figure-23">
+    <img
+      width="1168"
+      height="695"
+      src="../../assets/ia-sante/figure-23.webp"
+      alt="Le capteur du DermaSensor est posé au contact de la peau."
+      loading="lazy"
+    />
+    <figcaption>Utilisation du DermaSensor</figcaption>
+  </figure>
+  <p>
+    L’examen par DermaSensor est non invasif. L’algorithme analyse les données spectrales de la lésion à la recherche de signes évocateurs d’un
+    mélanome, d’un carcinome basocellulaire ou d’un carcinome épidermoïde. Selon l’analyse, il émet un résultat binaire invitant soit à surveiller la
+    lésion (« Monitor »), soit à approfondir l’exploration (« Investigate Further »). Dans ce dernier cas, un score de 1 à 10 indique la similitude du
+    signal avec ceux de lésions malignes.
+  </p>
+  <p>
+    Dans une étude sur images, 108 médecins ont indiqué quelles lésions justifiaient une orientation vers un dermatologue. Chaque médecin a examiné
+    les images de 25 lésions malignes et de 25 lésions bénignes à deux reprises, avec et sans le résultat de l’appareil.
+  </p>
+  <p>Avec l’appareil, la sensibilité de cette décision est passée de 82,0 % à 91,4 % et la spécificité de 44,2 % à 32,4 %.</p>
+  <ul>
+    <li>La <strong>sensibilité</strong> est la part des lésions malignes pour lesquelles on demande un avis spécialisé.</li>
+    <li>La <strong>spécificité</strong> est la part des lésions bénignes pour lesquelles le médecin ne demande pas d’avis spécialisé.</li>
+  </ul>
+  {interactive}
+  <p>
+    Le DermaSensor est un outil complémentaire. Chez les patients de 40 ans et plus, il aide le médecin non dermatologue à décider s’il faut orienter
+    le patient vers un spécialiste lorsqu’une lésion a déjà été jugée suspecte à l’examen clinique.
+  </p>
+  <p class="source-media">Vidéo - <a href="https://www.youtube.com/watch?v=xFZNTjVr5ho">Présentation du DermaSensor</a></p>
+</section>
+<section id="neurologie">
+  <h2>Neurologie</h2>
+  <p>
+    Le champ de la neurologie bénéficie particulièrement de l’essor de l’intelligence artificielle, tant pour le diagnostic précoce des maladies
+    neurodégénératives, la prévision de leur évolution, que pour la mise au point de dispositifs innovants d’interface cerveau-machine.
+  </p>
+  <h3>Détecter la maladie d’Alzheimer</h3>
+  <p>
+    En 2024, <a href="https://www.nature.com/articles/s43587-024-00573-8">une équipe de l’Université de Californie à San Francisco</a> a étudié les
+    dossiers de santé électroniques de 749 personnes atteintes de la maladie d’Alzheimer et de 250 545 témoins. Les chercheurs ont utilisé
+    l’historique médical pour évaluer le risque de développer la maladie. Sept ans avant la date de référence retenue dans les dossiers, l’aire
+    moyenne sous la courbe ROC du modèle était de 0,72. À un jour de cette date, elle atteignait 0,81.
+  </p>
+  <p>
+    L’étude a également mis en lumière des liens entre certains facteurs cliniques et des déterminants génétiques, notamment la corrélation entre le
+    locus APOE4 et le cholestérol, ou encore l’association plus marquée chez les femmes entre l’ostéoporose et un variant du gène MS4A6A. Ces
+    résultats démontrent que l’exploitation à grande échelle des données cliniques, couplée à des modèles de machine learning, permet non seulement
+    d’affiner la prédiction individuelle du risque, mais aussi de générer de nouvelles hypothèses biologiques, personnalisées, sur les mécanismes
+    pathogéniques de la maladie d’Alzheimer.
+  </p>
+  <p>
+    Les données cliniques des patients ont été extraites des dossiers de l’UCSF et de la base du Memory and Aging Center. Après préparation, elles ont
+    servi à entraîner des modèles d’intelligence artificielle (forêts aléatoires) pour prédire le risque futur de développer la maladie d’Alzheimer.
+    Les performances ont été évaluées sur un échantillon de test, et les facteurs les plus importants ont été interprétés grâce à un réseau de
+    connaissances médicales (SPOKE), puis validés dans d’autres bases de données.
+  </p>
+  <figure id="figure-24">
+    <img
+      width="1528"
+      height="796"
+      src="../../assets/ia-sante/figure-24.webp"
+      alt="Les données cliniques sont utilisées pour la sélection des variables et l’entraînement de modèles prédictifs."
+      loading="lazy"
+    />
+    <figcaption>Étapes de développement du modèle</figcaption>
+  </figure>
+  <h3>Prédire la progression de la maladie d’Alzheimer</h3>
+  <p>
+    La prédiction de la progression de la maladie d’Alzheimer connaît un tournant majeur grâce à l’application de l’intelligence artificielle, comme
+    l’illustre <a href="https://www.thelancet.com/journals/eclinm/article/PIIS2589-5370(24)00304-3/fulltext">une étude de 2024</a> menée par
+    l’Université de Cambridge. Les chercheurs ont conçu un modèle prédictif robuste, fondé à la fois sur des tests cognitifs classiques et sur
+    l’analyse d’IRM structurelles, permettant d’anticiper de manière fiable l’évolution de troubles cognitifs légers vers une forme déclarée
+    d’Alzheimer.
+  </p>
+  <p>
+    Pour distinguer les patients dont l’état reste stable de ceux qui évoluent vers la maladie d’Alzheimer, le modèle atteint une sensibilité de 82 %
+    et une spécificité de 81 %. L’étude s’appuie notamment sur les données de cliniques de la mémoire au Royaume-Uni et à Singapour. L’intérêt de
+    cette approche est de combiner les résultats des tests cognitifs et les mesures de la matière grise obtenues par IRM.
+  </p>
+  <p>
+    L’intérêt de ce modèle réside d’abord dans sa capacité à stratifie​​r les patients entre formes stables, trajectoires lentes ou évolutions
+    rapides, ce qui permet d’adapter précocement la prise en charge médicale et sociale. Il s’agit d’une avancée d’autant plus importante qu’elle
+    repose sur des données non invasives et couramment recueillies, rendant possible une adoption à large échelle en pratique clinique, sans recourir
+    systématiquement à des examens coûteux ou invasifs tels que les PET scans ou les ponctions lombaires.
+  </p>
+  <h3>Implants sur le cerveau</h3>
+  <p>
+    Neuralink, fondée en 2016 par Elon Musk, développe des interfaces cerveau-ordinateur implantables pour établir une connexion directe entre le
+    cerveau humain et des dispositifs numériques. Le prix d’un implant est estimé à quelques dizaines de milliers de dollars.
+  </p>
+  <figure id="figure-25">
+    <img
+      width="1704"
+      height="639"
+      src="../../assets/ia-sante/figure-25.webp"
+      alt="Vue éclatée de l’implant, localisation dans le crâne et coupe montrant la position des fils."
+      loading="lazy"
+    />
+    <figcaption>Implant Neuralink et sa localisation par rapport à la boîte crânienne</figcaption>
+  </figure>
+  <p>
+    Le premier participant, Noland Arbaugh, alors âgé de 29 ans et quadriplégique, a reçu un implant Neuralink en janvier 2024. Il est depuis capable
+    d’utiliser un ordinateur en déplaçant la souris grâce à son cerveau. Par exemple, il a pu continuer à jouer aux échecs. (<a
+      href="https://www.youtube.com/watch?v=LfwzfP8cp3A"
+      >Voir la vidéo</a
+    >)
+  </p>
+  <figure id="figure-26">
+    <img
+      width="1500"
+      height="1011"
+      src="../../assets/ia-sante/figure-26.webp"
+      alt="Noland Arbaugh devant un ordinateur avec un échiquier affiché à l’écran."
+      loading="lazy"
+    />
+    <figcaption>Noland Arbaugh jouant aux échecs à l’aide de la puce Neuralink</figcaption>
+  </figure>
+  <p>
+    <a href="https://neuralink.com/blog/prime-study-progress-update-second-participant/">Le deuxième participant à l’étude PRIME</a>, présenté sous le
+    pseudonyme « Alex », a reçu un implant Neuralink (Link) en juillet 2024. L’opération s’est bien déroulée, avec une sortie de l’hôpital le
+    lendemain et une récupération sans problème. Alex, quadriplégique, utilise l’implant pour contrôler un curseur d’ordinateur par la pensée. Il a
+    établi un nouveau record mondial de contrôle par interface cerveau-ordinateur (BCI) dès le premier jour.
+  </p>
+  <p>
+    Alex utilise le Link pour jouer à des jeux vidéo comme Counter-Strike 2 et pour concevoir des objets 3D avec le logiciel CAD Fusion 360, notamment
+    un support personnalisé pour son chargeur Neuralink. Contrairement au premier participant, aucune rétraction des électrodes n’a été observée,
+    grâce à des ajustements chirurgicaux (réduction du mouvement cérébral et placement plus proche de la surface du cerveau). Neuralink travaille à
+    améliorer les algorithmes pour permettre des clics multiples et des mouvements complexes, visant une fonctionnalité complète de souris et de
+    manette de jeu.
+  </p>
+  <figure id="figure-27">
+    <img
+      width="2834"
+      height="1728"
+      src="../../assets/ia-sante/figure-27.webp"
+      alt="L’interface de conception assistée par ordinateur affiche le modèle d’une pièce en trois dimensions."
+      loading="lazy"
+    />
+    <figcaption>Le patient « Alex » utilisant le logiciel CAD Fusion</figcaption>
+  </figure>
+  <p>
+    L’objectif de l’étude PRIME est de démontrer la sécurité et l’utilité du Link pour les personnes atteintes de quadriplégie, avec des perspectives
+    futures comme le contrôle de bras robotiques ou de fauteuils roulants. Alex rapporte que le Link représente un grand pas vers plus d’autonomie et
+    d’indépendance.
+  </p>
+  <p>
+    Le 2 mai 2025, Neuralink a annoncé avoir reçu la Breakthrough Device Designation de la FDA, reconnaissant le potentiel de son dispositif pour
+    restaurer la communication chez les personnes atteintes de troubles sévères de la parole. Cela concerne notamment les patients atteints de
+    sclérose latérale amyotrophique (SLA), d’AVC, de lésions de la moelle épinière, de paralysie cérébrale, de sclérose en plaques, ainsi que d’autres
+    affections neurologiques.
+  </p>
+  <p>
+    À court terme, Neuralink vise à restaurer certaines fonctions perdues chez les personnes handicapées. L’objectif est de permettre aux patients
+    atteints de paralysie (quadriplégie, paraplégie), de cécité, de surdité ou d’aphasie de retrouver une forme d’autonomie, par exemple en contrôlant
+    des smartphones, des ordinateurs ou des prothèses par la pensée, ou en restaurant la mobilité, la vision ou l’audition par stimulation directe des
+    zones cérébrales concernées.
+  </p>
+  <p>
+    À plus long terme, Elon Musk ambitionne de créer une symbiose entre le cerveau humain et l’intelligence artificielle afin d’augmenter les
+    capacités cognitives humaines (mémoire, vitesse de traitement, communication directe avec des machines), dans le but de préserver l’humanité face
+    à une IA potentiellement supérieure. Neuralink prévoit également, à terme, de proposer des implants électifs pour améliorer la mémoire, la
+    concentration et les capacités d’apprentissage chez des individus en bonne santé, dans une démarche d’augmentation humaine.
+  </p>
+</section>
+<section id="oncologie">
+  <h2>Oncologie</h2>
+  <p>
+    Le cancer, à l’origine de près de 10 millions de décès dans le monde en 2022, représente un défi majeur de santé publique. En France, le nombre de
+    nouveaux cas ne cesse d’augmenter depuis trente ans, en grande partie à cause de l’allongement de l’espérance de vie, de facteurs comportementaux
+    et environnementaux ainsi que de l’amélioration des méthodes diagnostiques.
+  </p>
+  <h3>Dépistage par imagerie</h3>
+  <p>
+    L’intelligence artificielle (IA) transforme le diagnostic par imagerie médicale.
+    <a href="https://www.nature.com/articles/s41591-019-0447-x">Une étude publiée en 2019</a> dans Nature Medicine présente un algorithme de deep
+    learning développé par Google pour détecter le cancer du poumon à partir de scanners thoraciques à faible dose (LDCT). Sur les 6 716 cas évalués,
+    le modèle atteint une aire sous la courbe ROC de 0,944.
+  </p>
+  <p>
+    Les chercheurs ont ensuite comparé ses performances à celles de six radiologues, selon qu’un scanner antérieur du patient était disponible ou non.
+    Le modèle fonctionne en trois étapes. Il analyse l’ensemble du volume d’un scanner en 3D grâce à un réseau de neurones convolutifs (CNN),
+    identifie automatiquement les régions suspectes (nodules potentiellement cancéreux), puis évalue leur risque de malignité en intégrant, si
+    disponibles, des images antérieures du patient.
+  </p>
+  <p>
+    Sans images antérieures, les taux de faux positifs et de faux négatifs diminuent respectivement de 11 et 5 points par rapport aux résultats des
+    six radiologues. Avec des images antérieures, les performances du modèle et des radiologues sont comparables.
+  </p>
+  <figure id="figure-28">
+    <img
+      width="1226"
+      height="570"
+      src="../../assets/ia-sante/figure-28.webp"
+      alt="Les scanners du thorax sont analysés pour localiser les régions suspectes et estimer le risque."
+      loading="lazy"
+    />
+    <figcaption>Fonctionnement du modèle</figcaption>
+  </figure>
+  <p>Le modèle analyse des scanners thoraciques à faible dose (LDCT) en trois étapes principales :</p>
+  <ul>
+    <li>
+      il utilise un réseau de neurones convolutifs (CNN) pour examiner l’ensemble du volume du scanner et identifier des régions suspectes (ROI),
+      comme des nodules potentiellement cancéreux ;
+    </li>
+    <li>
+      il extrait des caractéristiques apprises automatiquement à partir de ces régions et du volume global, en comparant si possible avec un scanner
+      antérieur ;
+    </li>
+    <li>
+      enfin, il combine ces informations pour prédire la probabilité de malignité, classer le risque (via le score LUMAS) et localiser précisément les
+      anomalies, offrant ainsi une assistance automatisée aux radiologues.
+    </li>
+  </ul>
+  <h3>Dépistage par objets connectés</h3>
+  <p>
+    Le laboratoire américain Cyrcadia a développé le <a href="https://cyrcadiahealth.com/core-technology/">prototype iTbra</a>, un soutien-gorge
+    équipé de deux patchs mammaires intelligents. Ces patchs mesurent les variations de température à la surface de la peau.
+  </p>
+  <p>
+    Chaque patch est équipé de huit capteurs de température numériques. Les mesures se succèdent pendant plusieurs heures pour suivre l’évolution de
+    la température au fil du temps. L’analyse porte sur les variations de température associées aux rythmes circadiens.
+  </p>
+  <figure id="figure-29" class="illustration-etroite">
+    <img
+      width="466"
+      height="387"
+      src="../../assets/ia-sante/figure-29.webp"
+      alt="Les deux patchs et les connexions électriques à l’intérieur du soutien-gorge."
+      loading="lazy"
+    />
+    <figcaption>Prototype iTbra de Cyrcadia</figcaption>
+  </figure>
+  <p>
+    Les données collectées par les capteurs sont transmises au laboratoire central de Cyrcadia, où des algorithmes d’IA examinent les variations de
+    température pour identifier des motifs anormaux, qui pourraient indiquer la présence d’une anomalie dans le tissu mammaire, comme un cancer à un
+    stade précoce. Le médecin prescripteur reçoit les résultats, ce qui lui permet de discuter avec la patiente des prochaines étapes, comme un suivi
+    plus approfondi (par exemple, une mammographie ou une biopsie) si une anomalie est détectée.
+  </p>
+  <h3>Dépistage du cancer du sein par imagerie</h3>
+  <p>
+    La solution <a href="https://primaalab.com/solution/cleo-breast-ai-solution-to-detect-breast-cancer/">Cleo Breast</a>, développée par la medtech
+    française Primaa, représente une avancée majeure dans le diagnostic assisté du cancer du sein par intelligence artificielle. Spécialement conçue
+    pour intégrer le workflow quotidien des laboratoires d’anatomopathologie, la plateforme s’appuie sur l’analyse automatisée des images
+    histologiques numérisées (Whole Slide Images – WSI) afin d’accompagner les pathologistes dans leurs décisions et de fiabiliser l’ensemble du
+    processus diagnostique.
+  </p>
+  <p>
+    Grâce à ses algorithmes de pointe, Cleo Breast détecte avec une grande précision les régions de carcinome invasif et de carcinome in situ,
+    présentant les résultats par le biais de heatmaps intuitives propices à une interprétation rapide.
+  </p>
+  <p>
+    La solution excelle également dans la localisation et le comptage automatisé des mitoses, facilitant l’évaluation du grade tumoral, ainsi que dans
+    la détection des calcifications : chaque objet suspect et ses zones pertinentes sont mis en avant pour un gain d’efficacité dans l’analyse. Sur
+    les lames de ganglions lymphatiques, le système identifie et cartographie les zones de macrométastases, là encore via une représentation
+    cartographique colorée, optimisant la recherche de disséminations tumorales.
+  </p>
+  <figure id="figure-30">
+    <img
+      width="1500"
+      height="834"
+      src="../../assets/ia-sante/figure-30.webp"
+      alt="Une superposition colorée signale une zone à examiner sur une coupe de tissu mammaire."
+      loading="lazy"
+    />
+    <figcaption>Exemple de cartographie du logiciel Cleo Breast</figcaption>
+  </figure>
+  <p>Sur les lames numérisées, Cleo Breast aide notamment le pathologiste à</p>
+  <ul>
+    <li>repérer les zones de carcinome invasif et de carcinome in situ,</li>
+    <li>localiser et compter les mitoses,</li>
+    <li>repérer les macrométastases dans les ganglions lymphatiques.</li>
+  </ul>
+  <p>
+    Sur l’<a href="#figure-30">exemple ci-dessus</a>, on distingue la zone que le logiciel a mise en évidence sur la lame. Le pathologiste peut
+    revenir sur cette région pour l’examiner en détail. Il garde la maîtrise de l’interprétation finale.
+  </p>
+  <h3>Prédire les structures biomoléculaires complexes</h3>
+  <p>
+    La compréhension fine des structures des biomolécules – protéines, acides nucléiques, complexes moléculaires – constitue un pilier de la biologie
+    moderne et du développement thérapeutique. Longtemps limitée par les contraintes des techniques expérimentales traditionnelles, cette quête a
+    connu une accélération spectaculaire avec l’apport de l’intelligence artificielle et du deep learning.
+  </p>
+  <h4>Le modèle AlphaFold 3</h4>
+  <p>
+    <a href="https://deepmind.google/technologies/alphafold/">AlphaFold 3</a>, dévoilé en mai 2024 par Google DeepMind, marque une étape décisive dans
+    la modélisation structurale des biomolécules. Successeur d’AlphaFold 2, célèbre pour avoir révolutionné la prédiction des structures protéiques
+    par deep learning, AlphaFold 3 repousse les limites de la discipline en élargissant considérablement ses champs d’application.
+  </p>
+  <p>
+    Contrairement à son prédécesseur centré sur les protéines seules, AlphaFold 3 est capable de prédire la structure de complexes biomoléculaires
+    dans lesquels interviennent non seulement des protéines, mais aussi des ligands, des acides nucléiques (ADN/ARN), des ions et plusieurs types de
+    modifications post-traductionnelles. Cette ouverture vers la biologie structurale intégrative annonce de nouvelles avancées majeures tant en
+    recherche fondamentale qu’en développement thérapeutique.
+  </p>
+  <figure id="figure-31" class="illustration-etroite">
+    <img
+      width="1334"
+      height="1114"
+      src="../../assets/ia-sante/figure-31.webp"
+      alt="Représentation en rubans de la structure tridimensionnelle d’une protéine."
+      loading="lazy"
+    />
+    <figcaption>Protéine « Cyclin-dependent kinase 2 » issue des données d’AlphaFold 3</figcaption>
+  </figure>
+  <p>AlphaFold 3 introduit une nouvelle organisation modulaire :</p>
+  <ul>
+    <li>
+      <strong>Le module Pairformer</strong>, minimisant la dépendance aux alignements multiples de séquences et augmentant la polyvalence du modèle
+      face à des biomolécules diverses.
+    </li>
+    <li>
+      <strong>Le module de diffusion</strong>, permettant la génération rapide et précise de coordonnées atomiques complètes, tout en explorant un
+      éventail de solutions structurelles plus vaste et en minimisant les hallucinations grâce à des méthodes de distillation croisée issues
+      d’AlphaFold-Multimer.
+    </li>
+    <li>
+      Un module spécifique de confiance fournit désormais une estimation des incertitudes au niveau atomique ainsi qu’au niveau des interfaces et
+      interactions, renforçant la fiabilité des prédictions, notamment sur des complexes multipartites.
+    </li>
+  </ul>
+  <p>
+    L’étude des interfaces entre protéines, notamment entre un anticorps et sa cible, illustre l’intérêt de cette approche en matière de
+    bio-informatique structurale.
+  </p>
+  <p>
+    Le serveur web officiel d’AlphaFold 3 est destiné à un usage scientifique non commercial. La plateforme limite le nombre de prédictions
+    quotidiennes, la taille des complexes étudiés et la liste des ligands compatibles.
+  </p>
+</section>
+<section id="radiologie">
+  <h2>Radiologie</h2>
+  <p>
+    Tri automatisé des examens, détection assistée des fractures ou autres anomalies, annotation visuelle instantanée des zones à risque : l’IA
+    s’intègre désormais au quotidien des radiologues comme des urgentistes.
+  </p>
+  <h3>Logiciel BoneView</h3>
+  <p>
+    <a href="https://www.gleamer.ai/solutions/boneview">BoneView</a> est un logiciel d’intelligence artificielle développé par la société française
+    Gleamer. Il est conçu pour assister les professionnels de santé dans l’interprétation des radiographies, en particulier dans la détection des
+    fractures et autres anomalies osseuses. Il s’intègre au travail quotidien des services d’urgence et d’imagerie.
+  </p>
+  <p>Pour les examens analysés, le logiciel résume les annotations à l’aide de trois libellés.</p>
+  <ul>
+    <li><strong>« FRACT »</strong> indique la présence d’au moins un cadre plein.</li>
+    <li><strong>« DOUBT FRACT »</strong> indique la présence de cadres pointillés uniquement.</li>
+    <li><strong>« NO FRACT »</strong> indique qu’aucun cadre n’a été tracé.</li>
+  </ul>
+  <p>
+    L’interface affiche les zones suspectes directement sur les images, mettant en évidence les anomalies détectées pour guider le médecin. Le
+    radiologue examine les clichés et reste responsable de leur interprétation.
+  </p>
+  <figure id="figure-32">
+    <img
+      width="814"
+      height="688"
+      src="../../assets/ia-sante/figure-32.webp"
+      alt="Sur des radiographies de pieds, un cadre signale une région à examiner."
+      loading="lazy"
+    />
+    <figcaption>Détection des fractures par BoneView</figcaption>
+  </figure>
+  <p>
+    BoneView s’appuie sur un réseau de neurones entraîné à repérer les régions suspectes. Le tracé du cadre dépend du niveau de confiance de
+    l’algorithme. Un cadre pointillé attire l’attention du lecteur sur une zone suspecte. Un cadre plein correspond à un niveau de confiance plus
+    élevé.
+  </p>
+  <p>
+    Pour la version BoneView 1.1-US, le dossier de la FDA décrit un entraînement sur 44 649 examens radiographiques regroupant 151 096 images. Ces
+    images proviennent d’appareils de différents fabricants.
+  </p>
+  <p>
+    Dans une étude publiée en 2021, Loïc Duron et ses collègues ont demandé à six radiologues et six urgentistes de rechercher et de localiser des
+    fractures sur les radiographies de 600 patients adultes.
+  </p>
+  <p>
+    Chaque médecin a lu 300 examens avec l’aide du logiciel et 300 sans cette aide. Dans cette étude, la sensibilité et la spécificité des lecteurs
+    étaient toutes deux plus élevées avec l’aide du logiciel.
+  </p>
+  <h3>Logiciel Rayvolve</h3>
+  <p>
+    <a href="https://www.azmed.co/our-products">Rayvolve</a> est un logiciel d’aide au diagnostic par intelligence artificielle développé par la
+    société française AZmed. Sa vocation principale est d’accompagner radiologues et urgentistes dans l’analyse des radiographies, en facilitant la
+    détection rapide et fiable des fractures sur différents segments corporels : main, poignet, avant-bras, coude, épaule, pied, cheville, jambe,
+    genou et fémur.
+  </p>
+  <p>
+    Rayvolve exploite pleinement le standard international d’imagerie médicale DICOM, ce qui lui permet de s’intégrer de façon transparente dans les
+    environnements cliniques déjà équipés. Branché au réseau local du centre de radiologie, le dispositif interagit directement avec le serveur PACS
+    (Picture Archiving and Communication System) afin de télécharger les radiographies pour analyse. L’IA détecte alors les régions suspectes de
+    fractures, qu’elle encadre automatiquement par des rectangles de détection superposés sur l’image.
+  </p>
+  <figure id="figure-33">
+    <img
+      width="1306"
+      height="1018"
+      src="../../assets/ia-sante/figure-33.webp"
+      alt="Écran d’analyse des radiographies avec deux zones annotées par Rayvolve."
+      loading="lazy"
+    />
+    <figcaption>Détection des fractures par Rayvolve</figcaption>
+  </figure>
+  <p>
+    Une fois l’analyse terminée, le dispositif renvoie sur le serveur PACS, dans la même série d’images, un duplicata annoté de chaque examen :
+    l’image initiale n’est jamais modifiée ni supprimée, garantissant l’intégrité des données originales.
+  </p>
+  <p>
+    Lorsque le praticien consulte un dossier, il visualise successivement l’image radiographique d’origine puis sa version annotée par Rayvolve. Si
+    aucune fracture n’est détectée, un message spécifique en haut de l’image signale l’absence potentielle de fracture. Ce système d’annotation
+    visuelle facilite la localisation rapide des anomalies et aide à limiter le risque de fractures non diagnostiquées.
+  </p>
+  <p>
+    Rayvolve couvre un large spectre d’anatomies fréquemment impliquées dans les traumatismes, ce qui le rend opérationnel dans la traumatologie des
+    membres supérieurs et inférieurs. Grâce à son intégration native avec les standards d’informatique médicale (DICOM/PACS), le logiciel s’utilise de
+    manière fluide et immédiate, sans alourdir les flux de travail des équipes médicales.
+  </p>
+</section>
+<section id="futur">
+  <h2>La médecine du futur</h2>
+  <p>
+    Après avoir vu comment l’intelligence artificielle transforme déjà nos hôpitaux et la pratique médicale, explorons ce que les prochaines décennies
+    nous réservent. Portons notre regard vers 2050 puis 2100 pour entrevoir les révolutions qui s’annoncent et la responsabilité collective qu’elles
+    impliquent.
+  </p>
+  <p>
+    À l’horizon 2050, la médecine basculera d’une logique curative à une approche véritablement prédictive. Les capteurs portés en continu, couplés au
+    séquençage génétique quasi gratuit, nourriront un « jumeau numérique » pour chaque patient ; l’IA saura détecter un infarctus ou une rechute
+    oncologique des heures, voire des jours, avant les premiers symptômes. Dans les cabinets comme au bloc opératoire, des algorithmes analyseront une
+    imagerie complexe en quelques secondes, rédigeront les comptes rendus et recommanderont des prises en charge personnalisées.
+  </p>
+  <p>
+    Parallèlement, les thérapies géniques corrigeront nombre de maladies héréditaires, tandis que la bio‐impression d’organes réduira drastiquement
+    les listes d’attente de greffe. Les prothèses pilotées par la pensée et les premiers implants cerveau‐machine repousseront la frontière entre
+    réparation et augmentation, tandis que la nanomédecine commencera à délivrer des traitements précisément à l’intérieur des cellules. Enfin, la
+    télé‐chirurgie robotisée abolira la distance : un spécialiste opérant depuis Paris pourra prendre en charge un patient en Afrique rurale comme
+    s’il était sur place.
+  </p>
+  <figure id="figure-34">
+    <img
+      width="1536"
+      height="714"
+      src="../../assets/ia-sante/figure-34.webp"
+      alt="Une silhouette numérique entourée de données apparaît au-dessus d’une main."
+      loading="lazy"
+    />
+  </figure>
+  <p>
+    Mais cette médecine proactive soulèvera déjà de sérieux défis. Comment garantir l’accès équitable à ces technologies coûteuses ? Qui sera
+    propriétaire des milliards de données de santé issues des capteurs ? À quel moment passera‐t‐on de la réparation légitime à une augmentation
+    réservée aux plus aisés ? Médecins, politiques et citoyens devront tracer des lignes rouges claires pour que les promesses de 2050 ne se
+    retournent pas en fractures sociales.
+  </p>
+  <p>
+    Si l’on pousse la projection jusqu’en 2100, c’est une médecine presque transcendante qui se profile. Les thérapies anti‐âge, la reprogrammation
+    cellulaire et des nanorobots immunitaires pourraient faire d’une espérance de vie active de 120 ans la norme. Les organes, désormais
+    bio-artificiels ou cybernétiques, deviendront modulables : on remplace un pancréas ou un rein défaillant comme une pièce détachée.
+  </p>
+  <p>
+    Des IA médicales quasi générales géreront la majorité des cas de routine, pendant que les soignants humains se concentreront sur les situations
+    complexes et l’accompagnement éthique. Plus audacieux encore, les interfaces neuronales avancées offriront télépathie technologique ou mémoire
+    augmentée, brouillant la frontière entre l’esprit biologique et le silicium.
+  </p>
+  <figure id="figure-35">
+    <img
+      width="1536"
+      height="866"
+      src="../../assets/ia-sante/figure-35.webp"
+      alt="Vue imaginaire de nanorobots au milieu des globules rouges."
+      loading="lazy"
+    />
+  </figure>
+  <p>
+    Ces progrès extrêmes imposeront toutefois des arbitrages de société inédits. Qui aura droit à la longévité radicale ? Comment préserver l’identité
+    humaine lorsque nos pensées pourront être connectées à un réseau global ? Comme on a encadré le nucléaire au XXe siècle, il faudra sans doute des
+    traités internationaux pour réguler génome, nanorobots et IA fortes, afin d’éviter la tentation du « tout est permis ».
+  </p>
+  <p>
+    Au cœur de ces bouleversements, le métier de médecin se réinventera. De technicien du diagnostic, il deviendra chef d’orchestre d’une complexité
+    biomédicale inouïe, pédagogue éclairant le patient et garant d’un consentement réellement informé. Plus que jamais, son rôle sera d’incarner une
+    boussole éthique : décider quand dire « oui » à la technique... et quand dire « non ».
+  </p>
+  <p>
+    En définitive, la plus grande innovation des décennies à venir pourrait bien être notre capacité à demeurer profondément humains dans un monde où
+    les technologies savent presque tout faire. Gardons à l’esprit l’aphorisme attribué à Hippocrate : « Guérir parfois, soulager souvent, écouter
+    toujours. » Si la technique nous libère des tâches superflues, investissons ce temps gagné dans l’essentiel : la relation, la justice et la
+    compassion.
+  </p>
+</section>
+<section id="conclusion">
+  <h2>Conclusion</h2>
+  <p>
+    L’intelligence artificielle n’est pas la médecine ; elle n’en est que l’assistante, prodigieusement rapide pour analyser des données ou surveiller
+    des constantes, mais dépourvue d’empathie et de sens moral. Notre responsabilité collective, dès lors, est double : tirer parti de cette puissance
+    inédite et définir clairement les limites au‐delà desquelles la technologie cesserait de servir le soin pour s’y substituer.
+  </p>
+  <p>
+    Trois garde‐fous doivent encadrer chaque déploiement : la transparence, afin que le patient sache quand, comment et pourquoi une IA intervient ;
+    le contrôle humain final, aucune décision irréversible ne devant être prise sans validation médicale ; et enfin l’équité, pour que les bénéfices
+    de l’IA ne favorisent pas une médecine à deux vitesses.
+  </p>
+  <p>
+    Dans ce paysage technologique foisonnant, le médecin de demain deviendra le chef d’orchestre de cette complexité, pédagogue et gardien de
+    l’éthique : celui qui saura dire « oui » à la technique lorsqu’elle améliore la prise en charge, mais aussi « non » lorsqu’elle menace la dignité
+    ou le lien humain. Plus la machine progressera, plus la valeur ajoutée du soignant résidera dans l’écoute, la compassion et le discernement. C’est
+    en préservant ces qualités que nous ferons de l’IA un formidable levier — et non un nouveau maître — de la médecine du futur.
+  </p>
+  <p class="source-media">
+    <a href="https://antonin-lfv.github.io">Antonin Lefevre</a><br />Contact :
+    <a href="mailto:antoninlefevre45@icloud.com">antoninlefevre45@icloud.com</a>
+  </p>
+</section>

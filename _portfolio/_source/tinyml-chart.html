@@ -1,0 +1,33 @@
+<div class="tinyml-graph" hidden>
+  <div class="tinyml-metric" role="group" aria-label="Mesure affichée">
+    <button type="button" aria-pressed="true">Bonnes réponses</button>
+    <button type="button" aria-pressed="false">Perte</button>
+  </div>
+  <svg role="img"></svg>
+  <div class="tinyml-controls">
+    <label for="tinyml-epoch">Époque <b id="tinyml-index">20</b> sur 20</label>
+    <input id="tinyml-epoch" type="range" min="1" max="20" step="1" value="20" />
+  </div>
+  <table>
+    <caption class="sr"></caption>
+    <thead>
+      <tr>
+        <th scope="col">Modèle</th>
+        <th scope="col">Entraînement</th>
+        <th scope="col">Validation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">4 blocs <span>avec QAT</span></th>
+        <td><b></b><small></small></td>
+        <td><b></b><small></small></td>
+      </tr>
+      <tr>
+        <th scope="row">6 blocs <span>sans QAT</span></th>
+        <td><b></b><small></small></td>
+        <td><b></b><small></small></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

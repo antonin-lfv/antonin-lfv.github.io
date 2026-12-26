@@ -32,6 +32,22 @@ FILTERS = {
 }
 FEATURED_PAPERS = ('tinyml', 'qmeans')
 READERS = {
+    'tinyml': {
+        'name': 'TinyML', 'title': 'La compression des modèles de deep learning pour le TinyML',
+        'related': ('vibrations', 'qmeans'), 'cover': 'figure-39.png',
+        'toc': [('essor', 'Le TinyML'), ('quantization', 'Quantification'), ('pruning', 'Élagage'),
+                ('distillation', 'Distillation'), ('architectures', 'MobileNetV2'), ('tinyspeech', 'TinySpeech'),
+                ('eliobot', 'ElioBot'), ('entrainement', 'Entraînement'), ('commande', 'La commande vocale'),
+                ('deploiement', 'Sur l’ESP32'), ('references', 'Références')],
+    },
+    'ia-sante': {
+        'name': 'IA & Santé', 'title': 'IA & Santé', 'download': 'IA-Sante', 'kind': 'Conférence',
+        'related': ('ecg', 'simulation'),
+        'toc': [('histoire', 'Les débuts de l’IA'), ('principes', 'Comment fonctionne l’IA ?'),
+                ('cardiologie', 'Cardiologie'), ('chirurgie', 'Chirurgie'), ('consultation', 'En consultation'),
+                ('dermatologie', 'Dermatologie'), ('neurologie', 'Neurologie'), ('oncologie', 'Oncologie'),
+                ('radiologie', 'Radiologie'), ('futur', 'Médecine du futur'), ('conclusion', 'Conclusion')],
+    },
     'ecg': {
         'name': 'ECG', 'title': 'Générer des battements ECG avec un auto-encodeur variationnel',
         'related': ('vibrations', 'tinyml'),
@@ -114,8 +130,8 @@ def write_page(page, content, description, article_title=None):
   <link rel="stylesheet" href="{root}{key}-chart.css">
   <script defer src="{root}reader.js?v=2"></script>
   <script defer src="{root}{key}-chart.js"></script>'''
-        if key == 'qmeans':
-            extra_head += f'\n  <link rel="stylesheet" href="{root}qmeans.css">'
+        if (SITE / f'{key}.css').is_file():
+            extra_head += f'\n  <link rel="stylesheet" href="{root}{key}.css">'
     html = f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -133,7 +149,7 @@ def write_page(page, content, description, article_title=None):
   </script>
   <link rel="stylesheet" href="{root}style.css">
   <script defer src="{root}site.js"></script>
-  <script defer src="{root}analytics.js?v=2"></script>{extra_head}
+  <script defer src="{root}analytics.js?v=3"></script>{extra_head}
 </head>
 <body id="top">
 {ICONS}
@@ -346,17 +362,18 @@ def webp_size(path):
 def reader(key, config):
     papers = {p['id']: p for p in PAPERS}
     article = papers[key]
-    name = config['name']
+    name = escape(config['name'])
     pdf = paper_link(article, '../../')
     body = (SOURCE / f'{key}.html').read_text(encoding='utf-8')
-    byline = (SOURCE / 'byline.html').read_text(encoding='utf-8').format(year=article['year'])
+    byline = (SOURCE / 'byline.html').read_text(encoding='utf-8').format(
+        year=article['year'], kind=config.get('kind', 'Projet'))
     assert body.count('{byline}') == 1
     body = body.replace('{byline}', byline)
     if key == 'ecg':
         body = body.replace('{chart}', ecg_chart())
-    elif key == 'qmeans':
+    elif key in ('qmeans', 'ia-sante', 'tinyml'):
         assert body.count('{interactive}') == 1
-        body = body.replace('{interactive}', (SOURCE / 'qmeans-chart.html').read_text(encoding='utf-8'))
+        body = body.replace('{interactive}', (SOURCE / f'{key}-chart.html').read_text(encoding='utf-8'))
     # Réserver la place des graphiques avant leur chargement et permettre leur lecture sans JS.
     def size_figure(match):
         src = match[1]
@@ -377,6 +394,7 @@ def reader(key, config):
         pages.append(f'<img src="../../{path}" width="{width}" height="{height}" alt="{name} · Page {i}" loading="lazy">')
     content = (SOURCE / 'reader.html').read_text(encoding='utf-8').format(
         body=body, toc=toc, pdf=pdf, related=related, pages=''.join(pages), name=name,
+        filename=escape(config.get('download', config['name'])),
         previous=bilingual('Page précédente', 'Previous page'), following=bilingual('Page suivante', 'Next page'),
         enlarge=bilingual('Agrandir', 'Zoom'), plus=icon('plus'),
         arrow=icon('right'), close=icon('close'), download=icon('download'),
@@ -395,11 +413,13 @@ def copy_assets():
     assets = {'mark.svg', 'dm-sans.ttf', 'OFL.txt', 'antonin.jpg'}
     assets.update(p['image'] for p in PROJECTS)
     assets.update(f'paper-{p["id"]}.webp' for p in PAPERS)
-    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js', 'reader.css', 'reader.js', 'qmeans.css')]
+    files = [SITE / name for name in ('style.css', 'site.js', 'analytics.js', 'reader.css', 'reader.js')]
     for key, config in READERS.items():
         folder = SITE / 'assets' / key
         if not (folder / config.get('cover', 'figure-1.png')).is_file():
             raise ValueError(f'Illustration manquante pour {key}')
+        if (SITE / f'{key}.css').is_file():
+            files.append(SITE / f'{key}.css')
         files.extend(SITE / f'{key}-chart.{extension}' for extension in ('css', 'js'))
         files.extend(path for path in sorted(folder.rglob('*')) if path.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.svg'))
     files.extend(SITE / 'assets' / name for name in sorted(assets))

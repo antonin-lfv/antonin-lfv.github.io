@@ -1,0 +1,56 @@
+.paper .repere {
+  display: flow-root;
+}
+.paper .repere + .repere {
+  margin-top: 30px;
+}
+.paper .repere h3 {
+  margin: 0 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.paper .repere figure {
+  float: right;
+  width: min(32%, 158px);
+  margin: 6px 0 10px clamp(16px, 4vw, 30px);
+}
+.paper .repere img {
+  border-radius: 4px;
+}
+.paper h4,
+.paper .source-media {
+  font:
+    600 0.9em/1.5 "DM Sans",
+    Arial,
+    sans-serif;
+  margin: 26px 0 10px;
+}
+.paper .source-media {
+  font-size: 0.84em;
+  font-weight: 400;
+  color: var(--dim);
+}
+.paper section > ul {
+  padding-left: 1.15em;
+  margin-block: 0.7em 1em;
+}
+.paper section > ul li + li {
+  margin-top: 0.5em;
+}
+.paper .illustration-etroite {
+  margin-inline: auto;
+  max-width: 470px;
+}
+.paper :is(#figure-3, #figure-4, #figure-19) {
+  max-width: 366px;
+}
+.paper figure[id^="figure-"] figcaption {
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .paper .repere figure {
+    width: 28%;
+  }
+  .paper .repere p {
+    hyphens: auto;
+  }
+}

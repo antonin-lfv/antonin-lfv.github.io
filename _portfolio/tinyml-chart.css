@@ -1,0 +1,159 @@
+.tinyml-chart {
+  --qat: #174f83;
+  --standard: #ac431e;
+  color: var(--dim);
+  container-type: inline-size;
+  font:
+    14px/1.45 "DM Sans",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.tinyml-metric {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 332px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f3f1ec;
+}
+.tinyml-metric button {
+  min-height: 44px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.tinyml-metric button:hover {
+  color: var(--accent);
+}
+.tinyml-metric button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.tinyml-graph svg {
+  display: block;
+  width: 100%;
+  height: 245px;
+  height: clamp(190px, 42cqw, 245px);
+  fill: currentColor;
+  stroke: none;
+  cursor: crosshair;
+  margin: 15px 0 6px;
+  font-size: 13px;
+}
+.tinyml-graph text {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.tinyml-controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.tinyml-controls label {
+  white-space: nowrap;
+}
+#tinyml-index {
+  display: inline-block;
+  text-align: center;
+  min-width: 2ch;
+  color: var(--qat);
+}
+#tinyml-epoch {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 44px;
+  cursor: pointer;
+  accent-color: var(--qat);
+  touch-action: pan-y;
+}
+#tinyml-epoch:focus-visible {
+  outline-offset: 0;
+}
+.paper .tinyml-graph table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin: 6px 0 0;
+  font: inherit;
+}
+.paper .tinyml-graph :is(th, td) {
+  padding: 9px 0;
+  text-align: right;
+  font-weight: 600;
+  border: none;
+  border-bottom: var(--hairline);
+}
+.paper .tinyml-graph th:first-child {
+  text-align: left;
+  width: 31%;
+}
+.tinyml-graph thead th:not(:first-child)::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  border-top: 2px solid currentColor;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.tinyml-graph thead th:last-child::before {
+  border-top-style: dashed;
+}
+.tinyml-graph tbody tr {
+  height: 64px;
+}
+.tinyml-graph tbody tr:first-child {
+  color: var(--qat);
+}
+.tinyml-graph tbody tr:last-child {
+  color: var(--standard);
+}
+.tinyml-graph td b {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.tinyml-graph td small {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@container (max-width: 455px) {
+  .tinyml-graph tbody th span {
+    display: block;
+    font-size: 13px;
+  }
+  .tinyml-graph thead th {
+    vertical-align: bottom;
+  }
+  .tinyml-graph thead th:not(:first-child)::before {
+    display: block;
+    margin: 0 0 5px auto;
+  }
+}
+@container (max-width: 360px) {
+  .tinyml-graph {
+    font-size: 13px;
+  }
+  .tinyml-graph td small,
+  .tinyml-graph thead th,
+  .tinyml-graph svg {
+    font-size: 12px;
+  }
+  .tinyml-graph td b {
+    font-size: 15px;
+  }
+}
+@media print {
+  .tinyml-chart img[hidden] {
+    display: block !important;
+  }
+  .tinyml-graph {
+    display: none;
+  }
+}
