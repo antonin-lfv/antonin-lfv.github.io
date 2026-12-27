@@ -9,13 +9,20 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <script>
     try {
-      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
-      if (preference === 'en') document.documentElement.lang = 'en';
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = false;
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      } else if (preference === 'en') document.documentElement.lang = 'en';
     } catch { /* Le stockage peut être désactivé. */ }
   </script>
   <link rel="stylesheet" href="../style.css">
-  <script defer src="../site.js"></script>
-  <script defer src="../analytics.js?v=3"></script>
+  <script defer src="../site.js?v=2"></script>
+  <script defer src="../analytics.js?v=4"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -50,13 +57,13 @@
   <main class="wrap publications" id="main">
     <div class="heading">
       <h1>Articles</h1>
-      <p lang="en">All articles are in French.</p>
+      <p lang="en">PDFs, Medium posts and archives are in French.</p>
     </div>
     <ul class="papers">
       <li>
         <div class="cover"><img src="../assets/paper-tinyml.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../publications/tinyml/index.html" hreflang="fr"><span lang="fr">TinyML, l’IA à bord d’un robot</span><span lang="en">TinyML on a robot</span></a></h2>
+          <h2><a href="../publications/tinyml/index.html" hreflang="fr" data-reader><span lang="fr">TinyML, l’IA à bord d’un robot</span><span lang="en">TinyML on a robot</span></a></h2>
           <p><span lang="fr">Comment faire tenir un modèle de reconnaissance vocale sur un ESP32 ? J’explore la quantification, l’élagage et la distillation.</span><span lang="en">How do you fit a voice recognition model on an ESP32? I explore quantization, pruning and knowledge distillation.</span></p>
           <div class="links"><span class="meta"><time>2026</time> · 51 pages</span><a href="../assets/pdf/TinyML.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/apprendre-dix-mots-à-un-robot-avec-tinyml-3d391a105475" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -65,7 +72,7 @@
       <li>
         <div class="cover"><img src="../assets/paper-ia-sante.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../publications/ia-sante/index.html" hreflang="fr"><span lang="fr">IA et santé</span><span lang="en">AI and healthcare</span></a></h2>
+          <h2><a href="../publications/ia-sante/index.html" hreflang="fr" data-reader><span lang="fr">IA et santé</span><span lang="en">AI and healthcare</span></a></h2>
           <p><span lang="fr">Le texte de ma conférence sur les usages de l’intelligence artificielle en médecine, de l’analyse d’images à la chirurgie.</span><span lang="en">The written version of my talk on how AI is used in medicine, from image analysis to surgery.</span></p>
           <div class="links"><span class="meta"><time>2025</time> · 45 pages</span><a href="../assets/pdf/IA%26Sante.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/que-change-lia-dans-la-décision-d-un-médecin-dee90821dec2" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -74,7 +81,7 @@
       <li>
         <div class="cover"><img src="../assets/paper-qmeans.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../publications/qmeans/index.html" hreflang="fr"><span lang="fr">QMeans, le clustering quantique</span><span lang="en">Quantum clustering with QMeans</span></a></h2>
+          <h2><a href="../publications/qmeans/index.html" hreflang="fr" data-reader><span lang="fr">QMeans, le clustering quantique</span><span lang="en">Quantum clustering with QMeans</span></a></h2>
           <p><span lang="fr">Que change un ordinateur quantique pour K-means ? Je reprends le calcul des distances et compare les deux algorithmes.</span><span lang="en">What changes when you run part of K-means on a quantum computer? I revisit distance calculations and compare both algorithms.</span></p>
           <div class="links"><span class="meta"><time>2024</time> · 56 pages</span><a href="../assets/pdf/QMeans.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/qmeans-kmeans-quantique-32e658ff29df" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://doi.org/10.1016/b978-0-443-29096-1.00005-2"><span lang="fr">Chapitre</span><span lang="en">Book chapter</span><svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -83,7 +90,7 @@
       <li>
         <div class="cover"><img src="../assets/paper-vibrations.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../publications/vibrations/index.html" hreflang="fr"><span lang="fr">Repérer les anomalies vibratoires</span><span lang="en">Detecting abnormal vibrations</span></a></h2>
+          <h2><a href="../publications/vibrations/index.html" hreflang="fr" data-reader><span lang="fr">Repérer les anomalies vibratoires</span><span lang="en">Detecting abnormal vibrations</span></a></h2>
           <p><span lang="fr">Pourquoi le plus grand pic ne déclenche-t-il pas d’alerte ? Je reprends les mesures de mon accéléromètre et le signal reconstruit par l’auto-encodeur.</span><span lang="en">Why doesn’t the largest spike trigger an alert? I compare my accelerometer readings with the signal reconstructed by the autoencoder.</span></p>
           <div class="links"><span class="meta"><time>2023</time> · 8 pages</span><a href="../assets/pdf/Auto_Encodeur_de_debruitage_pour_la_detection_danomalies_vibratoires.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/auto-encodeur-de-débruitage-pour-la-détection-danomalies-vibratoires-117d2ad3a94b" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -92,7 +99,7 @@
       <li>
         <div class="cover"><img src="../assets/paper-ecg.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../publications/ecg/index.html" hreflang="fr"><span lang="fr">Générer des battements ECG</span><span lang="en">Generating ECG beats</span></a></h2>
+          <h2><a href="../publications/ecg/index.html" hreflang="fr" data-reader><span lang="fr">Générer des battements ECG</span><span lang="en">Generating ECG beats</span></a></h2>
           <p><span lang="fr">Mon générateur produit trente tracés qui se ressemblent presque tous. Je fais varier les entrées du décodeur une à une pour comprendre ce qui change.</span><span lang="en">My generator produces thirty nearly identical traces. I vary the decoder inputs one at a time to see what changes.</span></p>
           <div class="links"><span class="meta"><time>2023</time> · 8 pages</span><a href="../assets/pdf/Auto_Encodeur_variationnel_pour_la_generation_delectrocardiogrammes.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/auto-encodeur-variationnel-pour-la-génération-délectrocardiogrammes-45406e8b98ea" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -101,7 +108,7 @@
       <li>
         <div class="cover"><img src="../assets/paper-simulation.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../publications/simulation/index.html" hreflang="fr"><span lang="fr">Simuler une épidémie en Python</span><span lang="en">Simulating an epidemic in Python</span></a></h2>
+          <h2><a href="../publications/simulation/index.html" hreflang="fr" data-reader><span lang="fr">Simuler une épidémie en Python</span><span lang="en">Simulating an epidemic in Python</span></a></h2>
           <p><span lang="fr">Comment expliquer 162 nouvelles infections et 39 personnes infectées de moins ? Je compare ma simulation en Python aux modèles SIR et SIDR.</span><span lang="en">How can there be 162 new infections and 39 fewer infected people? I compare my Python simulation with the SIR and SIDR models.</span></p>
           <div class="links"><span class="meta"><time>2021</time> · 9 pages</span><a href="../assets/pdf/Simulation_virus_covid-19.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/simulation-%C3%A9pid%C3%A9miologique-25108c9244c4" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>

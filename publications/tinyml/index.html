@@ -9,13 +9,22 @@
   <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
   <script>
     try {
-      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
-      if (preference === 'en') document.documentElement.lang = 'en';
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = true;
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      } else if (preference === 'en') document.documentElement.lang = 'en';
     } catch { /* Le stockage peut être désactivé. */ }
   </script>
   <link rel="stylesheet" href="../../style.css">
-  <script defer src="../../site.js"></script>
-  <script defer src="../../analytics.js?v=3"></script>
+  <script defer src="../../site.js?v=2"></script>
+  <script defer src="../../analytics.js?v=4"></script>
+  <link rel="alternate" hreflang="fr" href="https://antonin-lfv.github.io/publications/tinyml/">
+  <link rel="alternate" hreflang="en" href="https://antonin-lfv.github.io/publications/tinyml/en.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="La compression des modèles de deep learning pour le TinyML">
   <meta property="og:description" content="Comment faire tenir un modèle de reconnaissance vocale sur un ESP32 ? J’explore la quantification, l’élagage et la distillation.">
@@ -23,8 +32,8 @@
   <meta property="og:image" content="https://antonin-lfv.github.io/assets/tinyml/figure-39.png">
   <link rel="stylesheet" href="../../reader.css">
   <link rel="stylesheet" href="../../tinyml-chart.css">
-  <script defer src="../../reader.js?v=2"></script>
-  <script defer src="../../tinyml-chart.js"></script>
+  <script defer src="../../reader.js?v=3"></script>
+  <script defer src="../../tinyml-chart.js?v=2"></script>
   <link rel="stylesheet" href="../../tinyml.css">
 </head>
 <body id="top">
@@ -54,7 +63,7 @@
       <a href="../../publications/index.html" aria-current="page">Articles</a>
       <a href="../../contact/index.html">Contact</a>
     </nav>
-    <button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>
+    <a id="language" href="en.html" hreflang="en" aria-label="Read in English">EN</a>
     <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden><svg aria-hidden="true"><use href="#menu"/></svg></button>
   </header>
   <main class="wrap reader" id="main">
@@ -78,8 +87,8 @@
 <a href="#references">Références</a></div>
     </div>
     <div class="pdf-tools">
-      <a class="button primary" href="../../assets/pdf/TinyML.pdf" id="read-pdf" data-label="TinyML" hreflang="fr"><span lang="fr">Voir le PDF</span><span lang="en">View PDF</span></a>
-      <a class="button" href="../../assets/pdf/TinyML.pdf" download="TinyML-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span class="sr"><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
+      <a class="button primary" href="../../assets/pdf/TinyML.pdf" id="read-pdf" data-label="TinyML" hreflang="fr"><span lang="fr">Voir le PDF</span><span lang="en">PDF (FR)</span></a>
+      <a class="button" href="../../assets/pdf/TinyML.pdf" download="TinyML-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span class="sr"><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF in French</span></span></a>
     </div>
   </aside>
   <article class="paper" lang="fr-FR"><section id="introduction">
@@ -3387,7 +3396,7 @@
           <li>
         <div class="cover"><img src="../../assets/paper-vibrations.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../../publications/vibrations/index.html" hreflang="fr"><span lang="fr">Repérer les anomalies vibratoires</span><span lang="en">Detecting abnormal vibrations</span></a></h2>
+          <h2><a href="../../publications/vibrations/index.html" hreflang="fr" data-reader><span lang="fr">Repérer les anomalies vibratoires</span><span lang="en">Detecting abnormal vibrations</span></a></h2>
           <p><span lang="fr">Pourquoi le plus grand pic ne déclenche-t-il pas d’alerte ? Je reprends les mesures de mon accéléromètre et le signal reconstruit par l’auto-encodeur.</span><span lang="en">Why doesn’t the largest spike trigger an alert? I compare my accelerometer readings with the signal reconstructed by the autoencoder.</span></p>
           <div class="links"><span class="meta"><time>2023</time> · 8 pages</span><a href="../../assets/pdf/Auto_Encodeur_de_debruitage_pour_la_detection_danomalies_vibratoires.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/auto-encodeur-de-débruitage-pour-la-détection-danomalies-vibratoires-117d2ad3a94b" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -3396,7 +3405,7 @@
       <li>
         <div class="cover"><img src="../../assets/paper-qmeans.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../../publications/qmeans/index.html" hreflang="fr"><span lang="fr">QMeans, le clustering quantique</span><span lang="en">Quantum clustering with QMeans</span></a></h2>
+          <h2><a href="../../publications/qmeans/index.html" hreflang="fr" data-reader><span lang="fr">QMeans, le clustering quantique</span><span lang="en">Quantum clustering with QMeans</span></a></h2>
           <p><span lang="fr">Que change un ordinateur quantique pour K-means ? Je reprends le calcul des distances et compare les deux algorithmes.</span><span lang="en">What changes when you run part of K-means on a quantum computer? I revisit distance calculations and compare both algorithms.</span></p>
           <div class="links"><span class="meta"><time>2024</time> · 56 pages</span><a href="../../assets/pdf/QMeans.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/qmeans-kmeans-quantique-32e658ff29df" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://doi.org/10.1016/b978-0-443-29096-1.00005-2"><span lang="fr">Chapitre</span><span lang="en">Book chapter</span><svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -3413,7 +3422,7 @@
       <button id="next-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page suivante</span><span lang="en">Next page</span></span></button>
       <button id="zoom-page" aria-pressed="false"><svg aria-hidden="true"><use href="#plus"/></svg><span class="sr"><span lang="fr">Agrandir</span><span lang="en">Zoom</span></span></button>
     </div>
-    <a href="../../assets/pdf/TinyML.pdf" download="TinyML-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
+    <a href="../../assets/pdf/TinyML.pdf" download="TinyML-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF in French</span></span></a>
     <button id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg><span class="sr"><span lang="fr">Fermer</span><span lang="en">Close</span></span></button>
   </div>
   <div class="viewer-content" tabindex="0"></div>

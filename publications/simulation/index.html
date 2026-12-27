@@ -9,13 +9,22 @@
   <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
   <script>
     try {
-      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
-      if (preference === 'en') document.documentElement.lang = 'en';
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = true;
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      } else if (preference === 'en') document.documentElement.lang = 'en';
     } catch { /* Le stockage peut être désactivé. */ }
   </script>
   <link rel="stylesheet" href="../../style.css">
-  <script defer src="../../site.js"></script>
-  <script defer src="../../analytics.js?v=3"></script>
+  <script defer src="../../site.js?v=2"></script>
+  <script defer src="../../analytics.js?v=4"></script>
+  <link rel="alternate" hreflang="fr" href="https://antonin-lfv.github.io/publications/simulation/">
+  <link rel="alternate" hreflang="en" href="https://antonin-lfv.github.io/publications/simulation/en.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Simulation épidémiologique et modèles à compartiments">
   <meta property="og:description" content="Comment expliquer 162 nouvelles infections et 39 personnes infectées de moins ? Je compare ma simulation en Python aux modèles SIR et SIDR.">
@@ -23,8 +32,8 @@
   <meta property="og:image" content="https://antonin-lfv.github.io/assets/simulation/figure-1.png">
   <link rel="stylesheet" href="../../reader.css">
   <link rel="stylesheet" href="../../simulation-chart.css">
-  <script defer src="../../reader.js?v=2"></script>
-  <script defer src="../../simulation-chart.js"></script>
+  <script defer src="../../reader.js?v=3"></script>
+  <script defer src="../../simulation-chart.js?v=2"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -53,7 +62,7 @@
       <a href="../../publications/index.html" aria-current="page">Articles</a>
       <a href="../../contact/index.html">Contact</a>
     </nav>
-    <button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>
+    <a id="language" href="en.html" hreflang="en" aria-label="Read in English">EN</a>
     <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden><svg aria-hidden="true"><use href="#menu"/></svg></button>
   </header>
   <main class="wrap reader" id="main">
@@ -74,8 +83,8 @@
 <a href="#conclusion">Conclusion</a></div>
     </div>
     <div class="pdf-tools">
-      <a class="button primary" href="../../assets/pdf/Simulation_virus_covid-19.pdf" id="read-pdf" data-label="Simulation" hreflang="fr"><span lang="fr">Voir le PDF</span><span lang="en">View PDF</span></a>
-      <a class="button" href="../../assets/pdf/Simulation_virus_covid-19.pdf" download="Simulation-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span class="sr"><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
+      <a class="button primary" href="../../assets/pdf/Simulation_virus_covid-19.pdf" id="read-pdf" data-label="Simulation" hreflang="fr"><span lang="fr">Voir le PDF</span><span lang="en">PDF (FR)</span></a>
+      <a class="button" href="../../assets/pdf/Simulation_virus_covid-19.pdf" download="Simulation-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span class="sr"><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF in French</span></span></a>
     </div>
   </aside>
   <article class="paper" lang="fr-FR"><section id="introduction">
@@ -694,7 +703,7 @@
           <li>
         <div class="cover"><img src="../../assets/paper-ecg.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../../publications/ecg/index.html" hreflang="fr"><span lang="fr">Générer des battements ECG</span><span lang="en">Generating ECG beats</span></a></h2>
+          <h2><a href="../../publications/ecg/index.html" hreflang="fr" data-reader><span lang="fr">Générer des battements ECG</span><span lang="en">Generating ECG beats</span></a></h2>
           <p><span lang="fr">Mon générateur produit trente tracés qui se ressemblent presque tous. Je fais varier les entrées du décodeur une à une pour comprendre ce qui change.</span><span lang="en">My generator produces thirty nearly identical traces. I vary the decoder inputs one at a time to see what changes.</span></p>
           <div class="links"><span class="meta"><time>2023</time> · 8 pages</span><a href="../../assets/pdf/Auto_Encodeur_variationnel_pour_la_generation_delectrocardiogrammes.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/auto-encodeur-variationnel-pour-la-génération-délectrocardiogrammes-45406e8b98ea" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -703,7 +712,7 @@
       <li>
         <div class="cover"><img src="../../assets/paper-ia-sante.webp" alt="" loading="lazy"></div>
         <div class="summary">
-          <h2><a href="../../publications/ia-sante/index.html" hreflang="fr"><span lang="fr">IA et santé</span><span lang="en">AI and healthcare</span></a></h2>
+          <h2><a href="../../publications/ia-sante/index.html" hreflang="fr" data-reader><span lang="fr">IA et santé</span><span lang="en">AI and healthcare</span></a></h2>
           <p><span lang="fr">Le texte de ma conférence sur les usages de l’intelligence artificielle en médecine, de l’analyse d’images à la chirurgie.</span><span lang="en">The written version of my talk on how AI is used in medicine, from image analysis to surgery.</span></p>
           <div class="links"><span class="meta"><time>2025</time> · 45 pages</span><a href="../../assets/pdf/IA%26Sante.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/que-change-lia-dans-la-décision-d-un-médecin-dee90821dec2" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
         </div>
@@ -720,7 +729,7 @@
       <button id="next-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page suivante</span><span lang="en">Next page</span></span></button>
       <button id="zoom-page" aria-pressed="false"><svg aria-hidden="true"><use href="#plus"/></svg><span class="sr"><span lang="fr">Agrandir</span><span lang="en">Zoom</span></span></button>
     </div>
-    <a href="../../assets/pdf/Simulation_virus_covid-19.pdf" download="Simulation-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF</span></span></a>
+    <a href="../../assets/pdf/Simulation_virus_covid-19.pdf" download="Simulation-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF in French</span></span></a>
     <button id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg><span class="sr"><span lang="fr">Fermer</span><span lang="en">Close</span></span></button>
   </div>
   <div class="viewer-content" tabindex="0"></div>

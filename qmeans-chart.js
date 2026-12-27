@@ -6,7 +6,8 @@
   const buttons = [...controls.querySelectorAll("button")];
   const table = panel.querySelector("table");
   const output = panel.querySelector("output");
-  const bits = ["premier", "deuxième", "troisième"];
+  const en = document.documentElement.lang === "en";
+  const bits = en ? ["first", "second", "third"] : ["premier", "deuxième", "troisième"];
   const points = ["p₁", "p₂", "p₃"];
   function select(index) {
     const counts = [];
@@ -19,12 +20,19 @@
       }
       const match = row.cells[index].textContent === "1";
       row.cells[3].classList.toggle("included", match);
-      if (match) counts.push(Number(row.cells[3].textContent.replace(/\s/g, "")));
+      if (match) counts.push(Number(row.cells[3].textContent.replace(/[\s,]/g, "")));
     }
     const total = counts.reduce((sum, n) => sum + n, 0);
-    output.textContent = total
-      ? `Pour ${points[index]}, le ${bits[index]} bit vaut 1 dans ${counts.join(" + ")} = ${total} mesures.`
-      : "Pour p₁, le premier bit vaut 0 dans les 4 096 mesures. C’est le point retenu.";
+    if (total) {
+      const calculation = `${counts.join(" + ")} = ${total}`;
+      output.textContent = en
+        ? `For ${points[index]}, the ${bits[index]} bit is 1 in ${calculation} measurements.`
+        : `Pour ${points[index]}, le ${bits[index]} bit vaut 1 dans ${calculation} mesures.`;
+    } else {
+      output.textContent = en
+        ? "For p₁, the first bit is 0 in all 4,096 measurements. This is the point we select."
+        : "Pour p₁, le premier bit vaut 0 dans les 4 096 mesures. C’est le point retenu.";
+    }
   }
   buttons.forEach((button, i) => button.addEventListener("click", () => select(i)));
   select(1);

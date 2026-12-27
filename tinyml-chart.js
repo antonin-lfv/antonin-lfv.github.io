@@ -54,10 +54,12 @@
   const buttons = [...chart.querySelectorAll("button")];
   const cells = [...chart.querySelectorAll("td")];
   const caption = chart.querySelector("caption");
-  const labels = ["4 blocs avec QAT", "6 blocs sans QAT"];
-  const format = new Intl.NumberFormat("fr-FR");
-  const percent = new Intl.NumberFormat("fr-FR", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const decimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const en = document.documentElement.lang === "en";
+  const locale = en ? "en-US" : "fr-FR";
+  const labels = [...chart.querySelectorAll("tbody th")].map((heading) => heading.textContent.trim());
+  const format = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
   let loss = false;
   let left, step, marker, dots;
@@ -72,18 +74,20 @@
 
   function refresh() {
     const i = slider.valueAsNumber - 1;
-    const metric = loss ? "Perte" : "Bonnes réponses";
+    const metric = buttons[loss ? 1 : 0].textContent.trim();
     index.textContent = slider.value;
-    caption.textContent = metric + " à l’époque " + slider.value + ", avant conversion en INT8";
+    caption.textContent = en
+      ? `${metric} at epoch ${slider.value}, before conversion to INT8`
+      : `${metric} à l’époque ${slider.value}, avant conversion en INT8`;
     marker.setAttribute("x1", x(i));
     marker.setAttribute("x2", x(i));
-    const spoken = [slider.value + " sur " + slider.max, metric];
+    const spoken = [slider.value + (en ? " of " : " sur ") + slider.max, metric];
     series.forEach((s, j) => {
       const value = loss ? decimal.format(s.loss[i]) : percent.format(s.correct[i] / s.size);
       cells[j].querySelector("b").textContent = value;
       cells[j].querySelector("small").textContent = loss ? "" : format.format(s.correct[i]) + " / " + format.format(s.size);
       if (j % 2 === 0) spoken.push(labels[j / 2]);
-      spoken.push((j % 2 === 0 ? "entraînement " : "validation ") + value);
+      spoken.push((j % 2 === 0 ? (en ? "training " : "entraînement ") : "validation ") + value);
       const { dot, points } = dots[j];
       dot.setAttribute("cx", x(i));
       dot.setAttribute("cy", points[i][1]);
@@ -105,13 +109,16 @@
     svg.replaceChildren();
     svg.setAttribute(
       "aria-label",
-      (loss ? "Perte" : "Taux de bonnes réponses") +
-        " sur 20 époques. Entraînement en trait plein et validation en pointillés. En bleu, quatre blocs avec QAT. En orange, six blocs sans QAT."
+      en
+        ? (loss ? "Loss" : "Accuracy") +
+            " over 20 epochs. Solid lines show training and dashed lines show validation. Blue indicates four blocks with QAT and orange indicates six blocks without QAT."
+        : (loss ? "Perte" : "Taux de bonnes réponses") +
+            " sur 20 époques. Entraînement en trait plein et validation en pointillés. En bleu, quatre blocs avec QAT. En orange, six blocs sans QAT."
     );
     for (const tick of [0, 1, 2, 3, 4]) {
       const v = tick / (loss ? 2 : 4);
       draw("line", { x1: left, x2: right, y1: y(v), y2: y(v), stroke: "#d9d9d9", "stroke-width": 0.8 });
-      draw("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }).textContent = loss ? format.format(v) : v * 100 + " %";
+      draw("text", { x: left - 8, y: y(v) + 4, "text-anchor": "end" }).textContent = loss ? format.format(v) : v * 100 + (en ? "%" : " %");
     }
     for (const n of [1, 5, 10, 15, 20]) {
       draw("text", { x: x(n - 1), y: height - 3, "text-anchor": "middle" }).textContent = n;

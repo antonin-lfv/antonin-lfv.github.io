@@ -9,13 +9,20 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <script>
     try {
-      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
-      if (preference === 'en') document.documentElement.lang = 'en';
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = false;
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      } else if (preference === 'en') document.documentElement.lang = 'en';
     } catch { /* Le stockage peut être désactivé. */ }
   </script>
   <link rel="stylesheet" href="../style.css">
-  <script defer src="../site.js"></script>
-  <script defer src="../analytics.js?v=3"></script>
+  <script defer src="../site.js?v=2"></script>
+  <script defer src="../analytics.js?v=4"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">

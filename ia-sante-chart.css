@@ -11,6 +11,9 @@
   color: var(--ink);
   text-wrap: pretty;
 }
+html:lang(en) .referral {
+  --ref-label: 7.9em;
+}
 .referral-controls {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

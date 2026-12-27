@@ -11,7 +11,9 @@
   const value = document.getElementById("ecg-peak");
   const peak = 115;
   const paths = signals.map((samples) => "M" + samples.map((x, i) => i + "," + x).join(" "));
-  const amplitude = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const en = document.documentElement.lang === "en";
+  const locale = en ? "en-US" : "fr-FR";
+  const amplitude = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
   function draw(tag, attributes, parent = svg) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -33,7 +35,10 @@
     point.setAttribute("cy", bottom - signals[i][peak] * scale);
     number.textContent = slider.value;
     value.textContent = maximum;
-    slider.setAttribute("aria-valuetext", slider.value + " sur 30, maximum de " + maximum + " à l’indice 115");
+    slider.setAttribute(
+      "aria-valuetext",
+      en ? `${slider.value} of 30, peak of ${maximum} at index ${peak}` : `${slider.value} sur 30, maximum de ${maximum} à l’indice ${peak}`
+    );
   }
 
   let highlighted, point, bottom, scale;
@@ -51,7 +56,7 @@
     for (const v of [0, 0.2, 0.4, 0.6, 0.8]) {
       const y = bottom - v * scale;
       draw("line", { x1: left, x2: right, y1: y, y2: y, stroke: "#d9d9d9", "stroke-width": 0.8 });
-      label(left - 8, y + 4, v.toLocaleString("fr-FR"), "end");
+      label(left - 8, y + 4, v.toLocaleString(locale), "end");
     }
     for (const i of [0, 50, 100, 150, 200, 249]) {
       draw("line", { x1: x(i), x2: x(i), y1: bottom, y2: bottom + 3, stroke: "currentColor", "stroke-width": 1 });

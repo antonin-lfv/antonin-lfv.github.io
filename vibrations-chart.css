@@ -58,6 +58,9 @@
     font-weight: 450;
     color: var(--dim);
   }
+  html:lang(en) .vibrations-panels span::before {
+    content: "Last reading ";
+  }
 }
 .vibrations-panels svg {
   display: block;

@@ -9,13 +9,20 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <script>
     try {
-      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
-      if (preference === 'en') document.documentElement.lang = 'en';
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = false;
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      } else if (preference === 'en') document.documentElement.lang = 'en';
     } catch { /* Le stockage peut être désactivé. */ }
   </script>
   <link rel="stylesheet" href="style.css">
-  <script defer src="site.js"></script>
-  <script defer src="analytics.js?v=3"></script>
+  <script defer src="site.js?v=2"></script>
+  <script defer src="analytics.js?v=4"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -106,17 +113,17 @@
         <a class="button more" href="publications/index.html"><span lang="fr">Voir tous les articles</span><span lang="en">View all articles</span><svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
       <div class="grid reading">
-      <a href="publications/tinyml/index.html" hreflang="fr">
+      <a href="publications/tinyml/index.html" hreflang="fr" data-reader>
         <div class="art paper-art"><img src="assets/paper-tinyml.webp" alt="" loading="lazy"></div>
         <h3><span lang="fr">TinyML, l’IA à bord d’un robot</span><span lang="en">TinyML on a robot</span><svg aria-hidden="true"><use href="#right"/></svg></h3>
         <p><span lang="fr">Comment faire tenir un modèle de reconnaissance vocale sur un ESP32 ? J’explore la quantification, l’élagage et la distillation.</span><span lang="en">How do you fit a voice recognition model on an ESP32? I explore quantization, pruning and knowledge distillation.</span></p>
-        <span class="meta"><time>2026</time> · 51 pages · <span lang="fr">Lire l’article</span><span lang="en">Read in French</span></span>
+        <span class="meta"><time>2026</time> · 51 pages · <span lang="fr">Lire l’article</span><span lang="en">Read article</span></span>
       </a>
-      <a href="publications/qmeans/index.html" hreflang="fr">
+      <a href="publications/qmeans/index.html" hreflang="fr" data-reader>
         <div class="art paper-art"><img src="assets/paper-qmeans.webp" alt="" loading="lazy"></div>
         <h3><span lang="fr">QMeans, le clustering quantique</span><span lang="en">Quantum clustering with QMeans</span><svg aria-hidden="true"><use href="#right"/></svg></h3>
         <p><span lang="fr">Que change un ordinateur quantique pour K-means ? Je reprends le calcul des distances et compare les deux algorithmes.</span><span lang="en">What changes when you run part of K-means on a quantum computer? I revisit distance calculations and compare both algorithms.</span></p>
-        <span class="meta"><time>2024</time> · 56 pages · <span lang="fr">Lire l’article</span><span lang="en">Read in French</span></span>
+        <span class="meta"><time>2024</time> · 56 pages · <span lang="fr">Lire l’article</span><span lang="en">Read article</span></span>
       </a>
       </div>
     </section>

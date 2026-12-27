@@ -34,7 +34,8 @@
   const infected = document.getElementById("sim-infected");
   const entries = document.getElementById("sim-entries");
   const balance = document.getElementById("sim-balance");
-  const format = new Intl.NumberFormat("fr-FR");
+  const en = document.documentElement.lang === "en";
+  const format = new Intl.NumberFormat(en ? "en-US" : "fr-FR");
   const last = data.length - 1;
   const left = 43;
   let step, marker, dots;
@@ -51,14 +52,17 @@
     const [total, added, removed] = data[i];
     const delta = added - removed;
     const difference = (delta < 0 ? "−" : "+") + Math.abs(delta);
-    const incoming = added + (added === 1 ? " entrée" : " entrées");
+    const incoming = added + (en ? (added === 1 ? " entry" : " entries") : added === 1 ? " entrée" : " entrées");
+    const outgoing = removed + (en ? " exits" : " sorties");
     index.textContent = i;
     infected.textContent = format.format(total);
     entries.textContent = added;
-    balance.textContent = incoming + " − " + removed + " sorties = " + difference;
+    balance.textContent = `${incoming} − ${outgoing} = ${difference}`;
     slider.setAttribute(
       "aria-valuetext",
-      i + " sur " + last + ", " + total + " infectés, " + incoming + ", " + removed + " sorties, variation de " + difference
+      en
+        ? `${i} of ${last}, ${format.format(total)} currently infected, ${incoming}, ${outgoing}, change of ${difference}`
+        : `${i} sur ${last}, ${total} infectés, ${incoming}, ${outgoing}, variation de ${difference}`
     );
     if (!marker) return;
     marker.setAttribute("x1", left + i * step);

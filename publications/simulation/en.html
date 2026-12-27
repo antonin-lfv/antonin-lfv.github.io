@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-fr="Simulating epidemics with individual-based and compartmental models — Antonin Lefevre" data-en="Simulating epidemics with individual-based and compartmental models — Antonin Lefevre">Simulating epidemics with individual-based and compartmental models — Antonin Lefevre</title>
+  <meta name="description" content="How can there be 162 new infections and 39 fewer infected people? I compare my Python simulation with the SIR and SIDR models.">
+  <link rel="canonical" href="https://antonin-lfv.github.io/publications/simulation/en.html">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <script>
+    try {
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = true;
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      } else if (preference === 'en') document.documentElement.lang = 'en';
+    } catch { /* Le stockage peut être désactivé. */ }
+  </script>
+  <link rel="stylesheet" href="../../style.css">
+  <script defer src="../../site.js?v=2"></script>
+  <script defer src="../../analytics.js?v=4"></script>
+  <link rel="alternate" hreflang="fr" href="https://antonin-lfv.github.io/publications/simulation/">
+  <link rel="alternate" hreflang="en" href="https://antonin-lfv.github.io/publications/simulation/en.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Simulating epidemics with individual-based and compartmental models">
+  <meta property="og:description" content="How can there be 162 new infections and 39 fewer infected people? I compare my Python simulation with the SIR and SIDR models.">
+  <meta property="og:url" content="https://antonin-lfv.github.io/publications/simulation/en.html">
+  <meta property="og:image" content="https://antonin-lfv.github.io/assets/simulation/figure-1.png">
+  <link rel="stylesheet" href="../../reader.css">
+  <link rel="stylesheet" href="../../simulation-chart.css">
+  <script defer src="../../reader.js?v=3"></script>
+  <script defer src="../../simulation-chart.js?v=2"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 15H3V5a2 2 0 0 1 2-2h10v1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M3.3 1.5h17.4c1 0 1.8.8 1.8 1.8v17.4c0 1-.8 1.8-1.8 1.8H3.3c-1 0-1.8-.8-1.8-1.8V3.3c0-1 .8-1.8 1.8-1.8Zm1.5 8v9.7h3V9.5Zm1.5-4.9a1.76 1.76 0 1 0 .01 3.52 1.76 1.76 0 0 0-.01-3.52Zm4 4.9v9.7h3v-4.9c0-1.28.26-2.57 1.94-2.57 1.66 0 1.68 1.56 1.68 2.64v4.83h3v-5.3c0-2.6-.54-4.64-3.62-4.64-1.41 0-2.52.75-3 1.54h-.04V9.5Z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2.15c-3.22.7-3.89-1.38-3.89-1.38-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.2 11.2 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.43-2.7 5.41-5.27 5.7.42.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
+    </symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  </svg>
+  <a class="skip" href="#main"><span lang="fr">Aller au contenu</span><span lang="en">Skip to content</span></a>
+  <header class="wrap">
+    <a class="wordmark" href="../../index.html"><img src="../../assets/mark.svg" width="24" height="24" alt="">Antonin Lefevre</a>
+    <nav id="nav" aria-label="Navigation">
+      <a href="../../index.html"><span lang="fr">Accueil</span><span lang="en">Home</span></a>
+      <a href="../../projects/index.html"><span lang="fr">Projets</span><span lang="en">Projects</span></a>
+      <a href="../../publications/index.html" aria-current="page">Articles</a>
+      <a href="../../contact/index.html">Contact</a>
+    </nav>
+    <a id="language" href="index.html" hreflang="fr" aria-label="Lire en français">FR</a>
+    <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden><svg aria-hidden="true"><use href="#menu"/></svg></button>
+  </header>
+  <main class="wrap reader" id="main">
+<div class="reading-layout">
+  <aside class="guide">
+    <a class="to-list" href="../index.html"><svg aria-hidden="true"><use href="#right"/></svg><span lang="fr">Tous les articles</span><span lang="en">All articles</span></a>
+    <div class="toc">
+      <strong id="contents-label"><span lang="fr">Sommaire</span><span lang="en">Contents</span></strong>
+      <button id="contents-toggle" aria-expanded="false" aria-controls="sections" hidden><span lang="fr">Sommaire</span><span lang="en">Contents</span><svg aria-hidden="true"><use href="#right"/></svg></button>
+      <div id="sections" role="navigation" aria-labelledby="contents-label" lang="en-US"><a href="#introduction">Introduction</a>
+<a href="#individus">The Python model</a>
+<a href="#parametres">Parameters</a>
+<a href="#effectifs">Population counts</a>
+<a href="#sir">The SIR model</a>
+<a href="#pic">Peak infections</a>
+<a href="#sidr">The SIDR model</a>
+<a href="#comparaison">Comparison</a>
+<a href="#conclusion">Conclusion</a></div>
+    </div>
+    <div class="pdf-tools">
+      <a class="button primary" href="../../assets/pdf/Simulation_virus_covid-19.pdf" id="read-pdf" data-label="Simulation" hreflang="fr"><span lang="fr">Voir le PDF</span><span lang="en">PDF (FR)</span></a>
+      <a class="button" href="../../assets/pdf/Simulation_virus_covid-19.pdf" download="Simulation-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span class="sr"><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF in French</span></span></a>
+    </div>
+  </aside>
+  <article class="paper" lang="en-US"><section id="introduction">
+  <h1>Simulating <mark>epidemics</mark> with individual-based and compartmental models</h1>
+  <div class="byline">
+  <img src="../../assets/antonin.jpg" width="36" height="36" alt="" />
+  <div><strong>Antonin Lefevre</strong><span>2021 project · Revised edition</span></div>
+</div>
+
+  <p class="lead">
+    Between steps 5 and 6 of the simulation below, 162 people become infected. Yet the orange curve shows 39 fewer infected people. How can we explain
+    the difference?
+  </p>
+  <figure id="figure-1" class="opening-chart">
+    <div class="simulation-chart">
+      <img src="../../assets/simulation/figure-1-en.png" width="1997" height="1157"
+        alt="New infections peak at 519 in step 3. The number of infected people peaks at 1,151 in step 5."
+      />
+      <div class="simulation-graph" hidden="">
+        <div class="simulation-legend">
+          <span>Currently infected <b id="sim-infected"></b></span>
+          <span>New infections <b id="sim-entries"></b></span>
+        </div>
+        <svg
+          role="img"
+          aria-label="Number of people at each step. New infections peak at step 3 and the number of people currently infected peaks at step 5."
+        ></svg>
+        <div class="simulation-controls">
+          <label for="simulation-step">Step <b id="sim-index"></b> of 20</label>
+          <input id="simulation-step" type="range" min="1" max="20" step="1" value="6" />
+          <span id="sim-balance"></span>
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>Figure 1.</strong> A simulation of 2,000 people recorded with Plotly. The orange curve shows how many people are infected at each step.
+      The blue curve shows how many became infected since the previous step. I calculated those values from the population counts in the simulation.
+    </figcaption>
+  </figure>
+  <p>
+    The aim of this project is to model an epidemic and simulate how it spreads through a population. We’ll assume that anyone who gains immunity
+    stays immune for the rest of the simulation.
+  </p>
+  <p>
+    We’ll start with a Python model in which each person is a point. Then we’ll compare this simulation with two mathematical models, SIR and SIDR.
+    Both are compartmental models based on differential equations.
+  </p>
+</section>
+<section id="individus">
+  <h2>The Python model</h2>
+  <p class="lead">
+    Several parameters come into play. The first is population size. Here we’ll look at two populations, one of 2,000 people and another of 10,000.
+  </p>
+  <p>
+    Each person is a point in a plane. At the start we pick one person at random to be infected. Everyone else is susceptible. People stay in the same
+    position throughout the simulation.
+  </p>
+  <h3>Population distribution</h3>
+  <p>
+    The parameter <code>variance_pop</code> controls how people are distributed. The larger its value, the more spread out the population. In the
+    <code>make_blobs</code> function, this parameter is the standard deviation of the point cloud <a href="#ref-1">[1]</a>.
+  </p>
+  <figure id="figure-2">
+    <img src="../../assets/simulation/figure-2-en.png" width="1997" height="1085"
+      alt="At step 20, the scatter plot shows 18 susceptible people around the edges, 148 infected, 1,272 immune and 562 dead."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 2.</strong> Positions of the 2,000 people at the final step of the simulation in Figure 1. Each point uses the coordinates and
+      state recorded in the Plotly file. Both axes use the same scale, in model units.
+    </figcaption>
+  </figure>
+  <h3>Transmission radius</h3>
+  <p>
+    The parameter <code>rayon_contamination</code> gives the distance below which an infected person can pass the virus to a susceptible person. We
+    therefore calculate the distance between two points in the plane with coordinates (<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>) and (<var
+      >x</var
+    ><sub>2</sub>, <var>y</var><sub>2</sub>).
+  </p>
+  <div class="equation">
+    <math display="block">
+      <mi>d</mi><mo>=</mo>
+      <msqrt>
+        <msup
+          ><mrow
+            ><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub
+            ><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        >
+        <mo>+</mo>
+        <msup
+          ><mrow
+            ><mo>(</mo><msub><mi>y</mi><mn>2</mn></msub
+            ><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        > </msqrt
+      ><mo>.</mo>
+    </math>
+  </div>
+  <p>If the two people are close enough, we draw a random number. This is where we use the parameter we called <em>infectiousness</em>.</p>
+</section>
+<section id="parametres">
+  <h2>Simulation parameters</h2>
+  <p class="lead">
+    Let’s vary infectiousness and start by looking at two people within transmission range. How does the program decide whether one will infect the
+    other?
+  </p>
+  <h3>Drawing a random number</h3>
+  <p>The Plotly version of the simulation uses the following function. Its argument <code>p</code> is the value of the infectiousness parameter.</p>
+  <pre tabindex="0"><code><span class="kw">def</span> <span class="fn">chance_infecte</span>(p):
+    <span class="kw">return</span> rd.<span class="fn">randint</span>(<span class="num">0</span>, <span class="num">100</span>) &lt; <span class="fn">int</span>(p * <span class="num">100</span>)</code></pre>
+  <p>
+    With a value of 0.10, the condition holds if the number drawn lies between 0 and 9 inclusive. That gives us ten possibilities out of 101 because
+    <code>randint</code> includes both endpoints <a href="#ref-2">[2]</a>.
+  </p>
+  <table class="simulation-table">
+    <caption class="sr">
+      Probability of transmission as a function of infectiousness
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Parameter value</th>
+        <th scope="col">Accepted integers</th>
+        <th scope="col">Probability per draw</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">0.10</th>
+        <td>0 to 9</td>
+        <td>10/101 ≈ 9.90%</td>
+      </tr>
+      <tr>
+        <th scope="row">0.30</th>
+        <td>0 to 29</td>
+        <td>30/101 ≈ 29.70%</td>
+      </tr>
+      <tr>
+        <th scope="row">0.70</th>
+        <td>0 to 69</td>
+        <td>70/101 ≈ 69.31%</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>This calculation applies to a single draw. Within one step, a person can be in range of several infected people.</p>
+  <h3>Recovery and death</h3>
+  <p>
+    An infected person remains infected until they become immune or die. The program first draws random numbers to simulate transmission. Newly
+    infected people cannot pass on the virus until the next step, but they are immediately included in the draw that determines who becomes immune.
+  </p>
+  <p>
+    Finally, we draw from the remaining list to determine who dies. The death parameter therefore applies at each step. It does not directly give the
+    proportion of infected people who will die over the course of the simulation.
+  </p>
+  <h3>Modeling a lockdown</h3>
+  <p>
+    We can simulate a lockdown by clustering people more tightly within groups and increasing the number of separate groups. Another option explored
+    in the project is to reduce the transmission radius and infectiousness once the number of infected people exceeds a preset threshold.
+  </p>
+</section>
+<section id="effectifs">
+  <h2>How the number of infected people changes</h2>
+  <p class="lead">
+    Let’s return to the example in <a href="#figure-1">Figure 1</a>. At step 5, there are 1,151 infected people. To find the count at the next step,
+    we need to account for both the people entering the group and those leaving it.
+  </p>
+  <table class="simulation-table">
+    <thead>
+      <tr>
+        <th scope="col">Population of 2,000</th>
+        <th scope="col">Step 5</th>
+        <th scope="col">Step 6</th>
+        <th scope="col">Change</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Susceptible</th>
+        <td>338</td>
+        <td>176</td>
+        <td>−162</td>
+      </tr>
+      <tr>
+        <th scope="row">Infected</th>
+        <td>1,151</td>
+        <td>1,112</td>
+        <td>−39</td>
+      </tr>
+      <tr>
+        <th scope="row">Immune</th>
+        <td>349</td>
+        <td>489</td>
+        <td>+140</td>
+      </tr>
+      <tr>
+        <th scope="row">Dead</th>
+        <td>162</td>
+        <td>223</td>
+        <td>+61</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    The 162 new infections correspond to the decrease in the number of susceptible people. Over the same interval, 140 people became immune and 61
+    died. This gives us the number of infected people at step 6.
+  </p>
+  <div class="equation">
+    <math display="block"> <mn>1,151</mn><mo>+</mo><mn>162</mn><mo>−</mo><mn>140</mn><mo>−</mo><mn>61</mn><mo>=</mo><mn>1,112</mn><mo>.</mo> </math>
+  </div>
+  <h3>What about a population of 10,000?</h3>
+  <p>
+    Let’s now look at the number of new infections at each step and compare it with the number of people who leave the infected group over the same
+    interval.
+  </p>
+  <figure id="figure-3">
+    <img src="../../assets/simulation/figure-3-en.png" width="1997" height="921"
+      alt="New infections peak at 2,074 in step 5. The number leaving peaks at 922 in step 7 and exceeds the number entering at step 8."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 3.</strong> The project’s second simulation, recorded with Plotly. At each step, we calculate new infections from the decrease in
+      the susceptible population. To count those leaving the infected group, we add the people who just became immune to those who died during that
+      step.
+    </figcaption>
+  </figure>
+  <p>
+    New infections peak at 2,074 in step 5. Yet the number of infected people keeps growing until step 7, when it reaches 5,512. In step 8, 602 people
+    enter the group and 859 leave it. The total therefore falls by 257.
+  </p>
+  <aside class="note">
+    <h3>Reading the horizontal axis</h3>
+    <p>One step corresponds to one iteration of the program loop. In the mathematical models that follow, we measure time in days.</p>
+  </aside>
+</section>
+<section id="sir">
+  <h2>The SIR model</h2>
+  <p class="lead">
+    SIR is a deterministic compartmental model that provides a simplified simulation of how an epidemic affects a population over time
+    <a href="#ref-3">[3]</a>.
+  </p>
+  <p>
+    We divide the population into three groups. Let <var>S</var>(<var>t</var>) be the number of susceptible people, <var>I</var>(<var>t</var>) the
+    number of infected and infectious people and <var>R</var>(<var>t</var>) the number of people <em>removed</em> from the infectious population,
+    meaning they can no longer transmit the virus.
+  </p>
+  <figure id="figure-4">
+    <img src="../../assets/simulation/figure-4-en.png" width="1997" height="400"
+      alt="Susceptible people S become infected I at a rate of βSI/N. Infected people then enter the removed group R at a rate of λI."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 4.</strong> The SIR model. The arrows show the direction of movement between compartments. The expressions above the arrows give
+      the number of transitions per unit of time.
+    </figcaption>
+  </figure>
+  <h3>Mathematical formulation</h3>
+  <p>
+    Let <var>β</var> denote the transmission rate and <var>λ</var> the removal rate. We measure time in days and both rates in days<sup>−1</sup>. Let
+    <var>N</var> be the population size. The following differential equations describe the model.
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mtable
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>S</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mo>−</mo><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>−</mo><mi>λ</mi><mi>I</mi><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd><mi>λ</mi><mi>I</mi><mo>.</mo></mtd></mtr
+        ></mtable
+      ></math
+    >
+  </div>
+  <p>
+    The first equation describes the decline in the number of susceptible people. In this model, people who have been infected cannot become
+    susceptible again. The last equation tells us how fast people leave the infected group.
+  </p>
+  <p>
+    The second equation uses the same calculation as the individual-based simulation. The term <var>β</var> <var>S</var> <var>I</var> /
+    <var>N</var> gives the number entering per unit of time and <var>λ</var> <var>I</var> the number leaving. The infected population shrinks when
+    more people leave than enter.
+  </p>
+  <h3>Conservation of population size</h3>
+  <p>If we add the three equations, the terms cancel out.</p>
+  <div class="equation">
+    <math display="block"
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>S</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>+</mo
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>+</mo
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>=</mo><mn>0</mn><mo>.</mo></math
+    >
+  </div>
+  <p>The three counts therefore add up to the same total at every point in time.</p>
+  <div class="equation">
+    <math display="block"
+      ><mi>S</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>I</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>R</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>=</mo><mi>N</mi><mo>.</mo></math
+    >
+  </div>
+</section>
+<section id="pic">
+  <h2>When does the epidemic peak?</h2>
+  <p class="lead">
+    In this project, no one is immune at the start and just one person is infected. The vector of population counts at <var>t</var> = 0 is therefore
+    (<var>N</var> − 1, 1, 0).
+  </p>
+  <p>
+    We define the basic reproduction number as <var>ℛ</var><sub>0</sub> = <var>β</var> / <var>λ</var>. In this model, it is the average number of
+    people one infected person would infect over their infectious period in a fully susceptible population.
+  </p>
+  <p>Factoring <var>λ</var> <var>I</var> out of the second equation gives</p>
+  <div class="equation">
+    <math display="block"
+      ><mfrac
+        ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>=</mo><mi>λ</mi><mi>I</mi
+      ><mrow
+        ><mo>(</mo><msub><mi>ℛ</mi><mn>0</mn></msub
+        ><mfrac><mi>S</mi><mi>N</mi></mfrac
+        ><mo>−</mo><mn>1</mn><mo>)</mo></mrow
+      ><mo>.</mo></math
+    >
+  </div>
+  <p>
+    As long as <var>I</var> &gt; 0, the sign of this derivative depends on the proportion of people who are still susceptible. If <var>ℛ</var
+    ><sub>0</sub> <var>S</var> / <var>N</var> &gt; 1, the infected population grows. When the ratio falls below 1, the infected population shrinks.
+  </p>
+  <h3>Numerical example</h3>
+  <p>
+    Let’s use the parameters from <code>modele_SIR.py</code>. For a population of 10,000, we have <var>β</var> = 0.6 and <var>λ</var> = 1 / 7 per day.
+    This gives a basic reproduction number of 4.2. At the peak of the infection curve, <var>N</var> / <var>ℛ</var><sub>0</sub> people are still
+    susceptible, or about 2,381.
+  </p>
+  <figure id="figure-5">
+    <img src="../../assets/simulation/figure-5-en.png" width="1997" height="1077"
+      alt="The infected population grows until around day 23 and then declines. The number removed approaches 10,000 by day 90."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 5.</strong> The SIR model recalculated using the project parameters. Of the 90 time points on the grid between days 0 and 90, the
+      highest recorded count is about 4,198 infected people at <var>t</var> ≈ 23.26 days.
+    </figcaption>
+  </figure>
+  <aside class="note">
+    <h3>The boundary case</h3>
+    <p>
+      If <var>ℛ</var><sub>0</sub> = 1, the quantity <var>ℛ</var><sub>0</sub> <var>S</var> / <var>N</var> cannot exceed 1. With one person already
+      infected at the start, we even have <var>S</var>(0) &lt; <var>N</var>. The infected population therefore declines from the outset.
+    </p>
+  </aside>
+</section>
+<section id="sidr">
+  <h2>The SIDR model</h2>
+  <p class="lead">
+    Like SIR, this is a compartmental model in epidemiology. This time we divide the population into four groups to distinguish those who died from
+    those who recovered.
+  </p>
+  <p>
+    We use <var>D</var>(<var>t</var>) for the cumulative number of deaths and <var>R</var>(<var>t</var>) for the number of people who have recovered.
+    The meanings of <var>S</var>(<var>t</var>) and <var>I</var>(<var>t</var>) stay the same. Those who died still count towards the original
+    population. The following identity therefore holds for every <var>t</var>.
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mi>S</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>I</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>D</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>+</mo><mi>R</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow
+      ><mo>=</mo><mi>N</mi><mo>.</mo></math
+    >
+  </div>
+  <h3>Mathematical formulation</h3>
+  <p>
+    We still use <var>β</var> for the transmission rate. We introduce two rates at which people leave the infected compartment, <var>θ</var> for
+    deaths and <var>μ</var> for recoveries. This gives the following equations.
+  </p>
+  <div class="equation">
+    <math display="block"
+      ><mtable
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>S</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mo>−</mo><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd
+            ><mi>β</mi
+            ><mfrac
+              ><mrow><mi>S</mi><mi>I</mi></mrow
+              ><mi>N</mi></mfrac
+            ><mo>−</mo><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><mi>θ</mi><mo>)</mo></mrow
+            ><mi>I</mi><mo>,</mo></mtd
+          ></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>D</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd><mi>θ</mi><mi>I</mi><mo>,</mo></mtd></mtr
+        ><mtr
+          ><mtd
+            ><mfrac
+              ><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow
+              ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+            ></mtd
+          ><mtd><mo>=</mo></mtd
+          ><mtd><mi>μ</mi><mi>I</mi><mo>.</mo></mtd></mtr
+        ></mtable
+      ></math
+    >
+  </div>
+  <p>
+    To find the change in the number of deaths or recoveries per unit of time, we simply multiply the corresponding rate by the number of infected
+    people at time <var>t</var>.
+  </p>
+  <figure id="figure-6">
+    <img src="../../assets/simulation/figure-6-en.png" width="1997" height="1005"
+      alt="The infected population peaks at around 565. On day 90, there are about 3,810 recoveries and 1,769 cumulative deaths."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 6.</strong> The SIDR model recalculated from <code>modele_SIDR.py</code> with a population of 10,000 and daily rates of
+      <var>β</var> = 0.6, <var>μ</var> = 0.28 and <var>θ</var> = 0.13. The orange curve peaks at about 565 people on the calculation grid.
+    </figcaption>
+  </figure>
+  <p>
+    After 90 days, the model gives about 3,810 recoveries and 1,769 cumulative deaths. The two curves in this example are proportional because both
+    start at zero and the rates at which people leave the infected compartment are constant.
+  </p>
+</section>
+<section id="comparaison">
+  <h2>Comparing the models</h2>
+  <p class="lead">
+    Let’s compare the mathematical SIR model with the individual-based model I built in Python. Once again we’ll use a population of 10,000 with just
+    one person infected initially.
+  </p>
+  <p>
+    In the individual-based model, we calculate the distances between people. Two people who are far enough apart cannot infect each other directly.
+    The SIR model keeps no record of individual positions. New cases per unit of time depend on the counts <var>S</var> and <var>I</var> and the
+    transmission rate <var>β</var>.
+  </p>
+  <figure id="figure-7">
+    <img src="../../assets/simulation/figure-7-en.png" width="1997" height="899"
+      alt="The individual-based simulation peaks at 5,512 infected people in step 7. The SIR and SIDR models peak at around 4,198 and 565 respectively."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 7.</strong> On the left, the number of infected people recorded in the individual-based simulation. On the right, the counts
+      calculated with the SIR and SIDR models from Figures 5 and 6. Both plots use the same vertical scale. Each model has its own horizontal axis.
+    </figcaption>
+  </figure>
+  <p>
+    In the individual-based simulation, the infected population rises rapidly, peaks at step 7 and then declines. The program stops at step 21 with
+    728 people still infected. Once ten observations have been recorded, the loop stops as soon as the number of infected people is at or below 8% of
+    the population.
+  </p>
+  <h3>Comparing SIR and SIDR</h3>
+  <p>
+    Now look at the difference in height between the two peaks on the right. Both programs use <var>β</var> = 0.6 per day. The removal rate is 1 / 7
+    per day in the first program and 0.28 + 0.13 = 0.41 per day in the second.
+  </p>
+  <p>What happens if we set <var>λ</var> = <var>μ</var> + <var>θ</var>? Adding the last two equations of the SIDR model gives</p>
+  <div class="equation">
+    <math display="block"
+      ><mfrac
+        ><mrow
+          ><mi mathvariant="normal">d</mi><mrow><mo>(</mo><mi>D</mi><mo>+</mo><mi>R</mi><mo>)</mo></mrow></mrow
+        ><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac
+      ><mo>=</mo><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><mi>θ</mi><mo>)</mo></mrow
+      ><mi>I</mi><mo>=</mo><mi>λ</mi><mi>I</mi><mo>.</mo></math
+    >
+  </div>
+  <p>
+    This brings us back to the three SIR equations. If we set <var>λ</var> = 0.41 per day in the first program, keeping the initial conditions and
+    transmission rate unchanged, the two infection curves overlap. Separating deaths from recoveries lets us track the two counts independently.
+  </p>
+</section>
+<section id="conclusion">
+  <h2>Conclusion</h2>
+  <p class="lead">
+    In the first simulation, new infections peak at step 3. The number of people currently infected takes another two steps to reach its peak.
+  </p>
+  <p>
+    We can therefore see new infections at every step even as the number of infected people falls. That’s exactly what happens between steps 5 and 6.
+    There are 162 new infections, but 201 people leave the infected group over the same interval.
+  </p>
+  <p>
+    The same balance of entries and exits appears in both mathematical models. The individual-based model also lets us see how people are distributed
+    in the plane and track each group from one step to the next.
+  </p>
+  <h3>Limitations of the simulation</h3>
+  <p>
+    These models leave out factors such as vaccination, quarantine immediately after infection and movement within the population. We also assume that
+    anyone who recovers remains immune throughout the simulation.
+  </p>
+  <p>
+    In the individual-based model, we pick the first infected person at random. Even with identical parameters, the number of people close to that
+    first person can vary from one simulation to the next.
+  </p>
+  <p>
+    The two simulations here illustrate how the program works. All counts in this article are simulated. They do not estimate cases or deaths in a
+    real epidemic.
+  </p>
+  <aside class="note">
+    <h3>Where the figures come from</h3>
+    <p>
+      Figures 1 to 3 use data from two simulations recorded with Plotly in October 2022. Figure 4 illustrates the SIR equations. Figures 5 and 6 use
+      the parameters from the project’s Python programs. Figure 7 brings the results together for a common population size. The data tables and
+      verification script are included with the article source files.
+    </p>
+  </aside>
+  <h3 id="references">References</h3>
+  <ol class="references">
+    <li id="ref-1">
+      scikit-learn, <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_blobs.html">sklearn.datasets.make_blobs</a>.
+    </li>
+    <li id="ref-2">
+      Python Software Foundation,
+      <a href="https://docs.python.org/fr/3/library/random.html#random.randint">Generate pseudo-random numbers, random.randint function</a>.
+    </li>
+    <li id="ref-3">
+      W. O. Kermack and A. G. McKendrick, <a href="https://doi.org/10.1098/rspa.1927.0118">A contribution to the mathematical theory of epidemics</a>,
+      <em>Proceedings of the Royal Society of London. Series A</em>, vol. 115, no. 772, pp. 700–721, 1927.
+    </li>
+  </ol>
+</section>
+</article>
+</div>
+<section class="related">
+  <div class="heading">
+    <h2><span lang="fr">À lire aussi</span><span lang="en">Related articles</span></h2>
+    <a href="../index.html" class="button more"><span lang="fr">Tous les articles</span><span lang="en">All articles</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+  </div>
+  <ul class="papers">
+          <li>
+        <div class="cover"><img src="../../assets/paper-ecg.webp" alt="" loading="lazy"></div>
+        <div class="summary">
+          <h2><a href="../../publications/ecg/en.html" hreflang="en" data-reader><span lang="fr">Générer des battements ECG</span><span lang="en">Generating ECG beats</span></a></h2>
+          <p><span lang="fr">Mon générateur produit trente tracés qui se ressemblent presque tous. Je fais varier les entrées du décodeur une à une pour comprendre ce qui change.</span><span lang="en">My generator produces thirty nearly identical traces. I vary the decoder inputs one at a time to see what changes.</span></p>
+          <div class="links"><span class="meta"><time>2023</time> · 8 pages</span><a href="../../assets/pdf/Auto_Encodeur_variationnel_pour_la_generation_delectrocardiogrammes.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/auto-encodeur-variationnel-pour-la-génération-délectrocardiogrammes-45406e8b98ea" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
+        </div>
+        <span class="read" aria-hidden="true"><span lang="fr">Lire l’article</span><span lang="en">Read article</span><svg aria-hidden="true"><use href="#right"/></svg></span>
+      </li>
+      <li>
+        <div class="cover"><img src="../../assets/paper-ia-sante.webp" alt="" loading="lazy"></div>
+        <div class="summary">
+          <h2><a href="../../publications/ia-sante/en.html" hreflang="en" data-reader><span lang="fr">IA et santé</span><span lang="en">AI and healthcare</span></a></h2>
+          <p><span lang="fr">Le texte de ma conférence sur les usages de l’intelligence artificielle en médecine, de l’analyse d’images à la chirurgie.</span><span lang="en">The written version of my talk on how AI is used in medicine, from image analysis to surgery.</span></p>
+          <div class="links"><span class="meta"><time>2025</time> · 45 pages</span><a href="../../assets/pdf/IA%26Sante.pdf" hreflang="fr">PDF<svg aria-hidden="true"><use href="#out"/></svg></a><a href="https://medium.com/@antoninlefevre45/que-change-lia-dans-la-décision-d-un-médecin-dee90821dec2" hreflang="fr">Medium<svg aria-hidden="true"><use href="#out"/></svg></a></div>
+        </div>
+        <span class="read" aria-hidden="true"><span lang="fr">Lire l’article</span><span lang="en">Read article</span><svg aria-hidden="true"><use href="#right"/></svg></span>
+      </li>
+  </ul>
+</section>
+<dialog id="viewer" aria-labelledby="viewer-label">
+  <div class="viewer-actions">
+    <strong id="viewer-label"></strong>
+    <div class="page-controls" hidden>
+      <button id="prev-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page précédente</span><span lang="en">Previous page</span></span></button>
+      <output id="page-counter"></output>
+      <button id="next-page"><svg aria-hidden="true"><use href="#right"/></svg><span class="sr"><span lang="fr">Page suivante</span><span lang="en">Next page</span></span></button>
+      <button id="zoom-page" aria-pressed="false"><svg aria-hidden="true"><use href="#plus"/></svg><span class="sr"><span lang="fr">Agrandir</span><span lang="en">Zoom</span></span></button>
+    </div>
+    <a href="../../assets/pdf/Simulation_virus_covid-19.pdf" download="Simulation-Antonin-Lefevre.pdf"><svg aria-hidden="true"><use href="#download"/></svg><span><span lang="fr">Télécharger le PDF</span><span lang="en">Download PDF in French</span></span></a>
+    <button id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg><span class="sr"><span lang="fr">Fermer</span><span lang="en">Close</span></span></button>
+  </div>
+  <div class="viewer-content" tabindex="0"></div>
+  <template id="pdf-pages"><img src="../../assets/simulation/page-1.webp" width="1550" height="2193" alt="Simulation · Page 1" loading="lazy"><img src="../../assets/simulation/page-2.webp" width="1550" height="2193" alt="Simulation · Page 2" loading="lazy"><img src="../../assets/simulation/page-3.webp" width="1550" height="2193" alt="Simulation · Page 3" loading="lazy"><img src="../../assets/simulation/page-4.webp" width="1550" height="2193" alt="Simulation · Page 4" loading="lazy"><img src="../../assets/simulation/page-5.webp" width="1550" height="2193" alt="Simulation · Page 5" loading="lazy"><img src="../../assets/simulation/page-6.webp" width="1550" height="2193" alt="Simulation · Page 6" loading="lazy"><img src="../../assets/simulation/page-7.webp" width="1550" height="2193" alt="Simulation · Page 7" loading="lazy"><img src="../../assets/simulation/page-8.webp" width="1550" height="2193" alt="Simulation · Page 8" loading="lazy"><img src="../../assets/simulation/page-9.webp" width="1550" height="2193" alt="Simulation · Page 9" loading="lazy"></template>
+</dialog>
+
+  </main>
+  <footer class="wrap">
+    <div><a href="https://github.com/antonin-lfv">GitHub</a><a href="https://www.linkedin.com/in/antonin-lefevre">LinkedIn</a><a href="https://medium.com/@antoninlefevre45">Medium</a></div>
+    <button id="privacy" aria-controls="consent" aria-expanded="false" hidden><span lang="fr">Gérer les cookies</span><span lang="en">Cookie settings</span></button>
+    <a href="#top"><span lang="fr">Retour en haut</span><span lang="en">Back to top</span><svg aria-hidden="true"><use href="#up"/></svg></a>
+  </footer>
+  <aside id="consent" aria-labelledby="consent-title" hidden>
+    <div class="wrap">
+      <div>
+        <strong id="consent-title"><span lang="fr">Mesure d’audience</span><span lang="en">Site analytics</span></strong>
+        <p id="consent-description">
+          <span lang="fr">Avec ton accord, Google Analytics utilise des cookies pour compter les visites et savoir quelles pages sont consultées.</span><span lang="en">With your permission, Google Analytics uses cookies to count visits and see which pages people read.</span>
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer"><span lang="fr">Comment Google utilise les données</span><span lang="en">How Google uses data</span></a>
+        </p>
+      </div>
+      <div class="choices" role="group" aria-labelledby="consent-title" aria-describedby="consent-description">
+        <button class="button" id="decline"><span lang="fr">Refuser</span><span lang="en">Decline</span></button>
+        <button class="button" id="accept"><span lang="fr">Accepter</span><span lang="en">Accept</span></button>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>
