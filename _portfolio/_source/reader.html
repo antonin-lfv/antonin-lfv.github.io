@@ -4,14 +4,14 @@
     <div class="toc">
       <strong id="contents-label">{summary}</strong>
       <button id="contents-toggle" aria-expanded="false" aria-controls="sections" hidden>{summary}{arrow}</button>
-      <div id="sections" role="navigation" aria-labelledby="contents-label" lang="fr-FR">{toc}</div>
+      <div id="sections" role="navigation" aria-labelledby="contents-label" lang="{locale}">{toc}</div>
     </div>
     <div class="pdf-tools">
       <a class="button primary" href="{pdf}" id="read-pdf" data-label="{name}" hreflang="fr">{open_pdf}</a>
       <a class="button" href="{pdf}" download="{filename}-Antonin-Lefevre.pdf">{download}<span class="sr">{save_pdf}</span></a>
     </div>
   </aside>
-  <article class="paper" lang="fr-FR">{body}</article>
+  <article class="paper" lang="{locale}">{body}</article>
 </div>
 <section class="related">
   <div class="heading">

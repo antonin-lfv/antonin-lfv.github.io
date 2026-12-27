@@ -10,3 +10,4 @@
 __pycache__/
 
 /publications/*/index.html
+/publications/*/en.html

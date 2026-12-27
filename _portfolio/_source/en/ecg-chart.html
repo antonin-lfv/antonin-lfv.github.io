@@ -1,0 +1,21 @@
+<div class="ecg-chart">
+  <img
+    src="../../assets/ecg/figure-1-en.png"
+    alt="The thirty generated heartbeats overlap almost perfectly. All thirty peak at index 115."
+    width="1997"
+    height="1197"
+  />
+  <div class="ecg-graph" hidden>
+    <div class="ecg-heading"><span>Output amplitude</span><span>NOR decoder</span></div>
+    <svg role="img" aria-label="Thirty overlaid heartbeats of 250 samples each. All peak at index 115."></svg>
+    <div class="ecg-axis">Sample index</div>
+    <div class="ecg-controls">
+      <label for="ecg-trace">Trace <b id="ecg-index">1</b> of 30</label>
+      <input id="ecg-trace" type="range" min="1" max="30" step="1" value="1" />
+      <span class="ecg-peak">Peak <b id="ecg-peak"></b></span>
+    </div>
+  </div>
+</div>
+<script id="ecg-data" type="application/json">
+  __ECG_DATA__
+</script>

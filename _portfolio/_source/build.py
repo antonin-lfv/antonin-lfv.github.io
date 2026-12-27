@@ -34,48 +34,100 @@ FEATURED_PAPERS = ('tinyml', 'qmeans')
 READERS = {
     'tinyml': {
         'name': 'TinyML', 'title': 'La compression des modèles de deep learning pour le TinyML',
+        'title_en': 'Compressing deep learning models for TinyML',
         'related': ('vibrations', 'qmeans'), 'cover': 'figure-39.png',
-        'toc': [('essor', 'Le TinyML'), ('quantization', 'Quantification'), ('pruning', 'Élagage'),
-                ('distillation', 'Distillation'), ('architectures', 'MobileNetV2'), ('tinyspeech', 'TinySpeech'),
-                ('eliobot', 'ElioBot'), ('entrainement', 'Entraînement'), ('commande', 'La commande vocale'),
-                ('deploiement', 'Sur l’ESP32'), ('references', 'Références')],
+        'toc': [
+            ('essor', 'Le TinyML', 'TinyML'),
+            ('quantization', 'Quantification', 'Quantization'),
+            ('pruning', 'Élagage', 'Pruning'),
+            ('distillation', 'Distillation', 'Distillation'),
+            ('architectures', 'MobileNetV2', 'MobileNetV2'),
+            ('tinyspeech', 'TinySpeech', 'TinySpeech'),
+            ('eliobot', 'ElioBot', 'ElioBot'),
+            ('entrainement', 'Entraînement', 'Training'),
+            ('commande', 'La commande vocale', 'Voice commands'),
+            ('deploiement', 'Sur l’ESP32', 'On the ESP32'),
+            ('references', 'Références', 'References'),
+        ],
     },
     'ia-sante': {
-        'name': 'IA & Santé', 'title': 'IA & Santé', 'download': 'IA-Sante', 'kind': 'Conférence',
+        'name': 'IA & Santé', 'title': 'IA & Santé',
+        'title_en': 'AI & Healthcare', 'download': 'IA-Sante', 'kind': 'Conférence',
         'related': ('ecg', 'simulation'),
-        'toc': [('histoire', 'Les débuts de l’IA'), ('principes', 'Comment fonctionne l’IA ?'),
-                ('cardiologie', 'Cardiologie'), ('chirurgie', 'Chirurgie'), ('consultation', 'En consultation'),
-                ('dermatologie', 'Dermatologie'), ('neurologie', 'Neurologie'), ('oncologie', 'Oncologie'),
-                ('radiologie', 'Radiologie'), ('futur', 'Médecine du futur'), ('conclusion', 'Conclusion')],
+        'toc': [
+            ('histoire', 'Les débuts de l’IA', 'Early days of AI'),
+            ('principes', 'Comment fonctionne l’IA\u202f?', 'How AI works'),
+            ('cardiologie', 'Cardiologie', 'Cardiology'),
+            ('chirurgie', 'Chirurgie', 'Surgery'),
+            ('consultation', 'En consultation', 'In the clinic'),
+            ('dermatologie', 'Dermatologie', 'Dermatology'),
+            ('neurologie', 'Neurologie', 'Neurology'),
+            ('oncologie', 'Oncologie', 'Oncology'),
+            ('radiologie', 'Radiologie', 'Radiology'),
+            ('futur', 'Médecine du futur', 'The future of medicine'),
+            ('conclusion', 'Conclusion', 'Conclusion'),
+        ],
     },
     'ecg': {
         'name': 'ECG', 'title': 'Générer des battements ECG avec un auto-encodeur variationnel',
+        'title_en': 'Generating ECG beats with a variational autoencoder',
         'related': ('vibrations', 'tinyml'),
-        'toc': [('signal', 'Le signal ECG'), ('modele', 'Le modèle'), ('perte', 'La fonction de perte'),
-                ('architecture', 'L’architecture'), ('experience', 'L’expérience'),
-                ('variations', 'Les variations'), ('limites', 'Les limites')],
+        'toc': [
+            ('signal', 'Le signal ECG', 'The ECG signal'),
+            ('modele', 'Le modèle', 'The model'),
+            ('perte', 'La fonction de perte', 'Loss function'),
+            ('architecture', 'L’architecture', 'Architecture'),
+            ('experience', 'L’expérience', 'The experiment'),
+            ('variations', 'Les variations', 'Signal changes'),
+            ('limites', 'Les limites', 'Limitations'),
+        ],
     },
     'vibrations': {
         'name': 'Vibrations', 'title': 'Auto-encodeur de débruitage pour la détection d’anomalies vibratoires',
+        'title_en': 'Using a denoising autoencoder to detect anomalies in vibration data',
         'related': ('ecg', 'tinyml'),
-        'toc': [('signal', 'Le montage'), ('modele', 'Le débruitage'), ('architecture', 'L’architecture'),
-                ('relecture', 'L’alerte'), ('experience', 'Les essais'), ('position', 'La position du pic'),
-                ('limites', 'Les limites')],
+        'toc': [
+            ('signal', 'Le montage', 'The setup'),
+            ('modele', 'Le débruitage', 'Denoising'),
+            ('architecture', 'L’architecture', 'Architecture'),
+            ('relecture', 'L’alerte', 'The alert'),
+            ('experience', 'Les essais', 'Experiments'),
+            ('position', 'La position du pic', 'Peak position'),
+            ('limites', 'Les limites', 'Limitations'),
+        ],
     },
     'simulation': {
         'name': 'Simulation', 'title': 'Simulation épidémiologique et modèles à compartiments',
+        'title_en': 'Simulating epidemics with individual-based and compartmental models',
         'related': ('ecg', 'ia-sante'),
-        'toc': [('individus', 'Le modèle Python'), ('parametres', 'Les paramètres'), ('effectifs', 'Les effectifs'),
-                ('sir', 'Le modèle SIR'), ('pic', 'Le pic d’infections'), ('sidr', 'Le modèle SIDR'),
-                ('comparaison', 'La comparaison'), ('conclusion', 'Conclusion')],
+        'toc': [
+            ('individus', 'Le modèle Python', 'The Python model'),
+            ('parametres', 'Les paramètres', 'Parameters'),
+            ('effectifs', 'Les effectifs', 'Population counts'),
+            ('sir', 'Le modèle SIR', 'The SIR model'),
+            ('pic', 'Le pic d’infections', 'Peak infections'),
+            ('sidr', 'Le modèle SIDR', 'The SIDR model'),
+            ('comparaison', 'La comparaison', 'Comparison'),
+            ('conclusion', 'Conclusion', 'Conclusion'),
+        ],
     },
     'qmeans': {
         'name': 'Q-Means', 'title': 'Q-Means, une approche quantique du clustering',
+        'title_en': 'Q-Means, a quantum approach to clustering',
         'related': ('simulation', 'vibrations'), 'cover': 'figure-25.png',
-        'toc': [('kmeans', 'K-means'), ('quantique', 'Les qubits'), ('grover', 'Grover'),
-                ('distances', 'Les distances'), ('exemple', 'Le circuit en pratique'),
-                ('comparaison', 'La comparaison'), ('minimum', 'Le minimum'), ('qmeans', 'Q-Means'),
-                ('discussion', 'Discussion'), ('conclusion', 'Conclusion'), ('references', 'Références')],
+        'toc': [
+            ('kmeans', 'K-means', 'K-means'),
+            ('quantique', 'Les qubits', 'Qubits'),
+            ('grover', 'Grover', 'Grover’s algorithm'),
+            ('distances', 'Les distances', 'Distances'),
+            ('exemple', 'Le circuit en pratique', 'The circuit in practice'),
+            ('comparaison', 'La comparaison', 'Comparison'),
+            ('minimum', 'Le minimum', 'Finding the minimum'),
+            ('qmeans', 'Q-Means', 'Q-Means'),
+            ('discussion', 'Discussion', 'Discussion'),
+            ('conclusion', 'Conclusion', 'Conclusion'),
+            ('references', 'Références', 'References'),
+        ],
     },
 }
 
@@ -94,8 +146,8 @@ def icon(name):
     return f'<svg aria-hidden="true"><use href="#{name}"/></svg>'
 
 
-def route(page):
-    return (page + '/' if page else '') + 'index.html'
+def route(page, lang='fr'):
+    return (page + '/' if page else '') + ('en.html' if lang == 'en' else 'index.html')
 
 
 def navigation(current, root):
@@ -106,8 +158,9 @@ def navigation(current, root):
     return '\n      '.join(links)
 
 
-def write_page(page, content, description, article_title=None):
+def write_page(page, content, description, article_title=None, lang='fr'):
     root = '../' * len(Path(page).parts)
+    canonical = ORIGIN + '/' + (page + '/' if page else '') + ('en.html' if lang == 'en' else '')
     labels = (article_title, article_title) if article_title else PAGES[page]
     titles = [escape(f'{t} — Antonin Lefevre') for t in labels] if page else [
         'Antonin Lefevre — Ingénieur IA et formateur technique',
@@ -117,39 +170,52 @@ def write_page(page, content, description, article_title=None):
     if page == 'contact':
         socials = f'<a href="{root}index.html">{bilingual("Retour à l’accueil", "Back home")}</a>'
     extra_head = ''
+    switch = '<button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>'
     if article_title:
         key = page.split('/')[-1]
         cover = READERS[key].get('cover', 'figure-1.png')
+        other = 'fr' if lang == 'en' else 'en'
+        switch_label = 'Lire en français' if lang == 'en' else 'Read in English'
+        switch = f'<a id="language" href="{route("", other)}" hreflang="{other}" aria-label="{switch_label}">{other.upper()}</a>'
         extra_head = f'''
+  <link rel="alternate" hreflang="fr" href="{ORIGIN}/{page}/">
+  <link rel="alternate" hreflang="en" href="{ORIGIN}/{page}/en.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{escape(article_title)}">
   <meta property="og:description" content="{escape(description)}">
-  <meta property="og:url" content="{ORIGIN}/{page}/">
+  <meta property="og:url" content="{canonical}">
   <meta property="og:image" content="{ORIGIN}/assets/{key}/{cover}">
   <link rel="stylesheet" href="{root}reader.css">
   <link rel="stylesheet" href="{root}{key}-chart.css">
-  <script defer src="{root}reader.js?v=2"></script>
-  <script defer src="{root}{key}-chart.js"></script>'''
+  <script defer src="{root}reader.js?v=3"></script>
+  <script defer src="{root}{key}-chart.js?v=2"></script>'''
         if (SITE / f'{key}.css').is_file():
             extra_head += f'\n  <link rel="stylesheet" href="{root}{key}.css">'
     html = f'''<!doctype html>
-<html lang="fr">
+<html lang="{lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-fr="{titles[0]}" data-en="{titles[1]}">{titles[0]}</title>
   <meta name="description" content="{escape(description)}">
-  <link rel="canonical" href="{ORIGIN}/{page + '/' if page else ''}">
+  <link rel="canonical" href="{canonical}">
   <link rel="icon" href="{root}assets/mark.svg" type="image/svg+xml">
   <script>
     try {{
-      const preference = new URLSearchParams(location.search).get('lang') || localStorage.getItem('antonin-lang');
-      if (preference === 'en') document.documentElement.lang = 'en';
+      const requested = new URLSearchParams(location.search).get('lang');
+      const reader = {str(bool(article_title)).lower()};
+      const preference = requested || (reader ? document.documentElement.lang : localStorage.getItem('antonin-lang'));
+      if (reader && ['en', 'fr'].includes(preference) && preference !== document.documentElement.lang) {{
+        const target = new URL(preference === 'en' ? 'en.html' : 'index.html', location.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        location.replace(target);
+      }} else if (preference === 'en') document.documentElement.lang = 'en';
     }} catch {{ /* Le stockage peut être désactivé. */ }}
   </script>
   <link rel="stylesheet" href="{root}style.css">
-  <script defer src="{root}site.js"></script>
-  <script defer src="{root}analytics.js?v=3"></script>{extra_head}
+  <script defer src="{root}site.js?v=2"></script>
+  <script defer src="{root}analytics.js?v=4"></script>{extra_head}
 </head>
 <body id="top">
 {ICONS}
@@ -159,7 +225,7 @@ def write_page(page, content, description, article_title=None):
     <nav id="nav" aria-label="Navigation">
       {navigation(page.split('/')[0], root)}
     </nav>
-    <button id="language" hidden><span lang="fr">EN</span><span lang="en">FR</span></button>
+    {switch}
     <button id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden>{icon("menu")}</button>
   </header>
   <main class="wrap {'reader' if article_title else page or 'home'}" id="main">
@@ -188,7 +254,7 @@ def write_page(page, content, description, article_title=None):
 </body>
 </html>
 '''
-    output = DEST / route(page)
+    output = DEST / route(page, lang)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding='utf-8')
 
@@ -227,8 +293,9 @@ def info(p):
 def article_preview(p):
     web = p['id'] in READERS
     url = route(reader_path(p['id'])) if web else paper_link(p)
-    action = bilingual('Lire l’article', 'Read in French') if web else 'PDF<span lang="en"> in French</span>'
-    return f'''      <a href="{url}" hreflang="fr">
+    action = bilingual('Lire l’article', 'Read article') if web else 'PDF<span lang="en"> in French</span>'
+    attr = ' data-reader' if web else ''
+    return f'''      <a href="{url}" hreflang="fr"{attr}>
         <div class="art paper-art">{paper_image(p, '')}</div>
         <h3>{bilingual(**p['title'])}{icon('right' if web else 'out')}</h3>
         <p>{bilingual(**p['description'])}</p>
@@ -277,14 +344,16 @@ def projects():
     {project_grid()}'''
 
 
-def paper_row(p, root='../'):
+def paper_row(p, root='../', lang='fr'):
     extra = ''
     url = paper_link(p, root)
     label = bilingual('Lire le PDF', 'Read PDF') + icon('out')
     suffix = '<span class="sr"> (PDF)</span>'
-    if p['id'] in READERS:
+    web = p['id'] in READERS
+    attr = ' data-reader' if web else ''
+    if web:
         extra = f'<a href="{url}" hreflang="fr">PDF{icon("out")}</a>'
-        url = root + route(reader_path(p['id']))
+        url = root + route(reader_path(p['id']), lang)
         label = bilingual('Lire l’article', 'Read article') + icon('right')
         suffix = ''
     if 'medium' in p:
@@ -295,7 +364,7 @@ def paper_row(p, root='../'):
     return f'''      <li>
         <div class="cover">{paper_image(p, root)}</div>
         <div class="summary">
-          <h2><a href="{url}" hreflang="fr">{bilingual(**p["title"])}{suffix}</a></h2>
+          <h2><a href="{url}" hreflang="{lang if web else 'fr'}"{attr}>{bilingual(**p["title"])}{suffix}</a></h2>
           {summary}
           <div class="links"><span class="meta">{info(p)}</span>{extra}</div>
         </div>
@@ -308,7 +377,7 @@ def publications():
     archives = '\n'.join(paper_row(p) for p in PAPERS if p.get('archive'))
     return f'''    <div class="heading">
       <h1>Articles</h1>
-      <p lang="en">All articles are in French.</p>
+      <p lang="en">PDFs, Medium posts and archives are in French.</p>
     </div>
     <ul class="papers">
 {selected}
@@ -340,8 +409,8 @@ def contact():
     </div>'''
 
 
-def ecg_chart():
-    chart = (SOURCE / 'ecg-chart.html').read_text(encoding='utf-8')
+def ecg_chart(folder):
+    chart = (folder / 'ecg-chart.html').read_text(encoding='utf-8')
     with (SOURCE / 'ecg-chart.csv').open() as f:
         traces = [list(map(float, row)) for row in csv.reader(f)]
     assert len(traces) == 30 and all(len(row) == 250 and row.index(max(row)) == 115 for row in traces)
@@ -359,21 +428,27 @@ def webp_size(path):
     return 1 + (bits & 16383), 1 + ((bits >> 14) & 16383)
 
 
-def reader(key, config):
+def reader(key, config, lang):
+    english = lang == 'en'
+    folder = SOURCE / 'en' if english else SOURCE
     papers = {p['id']: p for p in PAPERS}
     article = papers[key]
-    name = escape(config['name'])
+    name = escape('AI & Healthcare' if english and key == 'ia-sante' else config['name'])
     pdf = paper_link(article, '../../')
-    body = (SOURCE / f'{key}.html').read_text(encoding='utf-8')
-    byline = (SOURCE / 'byline.html').read_text(encoding='utf-8').format(
-        year=article['year'], kind=config.get('kind', 'Projet'))
+    body = (folder / f'{key}.html').read_text(encoding='utf-8')
+    year = article['year']
+    if english:
+        note = f'{year} {"talk" if key == "ia-sante" else "project"} · Revised edition'
+    else:
+        note = f'{config.get("kind", "Projet")} de {year} · Édition révisée'
+    byline = (SOURCE / 'byline.html').read_text(encoding='utf-8').format(note=note)
     assert body.count('{byline}') == 1
     body = body.replace('{byline}', byline)
     if key == 'ecg':
-        body = body.replace('{chart}', ecg_chart())
+        body = body.replace('{chart}', ecg_chart(folder))
     elif key in ('qmeans', 'ia-sante', 'tinyml'):
         assert body.count('{interactive}') == 1
-        body = body.replace('{interactive}', (SOURCE / f'{key}-chart.html').read_text(encoding='utf-8'))
+        body = body.replace('{interactive}', (folder / f'{key}-chart.html').read_text(encoding='utf-8'))
     # Réserver la place des graphiques avant leur chargement et permettre leur lecture sans JS.
     def size_figure(match):
         src = match[1]
@@ -381,27 +456,28 @@ def reader(key, config):
             w, h = struct.unpack('>II', f.read(24)[16:])
         return f'<img src="{src}" width="{w}" height="{h}"'
     body = re.sub(r'<img\s+src="([^"]+\.png)"(?![^>]*\bwidth=)', size_figure, body)
-    sections = [('introduction', 'Introduction'), *config['toc']]
+    sections = [('introduction', 'Introduction')]
+    sections += [(anchor, en if english else fr) for anchor, fr, en in config['toc']]
     for anchor, _ in sections:
         if f'id="{anchor}"' not in body:
             raise ValueError(f'Ancre inconnue {key}#{anchor}')
     toc = '\n'.join(f'<a href="#{anchor}">{text}</a>' for anchor, text in sections)
-    related = '\n'.join(paper_row(papers[item], '../../') for item in config['related'])
+    related = '\n'.join(paper_row(papers[item], '../../', lang) for item in config['related'])
     pages = []
     for i in range(1, article['pages'] + 1):
         path = f'assets/{key}/page-{i}.webp'
         width, height = webp_size(SITE / path)
         pages.append(f'<img src="../../{path}" width="{width}" height="{height}" alt="{name} · Page {i}" loading="lazy">')
     content = (SOURCE / 'reader.html').read_text(encoding='utf-8').format(
-        body=body, toc=toc, pdf=pdf, related=related, pages=''.join(pages), name=name,
+        body=body, toc=toc, pdf=pdf, related=related, pages=''.join(pages), name=name, locale='en-US' if english else 'fr-FR',
         filename=escape(config.get('download', config['name'])),
         previous=bilingual('Page précédente', 'Previous page'), following=bilingual('Page suivante', 'Next page'),
         enlarge=bilingual('Agrandir', 'Zoom'), plus=icon('plus'),
         arrow=icon('right'), close=icon('close'), download=icon('download'),
         summary=bilingual('Sommaire', 'Contents'), back=bilingual('Tous les articles', 'All articles'),
-        open_pdf=bilingual('Voir le PDF', 'View PDF'), save_pdf=bilingual('Télécharger le PDF', 'Download PDF'),
+        open_pdf=bilingual('Voir le PDF', 'PDF (FR)'), save_pdf=bilingual('Télécharger le PDF', 'Download PDF in French'),
         also=bilingual('À lire aussi', 'Related articles'), dismiss=bilingual('Fermer', 'Close'))
-    write_page(reader_path(key), content, article['description']['fr'], article_title=config['title'])
+    write_page(reader_path(key), content, article['description'][lang], article_title=config['title_en' if english else 'title'], lang=lang)
 
 
 def copy_assets():
@@ -442,6 +518,7 @@ def copy_assets():
 
 def write_index_files():
     urls = [f'{ORIGIN}/{page}/' if page else ORIGIN + '/' for page in (*PAGES, *map(reader_path, READERS))]
+    urls.extend(f'{ORIGIN}/{reader_path(key)}/en.html' for key in READERS)
     entries = ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)
     (DEST / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -478,4 +555,5 @@ if __name__ == '__main__':
     write_page('publications', publications(), 'Les articles techniques d’Antonin Lefevre sur le TinyML, QMeans, le traitement du signal et la simulation.')
     write_page('contact', contact(), 'Contacter Antonin Lefevre pour une formation technique, un projet ou une question sur un article.')
     for key, config in READERS.items():
-        reader(key, config)
+        reader(key, config, 'fr')
+        reader(key, config, 'en')

@@ -1,0 +1,388 @@
+<section id="introduction">
+  <h1>Generating <mark>ECG beats</mark> with a variational autoencoder</h1>
+  {byline}
+  <p class="lead">
+    When I ask my generator for thirty heartbeats, the traces almost perfectly overlap. The central peak always falls in the same place. So what
+    difference do the twenty-five random numbers I use to generate each trace actually make?
+  </p>
+  <figure class="opening-chart" id="figure-1">
+    {chart}
+    <figcaption>
+      <strong>Figure 1.</strong> The first thirty outputs of the experiment. The dashed line marks sample 115. Amplitudes are in the model’s output
+      units.
+    </figcaption>
+  </figure>
+  <p>
+    I built an app that generates 250-sample segments of an electrocardiogram (ECG). To understand what the network learned, I took one of its
+    decoders and varied the coordinates of its input one at a time.
+  </p>
+  <p>
+    In all 128 draws, the maximum occurs at the same position. Its amplitude ranges from 0.806 to 0.853. The differences depend on which coordinate I
+    change and which part of the signal I look at.
+  </p>
+  <p>These measurements tell us how sensitive the decoder is to changes in its input. They cannot establish the clinical validity of the traces.</p>
+</section>
+<section id="signal">
+  <h2>What does a trace represent?</h2>
+  <p class="lead">
+    In the app, each column of the CSV file contains 250 values. To understand why the peaks line up, we first need to look at how the code cuts a
+    recording into segments.
+  </p>
+  <p>
+    An electrocardiogram records the heart’s electrical activity over time <a href="#ref-1">[1]</a>. Here I’m working with a window around a single
+    beat. The project uses the annotated position of the R peak as a reference. For a full window, the code extracts samples <var>r</var> − 115
+    through <var>r</var> + 134 inclusive, where <var>r</var> is the reference position in the recording.
+  </p>
+  <figure id="figure-2">
+    <img
+      src="../../assets/ecg/figure-2-en.png"
+      alt="The R peak is at index 115 in a 250-point window, with 115 samples before it and 134 after it."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 2.</strong> How the project script segments a recording. Local indices start at zero. The window includes the R peak itself, the
+      115 samples before it and the 134 that follow.
+    </figcaption>
+  </figure>
+  <h3>What alignment changes</h3>
+  <p>
+    Imagine two recordings in which beats occur at different times. Once we extract the windows, both R peaks fall in the same column. The network can
+    therefore learn a very stable position. That might explain the peak in Figure 1. To test this idea, we would need to compare models trained with
+    and without alignment.
+  </p>
+  <h3>From selecting a category to exporting a CSV file</h3>
+  <p>
+    The Streamlit app offers ten categories. Each selection loads a decoder with its own weights. For each trace requested, the program draws 25
+    independent numbers from a standard normal distribution. The decoder turns this vector, which I’ll call <var>z</var>, into 250 amplitudes. Users
+    can overlay the traces and export them.
+  </p>
+  <p>
+    For the measurements that follow, I chose the decoder called <code>NOR</code> in the project. This label identifies the weights file. On its own
+    it tells us nothing about the clinical significance of a generated signal.
+  </p>
+  <p>Here is how I sampled the inputs for the experiment. The decoder loaded into <code>model</code> processes one vector at a time.</p>
+  <pre tabindex="0"><code>model.<span class="fn">eval</span>()
+g = torch.<span class="fn">Generator</span>(device=<span class="str">"cpu"</span>).<span class="fn">manual_seed</span>(<span class="num">2026</span>)
+z = torch.<span class="fn">randn</span>(<span class="num">128</span>, <span class="num">25</span>, generator=g)
+<span class="kw">with</span> torch.<span class="fn">inference_mode</span>():
+    traces = torch.<span class="fn">cat</span>([<span class="fn">model</span>(row[<span class="kw">None</span>, :]) <span class="kw">for</span> row <span class="kw">in</span> z], dim=<span class="num">0</span>)</code></pre>
+  <aside class="note">
+    <h3>Why use sample indices?</h3>
+    <p>
+      I still need to document the sampling rate and preprocessing of the data used to train this decoder. For now, I’ve plotted sample index on the
+      horizontal axis and raw output on the vertical axis.
+    </p>
+  </aside>
+</section>
+<section id="modele">
+  <h2>From reconstruction to generation</h2>
+  <p class="lead">
+    To reconstruct a heartbeat, I can give the network an example. To create one from scratch, I need a rule for sampling those 25 coordinates.
+  </p>
+  <h3>A vector or a distribution?</h3>
+  <p>
+    A standard autoencoder maps a signal <var>x</var> to a code <var>h</var>. A decoder then tries to recover <var>x</var> from <var>h</var>. Training
+    can produce excellent reconstructions while leaving some regions of the code space largely unexplored. What will the decoder produce if we give it
+    a point in one of those regions?
+  </p>
+  <p>
+    A variational autoencoder (VAE) introduces a prior distribution <var>p</var>(<var>z</var>) = 𝒩(0, <var>I</var><sub>25</sub>). For each input, the
+    encoder describes another distribution, <var>q</var><sub>φ</sub>(<var>z</var> ∣ <var>x</var>), from which we sample the vector to decode during
+    training <a href="#ref-2">[2]</a>. To generate a new signal without starting from an example, we sample directly from <var>p</var>(<var>z</var>).
+  </p>
+  <figure id="figure-3">
+    <img src="../../assets/ecg/figure-3-en.png" alt="Two Gaussian densities, one centered at 0 and a narrower one centered at 1.5." loading="lazy" />
+    <figcaption>
+      <strong>Figure 3.</strong> A theoretical example. The wider curve represents the prior. The distribution predicted for a hypothetical input
+      concentrates the samples around 1.5. The area under each curve is 1.
+    </figcaption>
+  </figure>
+  <h3>How do we sample during training?</h3>
+  <p>
+    For each beat, the encoder computes two vectors of length 25, the mean <var>μ</var> and the log variance <var>ℓ</var>. The symbol
+    <var>φ</var> denotes the encoder parameters. The identity matrix <var>I</var><sub>25</sub> tells us that the 25 coordinates sampled from the prior
+    are independent and each has unit variance.
+  </p>
+  <p>With a diagonal covariance matrix, we can sample each component separately.</p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><msub><mi>σ</mi><mi>j</mi></msub
+      ><mo>=</mo><mi>exp</mi><mo>(</mo><msub><mi>ℓ</mi><mi>j</mi></msub
+      ><mo>/</mo><mn>2</mn><mo>)</mo><mo>,</mo><mspace width="1em" /><msub><mi>z</mi><mi>j</mi></msub
+      ><mo>=</mo><msub><mi>μ</mi><mi>j</mi></msub
+      ><mo>+</mo><msub><mi>σ</mi><mi>j</mi></msub
+      ><msub><mi>ε</mi><mi>j</mi></msub
+      ><mo>,</mo><mspace width="1em" /><msub><mi>ε</mi><mi>j</mi></msub
+      ><mo>∼</mo><mi>𝒩</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>.</mo></math
+    >
+  </div>
+  <p>
+    The noise <var>ε</var> is independent of the network parameters. Once we sample it, <var>z</var> depends on <var>μ</var> and <var>ℓ</var> through
+    differentiable operations. This is the <strong>reparameterization trick</strong>. We multiply the standard deviation by the noise element by
+    element, keeping all 25 components of <var>z</var>.
+  </p>
+</section>
+<section id="perte">
+  <h2>What the network minimizes</h2>
+  <p class="lead">
+    If we want a variance of 4, we need to multiply standard normal noise by 2. Multiplying it by 4 would give us a variance of 16. The distinction
+    matters both when sampling and when computing the loss.
+  </p>
+  <h3>Preserving the signal and regularizing the codes</h3>
+  <p>
+    Given a beat <var>x</var> and a sample <var>z</var>, I write the reconstructed signal as <var>x̂</var> = <var>D</var><sub>θ</sub>(<var>z</var>). I
+    sum the squared errors over the 250 points, then add the Kullback–Leibler (KL) divergence between the encoder distribution and the prior. Here is
+    the loss estimate for one draw, with a regularization weight of 1.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><mi>L</mi><mo>=</mo
+      ><munderover
+        ><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow
+        ><mn>249</mn></munderover
+      ><msup
+        ><mrow
+          ><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub
+          ><mo>−</mo
+          ><msub
+            ><mover accent="true"><mi>x</mi><mo>^</mo></mover
+            ><mi>t</mi></msub
+          ><mo>)</mo></mrow
+        ><mn>2</mn></msup
+      ><mo>+</mo><msub><mi>D</mi><mtext>KL</mtext></msub
+      ><mo>(</mo><msub><mi>q</mi><mi>φ</mi></msub
+      ><mo>(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>)</mo><mo>∥</mo><mi>p</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo></math
+    >
+  </div>
+  <p>
+    For two Gaussian distributions, given the diagonal covariance used here and <var>ℓ</var><sub>j</sub> = ln(<var>σ</var><sub>j</sub>²), the second
+    term has a closed form <a href="#ref-2">[2]</a>.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><msub><mi>D</mi><mtext>KL</mtext></msub
+      ><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac
+      ><munderover
+        ><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow
+        ><mn>24</mn></munderover
+      ><mo>(</mo><msubsup><mi>μ</mi><mi>j</mi><mn>2</mn></msubsup
+      ><mo>+</mo><mi>exp</mi><mo>(</mo><msub><mi>ℓ</mi><mi>j</mi></msub
+      ><mo>)</mo><mo>−</mo><mn>1</mn><mo>−</mo><msub><mi>ℓ</mi><mi>j</mi></msub
+      ><mo>)</mo></math
+    >
+  </div>
+  <p>
+    The first term rewards a faithful reconstruction. The divergence penalizes each mean that moves away from zero and each variance that moves away
+    from one.
+  </p>
+  <p>If every input had exactly the same distribution, the code would no longer distinguish between them.</p>
+  <h3>Implementing the loss in PyTorch</h3>
+  <p>
+    In this snippet, <code>mu</code> and <code>logvar</code> have 25 columns and one row per example. The project’s decoder accepts one row at a time.
+    We sum over each trace or latent vector. Only the final mean is taken over the batch. Switching from the sum of squared errors to their mean over
+    250 points without adjusting the KL term would multiply the relative weight of regularization by 250.
+  </p>
+  <pre tabindex="0"><code>std = torch.<span class="fn">exp</span>(<span class="num">0.5</span> * logvar)
+z = mu + std * torch.<span class="fn">randn_like</span>(mu)
+kl = <span class="num">0.5</span> * (mu.<span class="fn">square</span>() + logvar.<span class="fn">exp</span>() - <span class="num">1</span> - logvar).<span class="fn">sum</span>(dim=-<span class="num">1</span>)
+x_hat = <span class="fn">decoder</span>(z)
+err = (x - x_hat).<span class="fn">square</span>().<span class="fn">sum</span>(dim=-<span class="num">1</span>)
+loss = (err + kl).<span class="fn">mean</span>()</code></pre>
+  <aside class="note">
+    <h3>A correction to my original formulation</h3>
+    <p>
+      In my first implementation, I used the same quantity as the standard deviation for sampling and the variance for the KL term. The snippet above
+      fixes this inconsistency. The results that follow use the existing weights. To measure the effect of this correction, I would need to retrain
+      the model.
+    </p>
+  </aside>
+</section>
+<section id="architecture">
+  <h2>Two paths for one heartbeat</h2>
+  <p class="lead">
+    One branch looks for short patterns in the signal. The other receives all 250 values at once. The network combines the two representations before
+    computing the latent distribution.
+  </p>
+  <p>
+    I adapted the architecture proposed by Kuznetsov and colleagues <a href="#ref-3">[3]</a>. Their model uses 400 points per cycle. I kept the
+    25-dimensional latent space and adapted the layers to 250-point windows.
+  </p>
+  <figure id="figure-4">
+    <img
+      src="../../assets/ecg/figure-4-en.png"
+      alt="Two parallel branches, one convolutional and one fully connected, map 250 values to two vectors of 25 parameters each. The decoder turns 25 values into 250 amplitudes."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 4.</strong> The two branches run in parallel. The encoder produces two parameter vectors. A draw from the resulting distribution
+      supplies the 25 values passed to the decoder.
+    </figcaption>
+  </figure>
+  <h3>What each branch does</h3>
+  <p>
+    In the encoder, two blocks of convolution, batch normalization, ReLU activation and max pooling reduce the sequence length to 25. A final
+    convolution reduces the number of channels to one. The fully connected branch also produces 25 values. Two projections of the concatenated
+    50-element vector give the encoding parameters.
+  </p>
+  <p>
+    In the decoder, a convolution followed by normalization and ReLU produces 16 channels. Upsampling brings the length to 250. Two transposed
+    convolutions with 1 × 1 kernels reduce the channel count from 16 to 8 and then to 1. The fully connected and convolutional branches each supply
+    250 values to the final projection.
+  </p>
+  <h3>From the trained model to the decoder</h3>
+  <p>
+    The script trains one VAE per category. It takes up to 300 beats from each category in recording order and then shuffles them. The Adam optimizer
+    processes one example at a time for 200 epochs. Only the decoder is saved. The one used in this experiment has
+    <strong>161,243 parameters</strong>. I have yet to confirm the exact training configuration that produced these weights.
+  </p>
+</section>
+<section id="experience">
+  <h2>Which axis changes the trace the most?</h2>
+  <p class="lead">
+    To isolate the effect of one coordinate, I give the decoder two vectors that differ in just one value. I then compare the resulting signals.
+  </p>
+  <p>
+    I draw 128 vectors, each with 25 independent components sampled from a standard normal distribution. For a given vector, I set coordinate
+    <var>j</var> to −2 and then to +2, leaving the other 24 unchanged. I compare the two signals point by point and repeat the operation for each of
+    the 25 indices.
+  </p>
+  <h3>Measuring an effect across the entire signal</h3>
+  <p>
+    I compute the root mean square (RMS) difference between the two outputs. Calling these outputs <var>x</var><sup>+</sup> and <var>x</var
+    ><sup>−</sup>, we get one measurement per vector and per coordinate, for a total of 128 × 25 = 3,200 comparisons.
+  </p>
+  <div class="equation" tabindex="0">
+    <math display="block"
+      ><msub><mi>Δ</mi><mi>j</mi></msub
+      ><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo
+      ><msqrt
+        ><mfrac><mn>1</mn><mn>250</mn></mfrac
+        ><munderover
+          ><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow
+          ><mn>249</mn></munderover
+        ><msup
+          ><mrow
+            ><mo>(</mo><msubsup><mi>x</mi><mi>t</mi><mo>+</mo></msubsup
+            ><mo>−</mo><msubsup><mi>x</mi><mi>t</mi><mo>−</mo></msubsup
+            ><mo>)</mo></mrow
+          ><mn>2</mn></msup
+        ></msqrt
+      ></math
+    >
+  </div>
+  <figure id="figure-5">
+    <img src="../../assets/ecg/figure-5-en.png" alt="RMS differences for the 25 coordinates. Index 7 has the highest median." loading="lazy" />
+    <figcaption>
+      <strong>Figure 5.</strong> Each dot marks the median of 128 differences. Each line connects the first and third quartiles. Index 7 has the
+      highest median. Figure 6 looks more closely at indices 2, 13 and 22.
+    </figcaption>
+  </figure>
+  <h3>The starting point matters</h3>
+  <p>
+    Coordinate 7 has the highest median, <strong>0.00496</strong>, compared with <strong>0.00189</strong> for coordinate 0. For index 7, the middle
+    half of the differences runs from 0.00346 to 0.00635. The same change can therefore have very different effects depending on the 24 values we keep
+    fixed.
+  </p>
+  <p>
+    This ranking compares two specific values. If a coordinate has a symmetric effect around zero, it could produce similar signals at both ends of
+    the interval while changing them considerably in between.
+  </p>
+</section>
+<section id="variations">
+  <h2>Where does the signal change?</h2>
+  <p class="lead">
+    In the first version of this project, I associated three coordinates with visible changes near the Q, R and S deflections. To revisit that idea, I
+    measured the difference at each time point.
+  </p>
+  <p>
+    For each output index <var>t</var>, I compute the mean absolute difference
+    <math
+      ><mo>|</mo><msubsup><mi>x</mi><mi>t</mi><mo>+</mo></msubsup
+      ><mo>−</mo><msubsup><mi>x</mi><mi>t</mi><mo>−</mo></msubsup
+      ><mo>|</mo></math
+    >
+    across the 128 pairs. The dashed line marks the position of the maximum in the original signals. A dot on each curve marks the largest mean
+    difference.
+  </p>
+  <figure id="figure-6">
+    <img
+      src="../../assets/ecg/figure-6-en.png"
+      alt="The mean differences peak before the top of the trace for coordinate 2 and after it for coordinates 13 and 22."
+      loading="lazy"
+    />
+    <figcaption>
+      <strong>Figure 6.</strong> All profiles use the same scale. The largest differences occur at indices 105, 121 and 116 for coordinates 2, 13 and
+      22, respectively. Indices start at zero.
+    </figcaption>
+  </figure>
+  <h3>A hypothesis to test</h3>
+  <p>
+    For coordinate 2, the largest difference occurs ten samples before the peak. The average effect of coordinate 22 peaks just after it. For
+    coordinate 13, the largest difference occurs six samples after the peak. Each change also affects other parts of the signal.
+  </p>
+  <p>
+    For coordinate 22, the largest mean difference is about 0.0114 at index 116. For coordinate 2, it is 0.0052 at index 105. Figure 5 summarizes the
+    effect across all 250 points, obscuring this local difference.
+  </p>
+  <p>
+    These observations suggest a distinction between <strong>location</strong> and <strong>interpretation</strong>. Several coordinates can affect the
+    same region. There is no guarantee that a latent axis corresponds to a single feature <a href="#ref-4">[4]</a>. To give these effects a
+    physiological interpretation, we would need to check whether they hold up across training runs and compare them with annotated landmarks.
+  </p>
+</section>
+<section id="limites">
+  <h2>What the experiment tells us</h2>
+  <p class="lead">
+    In this decoder, the 25 coordinates change the amplitudes of a trace whose peak position remains remarkably stable. Aligning the beats may explain
+    some of this consistency.
+  </p>
+  <p>
+    All 128 maxima occur at index 115. Their median amplitude is 0.832. To assess the diversity of the outputs, we need to compare them with the real
+    beats used as a reference. Measuring reconstruction error would also require the corresponding encoder and input signals.
+  </p>
+  <h3>Two further experiments</h3>
+  <p>
+    <strong>Vary the alignment.</strong> Train two models on the same patients using the corrected formulation. Give one model aligned windows and the
+    other windows with a small random shift in their starting positions. Compare the distributions of peak positions in new draws.
+  </p>
+  <p>
+    <strong>Assess diversity.</strong> Set aside patients for testing from the start. Compare the shape and amplitude distributions of real and
+    synthetic signals. Also look for outputs unusually close to a training example. This evaluation requires knowing the original units and how the
+    data were preprocessed.
+  </p>
+  <h3>Can we reproduce the experiment?</h3>
+  <p>
+    With the available weights, we can repeat the draws and compare the outputs. The archived training script is more recent than these weights. To
+    reproduce the training run, we would need the original configuration, recording preparation and patient split.
+  </p>
+  <aside class="note">
+    <h3>Reproducing the figures</h3>
+    <p>
+      The <a href="https://github.com/antonin-lfv/ECG_Generator/tree/5f8a38681f74507b31e99a46ebf856cdeeb98c34">ECG Generator repository</a> provides
+      the <code>NOR</code> decoder. The <code>experience.py</code> script included with this article runs it on the CPU in evaluation mode. It sets
+      the seed to 2026 and draws a 128-row, 25-column matrix in a single call. Figures 1, 5 and 6 use these same draws. Reproducing the experiment
+      does not require the training data.
+    </p>
+  </aside>
+  <h3 id="references">References</h3>
+  <ol class="references">
+    <li id="ref-1">
+      American Heart Association,
+      <a href="https://www.heart.org/en/health-topics/heart-attack/diagnosing-a-heart-attack/electrocardiogram">Electrocardiogram (EKG or ECG)</a>.
+    </li>
+    <li id="ref-2">
+      D. P. Kingma and M. Welling, <a href="https://doi.org/10.48550/arXiv.1312.6114">Auto-Encoding Variational Bayes</a>, arXiv:1312.6114, 2013.
+    </li>
+    <li id="ref-3">
+      V. V. Kuznetsov, V. A. Moskalenko and N. Y. Zolotykh,
+      <a href="https://doi.org/10.48550/arXiv.2002.00254">Electrocardiogram Generation and Feature Extraction Using a Variational Autoencoder</a>,
+      arXiv:2002.00254, 2020.
+    </li>
+    <li id="ref-4">
+      F. Locatello et al.,
+      <a href="https://proceedings.mlr.press/v97/locatello19a.html"
+        >Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations</a
+      >, <em>Proceedings of the 36th International Conference on Machine Learning</em>, 2019, pp. 4114–4124.
+    </li>
+  </ol>
+</section>

@@ -1,0 +1,48 @@
+<div class="bit-reading" id="exemple">
+  <h3>How do we interpret the 4,096 measurements?</h3>
+  <div class="bit-selector" role="group" aria-label="Choose a point to examine" hidden>
+    <button aria-pressed="false">Point p₁</button>
+    <button aria-pressed="true">Point p₂</button>
+    <button aria-pressed="false">Point p₃</button>
+  </div>
+  <table>
+    <caption class="sr">
+      Measurement count for each three-bit string, with the bits in point order
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">p₁</th>
+        <th scope="col">p₂</th>
+        <th scope="col">p₃</th>
+        <th scope="col">Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>3,689</td>
+      </tr>
+      <tr>
+        <td>0</td>
+        <td>0</td>
+        <td>1</td>
+        <td>322</td>
+      </tr>
+      <tr>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+        <td>81</td>
+      </tr>
+      <tr>
+        <td>0</td>
+        <td>1</td>
+        <td>1</td>
+        <td>4</td>
+      </tr>
+    </tbody>
+  </table>
+  <output aria-live="polite">For p₂, the second bit is 1 in 81 + 4 = 85 measurements.</output>
+</div>

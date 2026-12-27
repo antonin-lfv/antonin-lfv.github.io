@@ -1,0 +1,3174 @@
+<section id="introduction">
+  <h1>Compressing deep learning models for <mark>TinyML</mark></h1>
+  {byline}
+  <p class="tiny-subtitle">Quantization, pruning, distillation and lightweight architectures for embedded machine learning</p>
+  <p class="lead">
+    How can we get an <a href="#eliobot">ElioBot robot</a> to recognize ten voice commands without sending any audio to a server? We can use the
+    <a href="#figure-43">training curves</a> to compare two versions of the TinySpeech-Z network.
+  </p>
+  <h3>Abstract</h3>
+  <p>
+    Modern artificial intelligence owes much of its growth to the computing power of servers and cloud infrastructure, which can train and run
+    increasingly complex models. This concentration of computing power has driven major advances in computer vision, language processing and robotics.
+    Its limitations are now becoming clear. Systems need a constant connection, latency can be too high for real-time use, energy consumption is
+    substantial and keeping data private is a challenge.
+  </p>
+  <p>
+    Yet in many situations, intelligent systems need to respond immediately, even when they have no network connection. Think of connected devices,
+    industrial sensors, drones or autonomous robots. These constraints have given rise to a new approach called TinyML, short for Tiny Machine
+    Learning. It involves running machine learning models directly on devices with very few resources, such as microcontrollers.
+  </p>
+  <p>
+    The idea behind TinyML is to bring intelligence closer to the source of the data. A model running on the device itself can process data locally,
+    quickly and efficiently while protecting privacy. This approach brings together artificial intelligence, embedded electronics and software
+    optimization. It marks a profound shift in how we think about AI, making it more decentralized, less resource-intensive and more accessible.
+  </p>
+  <p>
+    But running a neural network on a microcontroller with just a few hundred kilobytes of memory is a real challenge. Once we’ve trained a model that
+    performs well, we still have to fit it into that tiny space without sacrificing performance. That’s the central challenge of TinyML. How do we
+    design or adapt network architectures so they’re lightweight, efficient and able to run within the limits of embedded hardware?
+  </p>
+  <p>The code is available in the <a href="https://github.com/antonin-lfv/ESP32-robot-piloting-with-TinySpeech">GitHub</a> repository.</p>
+  <details class="tiny-summary">
+    <summary>Key takeaways</summary>
+    <ul class="tiny-list">
+      <li>AI is moving from the cloud onto devices.</li>
+      <li>TinyML makes it possible to run AI on microcontrollers with limited resources.</li>
+      <li>Optimizing models is essential for deployment on embedded devices.</li>
+      <li>We put these techniques to the test on an ESP32-based robot.</li>
+    </ul>
+    <p><strong>Keywords</strong> TinyML, deep learning, embedded systems, quantization, distillation, pruning</p>
+  </details>
+</section>
+<section id="essor">
+  <h2><span class="tiny-chapter">1.</span> The rise of TinyML and embedded AI</h2>
+  <p>
+    Modern AI grew up in data centers, with large-scale training, inference on GPUs or TPUs and computing power on demand. This centralized approach
+    brought major advances in computer vision, language processing and recommendation systems. Its limits become clear when we need an immediate
+    response, <strong>long battery life</strong> or <strong>data that stays private on the device</strong>.
+  </p>
+  <p>
+    <strong>Edge AI</strong> emerged in response to these constraints. By moving computation closer to the sensors and processing data where it
+    originates, we can make intelligent systems <strong>autonomous</strong> and <strong>responsive</strong>.
+  </p>
+  <figure id="figure-1">
+    <img
+      width="2070"
+      height="776"
+      src="../../assets/tinyml/figure-1.png"
+      alt="On the left, the device sends data to the server and receives a prediction. On the right, the device runs the model itself."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 1.</strong> Where does the model run?</figcaption>
+  </figure>
+  <h3 id="cest-quoi-le-tinyml"><span class="tiny-chapter">1.1.</span> What is TinyML?</h3>
+  <p>
+    <strong>TinyML</strong> (Tiny Machine Learning) encompasses the methods, hardware and tools that let us run machine learning models
+    <strong>directly on devices with very limited resources</strong>, such as microcontrollers, stand-alone sensors and connected devices, while
+    drawing <strong>just a few milliwatts</strong>. The goal is to support always-on applications such as keyword spotting, smart standby, gesture
+    recognition and environmental monitoring <strong>without relying on a network connection</strong>.
+  </p>
+  <h3 id="microcontroleurs-le-coeur-materiel-du-tinyml"><span class="tiny-chapter">1.2.</span> Microcontrollers at the heart of TinyML</h3>
+  <p>
+    A <strong>microcontroller</strong> (MCU) is a miniature computer on a single chip. It combines a processor, memory, storage and I/O interfaces
+    that let it interact with the outside world through sensors, motors, buttons, LEDs or communication modules.
+  </p>
+  <p>
+    Unlike the microprocessors in PCs and smartphones, MCUs are designed to <strong>perform a specific task</strong> at <strong>low cost</strong> with
+    <strong>minimal power consumption</strong>. They offer <strong>full integration</strong> on a compact board.
+  </p>
+  <figure id="figure-2">
+    <img
+      width="1572"
+      height="1196"
+      src="../../assets/tinyml/figure-2.png"
+      alt="From left to right, top to bottom, the boards are an ESP32, an Arduino Uno, a Raspberry Pi Pico and a Raspberry Pi 5."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 2.</strong> A selection of development boards.</figcaption>
+  </figure>
+  <p>
+    These boards give a sense of the variety of platforms available. Some, like the <strong>ESP32</strong>, have two cores and Wi-Fi. Others, like the
+    Arduino Uno and Raspberry Pi Pico, are simpler and ideal for experimentation. The classic <strong>Raspberry Pi</strong> boards are single-board
+    computers.
+  </p>
+  <h3 id="pourquoi-le-tinyml-emerge-t-il-aujourdhui"><span class="tiny-chapter">1.3.</span> Why is TinyML taking off now?</h3>
+  <p>
+    Two major trends are converging. First, the <strong>number of sensors and connected devices has soared</strong>. Second,
+    <strong>model compression techniques</strong> such as quantization, pruning and distillation have matured, as have
+    <strong>embedded runtimes</strong> such as TensorFlow Lite for Microcontrollers.
+  </p>
+  <p>
+    Together, these developments mean that even inexpensive MCUs can now <strong>interpret complex signals locally</strong>, from audio and vibrations
+    to images, without relying on a remote server.
+  </p>
+  <h3 id="du-capteur-a-laction"><span class="tiny-chapter">1.4.</span> From sensor to action</h3>
+  <p>Whatever the application, every TinyML system follows the same <strong>cycle of sensing, decision-making and action</strong>.</p>
+  <figure id="figure-3">
+    <img
+      width="1548"
+      height="992"
+      src="../../assets/tinyml/figure-3.png"
+      alt="Sensor readings pass through preprocessing and then through the model to produce an output."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 3.</strong> From sensor to action.</figcaption>
+  </figure>
+  <p>
+    This basic structure lies at the heart of embedded AI. It turns a once-passive device into a
+    <strong>responsive, context-aware and autonomous</strong> system that can analyze its surroundings and act immediately.
+  </p>
+  <h3 id="applications-emblematiques"><span class="tiny-chapter">1.5.</span> TinyML in practice</h3>
+  <p>
+    TinyML is already at work in a wide range of settings. In <strong>industry</strong>, for example, it enables
+    <strong>predictive maintenance</strong>. A vibration sensor on a turbine can detect an anomaly before the turbine fails, preventing costly
+    downtime. In <strong>agriculture</strong>, TinyML helps identify crop diseases in the field or monitor humidity and light levels continuously
+    without any network infrastructure. Wherever there’s a sensor, a device can make a decision on the spot.
+  </p>
+  <h3 id="rendre-les-modeles-plus-legers"><span class="tiny-chapter">1.6.</span> Making models smaller</h3>
+  <p>
+    Deep neural networks have transformed computer vision, language processing and robotics. But their power often comes from billions of parameters,
+    far more than a microcontroller can hold. Reducing their footprint while preserving their intelligence lies at the heart of
+    <strong>TinyML</strong>. How can we fit a model into <strong>a few hundred kilobytes</strong> and still preserve its ability to make decisions?
+  </p>
+  <p>
+    The following sections explore the main <strong>techniques for compressing and optimizing</strong> neural networks. We’ll look at the theory
+    behind each technique and its practical impact on the size, latency and accuracy of embedded models.
+  </p>
+</section>
+<section id="quantization">
+  <h2><span class="tiny-chapter">2.</span> How quantization preserves intelligence with fewer bits</h2>
+  <p>
+    Quantization is one of the fundamental ways to make neural networks smaller and faster with little loss of accuracy. The idea is to represent the
+    model’s internal values, its weights and activations, using fewer bits. Typically, we move from high-precision floating-point numbers to
+    low-precision integers. This simple idea can dramatically reduce memory requirements and the computational cost of inference while keeping
+    performance very close to that of the original model.
+  </p>
+  <blockquote><em>“When someone asks you the time, you’d say ‘quarter past ten’ even if your watch reads ‘10 h 14 min 34 s 430 ms’.”</em></blockquote>
+  <h3 id="de-la-virgule-flottante-a-lentier-representer-autrement"><span class="tiny-chapter">2.1.</span> From floating-point numbers to integers</h3>
+  <p>
+    In a typical neural network, weights and activations are often stored as 32-bit floating-point numbers (<em>float32</em>). The IEEE 754 standard
+    allocates 1 bit to the sign, 8 bits to the exponent and 23 bits to the mantissa.
+  </p>
+  <figure id="figure-4">
+    <img
+      width="2038"
+      height="534"
+      src="../../assets/tinyml/figure-4.png"
+      alt="One sign bit, eight exponent bits and twenty-three mantissa bits."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 4.</strong> Representation of a 32-bit floating-point number.</figcaption>
+  </figure>
+  <p>
+    This format can represent an enormous range of values, roughly from
+    <math
+      ><msup
+        ><mn>10</mn><mrow><mo>−</mo><mn>38</mn></mrow></msup
+      ></math
+    >
+    to
+    <math
+      ><msup><mn>10</mn><mn>38</mn></msup></math
+    >, with high precision. But that precision comes at a cost. Each value takes up 4 bytes of memory. A model like <strong>ResNet-50</strong>, with
+    its <strong>25 million parameters</strong>, needs about <strong>100 MB</strong> for the weights alone, before we even count intermediate
+    activations. A much larger model like <strong>Llama 3 70B</strong> needs around <strong>280 GB</strong> in <em>float32</em>.
+  </p>
+  <p>Quantization replaces these floating-point values with <strong>integers</strong>, for example 8-bit integers (<em>int8</em>).</p>
+  <figure id="figure-5">
+    <img width="2214" height="974" src="../../assets/tinyml/figure-5.png" alt="A 32-bit number gives way to an 8-bit integer." loading="lazy" />
+    <figcaption><strong>Figure 5.</strong> From FP32 to INT8.</figcaption>
+  </figure>
+  <p>
+    A signed 8-bit integer can take <strong>256 distinct values</strong>, from
+    <math
+      ><mrow><mo>−</mo><mn>128</mn></mrow></math
+    >
+    to <math><mn>127</mn></math
+    >. That leaves us with just 256 possible levels. For <strong>DeepSeek-R1</strong>, the Unsloth team took compression a step further by varying the
+    number of bits from layer to layer. They reduced the size of the model from <strong>720 GB to 131 GB</strong> <a href="#ref-1">[1]</a>.
+  </p>
+  <figure id="figure-6">
+    <img
+      width="2170"
+      height="1080"
+      src="../../assets/tinyml/figure-6.png"
+      alt="Two bars compare the original model at 720 GB with the quantized model at 131 GB."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 6.</strong> Size of DeepSeek-R1 before and after quantization.</figcaption>
+  </figure>
+  <p>
+    In addition to saving memory, integer arithmetic can speed up inference. How much time we save depends on the processor and the operations it
+    supports.
+  </p>
+  <h3 id="principes-mathematiques-de-la-quantization"><span class="tiny-chapter">2.2.</span> The mathematics of quantization</h3>
+  <p>
+    In mathematical terms, quantization maps a continuous range of real values to a discrete set of integers. Let <math><mi>x</mi></math> be a real
+    number. Before clipping the result to the limits of the integer type, we compute
+  </p>
+  <div class="equation" id="eq-1" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msub><mi>x</mi><mi>q</mi></msub
+        ><mo>=</mo><mtext>round</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mfrac><mi>x</mi><mi>S</mi></mfrac
+            ><mo>+</mo><mi>Z</mi></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    ><span class="eq-no">(1)</span>
+  </div>
+  <p>where</p>
+  <ul class="tiny-list">
+    <li>
+      <math
+        ><mrow><mi>S</mi><mo>&gt;</mo><mn>0</mn></mrow></math
+      >
+      is the <strong>scale factor</strong> (or <strong>scale</strong>), which sets the spacing between successive quantization levels,
+    </li>
+    <li>
+      <math><mi>Z</mi></math> is the <strong>zero-point</strong>, the <strong>integer value</strong> that represents 0 after quantization.
+    </li>
+  </ul>
+  <p>To recover an approximate real value, we use the <strong>dequantization</strong> formula</p>
+  <div class="equation" id="eq-2" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mover accent="true"><mi>x</mi><mo>^</mo></mover
+        ><mo>=</mo><mi>S</mi><mo>×</mo
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><msub><mi>x</mi><mi>q</mi></msub
+            ><mo>−</mo><mi>Z</mi></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    ><span class="eq-no">(2)</span>
+  </div>
+  <p>
+    The value
+    <math
+      ><mover accent="true"><mi>x</mi><mo>^</mo></mover></math
+    >
+    approximates <math><mi>x</mi></math
+    >. The scale factor <math><mi>S</mi></math> directly controls precision. When <math><mi>S</mi></math> is small, the levels are close together,
+    giving us fine precision over a narrower range (extreme values are <em>clipped</em>). When <math><mi>S</mi></math> is large, we cover a wider
+    range, but quantization becomes coarser.
+  </p>
+  <figure id="figure-7">
+    <img
+      width="2186"
+      height="632"
+      src="../../assets/tinyml/figure-7.png"
+      alt="Each original value maps to the nearest quantization level."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 7.</strong> From a continuous scale to discrete values.</figcaption>
+  </figure>
+  <p>
+    Our goal is to strike a <strong>balance between precision and range</strong> by adjusting <math><mi>S</mi></math> and <math><mi>Z</mi></math
+    >. We choose these two parameters so that the discrete set of integers represents the model’s real-valued weights or activations as faithfully as
+    possible.
+  </p>
+  <p>In other words, quantization aims to <strong>establish an affine mapping</strong> between the following two spaces.</p>
+  <ul class="tiny-list">
+    <li>
+      The continuous range of real values represented in floating point, denoted by
+      <math
+        ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+      >.
+    </li>
+    <li>
+      The discrete set of representable integers, denoted by
+      <math
+        ><mrow
+          ><mo>[</mo><msub><mi>q</mi><mo>min</mo></msub
+          ><mo>,</mo><msub><mi>q</mi><mo>max</mo></msub
+          ><mo>]</mo></mrow
+        ></math
+      >.
+    </li>
+  </ul>
+  <p>
+    Depending on the data, there are two main ways to define this mapping. The real range can be <strong>centered on zero</strong> or
+    <strong>offset from zero</strong>. This distinction gives us the two standard schemes, <strong>symmetric quantization</strong> and
+    <strong>affine (asymmetric) quantization</strong>.
+  </p>
+  <p>
+    In <strong>symmetric quantization</strong>, the range of real values is centered on zero,
+    <math
+      ><mrow><mo>[</mo><mo>−</mo><mi>a</mi><mo>,</mo><mi>a</mi><mo>]</mo></mrow></math
+    >. We then set
+    <math
+      ><mrow><mi>Z</mi><mo>=</mo><mn>0</mn></mrow></math
+    >. This simplifies the calculations and speeds up inference because we need no offset when moving between real values and integers. If the
+    corresponding integer range is
+    <math
+      ><mrow
+        ><mo>[</mo><msub><mi>q</mi><mo>min</mo></msub
+        ><mo>,</mo><msub><mi>q</mi><mo>max</mo></msub
+        ><mo>]</mo></mrow
+      ></math
+    >, we define
+  </p>
+  <div class="equation" id="eq-3" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mi>S</mi><mo>=</mo
+        ><mfrac
+          ><mi>a</mi><msub><mi>q</mi><mo>max</mo></msub></mfrac
+        ></mrow
+      ></math
+    ><span class="eq-no">(3)</span>
+  </div>
+  <p>
+    Each step of one integer unit thus represents an increase of <math><mi>S</mi></math> in the real domain. For <em>int8</em>, we generally use the
+    <strong>symmetric</strong> range
+    <math
+      ><mrow><mo>[</mo><mo>−</mo><mn>127</mn><mo>,</mo><mn>127</mn><mo>]</mo></mrow></math
+    >
+    instead of
+    <math
+      ><mrow><mo>[</mo><mo>−</mo><mn>128</mn><mo>,</mo><mn>127</mn><mo>]</mo></mrow></math
+    >
+    to keep zero exactly representable and at the center. This scheme is particularly well suited to neural network <strong>weights</strong>, which
+    often have a symmetric distribution around zero.
+  </p>
+  <figure id="figure-8">
+    <img
+      width="1189"
+      height="793"
+      src="../../assets/tinyml/figure-8.png"
+      alt="The endpoints are equal in magnitude and opposite in sign. The integer zero represents the real value zero."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 8.</strong> Symmetric quantization.</figcaption>
+  </figure>
+  <p>
+    In the example above, the largest absolute value is
+    <math
+      ><mrow><mi>a</mi><mo>=</mo><mn>16.7</mn></mrow></math
+    >. Since the maximum value of an <em>int8</em> is 127, we get
+  </p>
+  <div class="equation" id="eq-4" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mi>S</mi><mo>=</mo><mfrac><mn>16.7</mn><mn>127</mn></mfrac
+        ><mo>≈</mo><mn>0.1315</mn></mrow
+      ></math
+    ><span class="eq-no">(4)</span>
+  </div>
+  <p>
+    So for
+    <math
+      ><mrow><mi>x</mi><mo>=</mo><mn>3.1</mn></mrow></math
+    >, we have
+  </p>
+  <div class="equation" id="eq-5" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msub><mi>x</mi><mi>q</mi></msub
+        ><mo>=</mo><mtext>round</mtext
+        ><mrow
+          ><mo>(</mo><mfrac><mn>3.1</mn><mn>0.1315</mn></mfrac
+          ><mo>)</mo></mrow
+        ><mo>=</mo><mn>24</mn></mrow
+      ></math
+    ><span class="eq-no">(5)</span>
+  </div>
+  <p>Dequantizing gives us</p>
+  <div class="equation" id="eq-6" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mover accent="true"><mi>x</mi><mo>^</mo></mover
+        ><mo>=</mo><mn>0.1315</mn><mo>×</mo><mn>24</mn><mo>=</mo><mn>3.156</mn></mrow
+      ></math
+    ><span class="eq-no">(6)</span>
+  </div>
+  <p>The result is very close to the original value.</p>
+  <p>
+    In <strong>affine quantization</strong>, the range
+    <math
+      ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+    >
+    includes zero, although zero may lie away from the center. For activations from a ReLU, we set
+    <math
+      ><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow></math
+    >. We introduce a <strong>zero-point</strong> <math><mi>Z</mi></math> so that an integer represents the real value zero exactly. This offset
+    improves precision for distributions of positive values, which are typical of activations. If the integer range is
+    <math
+      ><mrow
+        ><mo>[</mo><msub><mi>q</mi><mo>min</mo></msub
+        ><mo>,</mo><msub><mi>q</mi><mo>max</mo></msub
+        ><mo>]</mo></mrow
+      ></math
+    >, we compute
+  </p>
+  <div class="equation" id="eq-7" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mi>S</mi><mo>=</mo
+        ><mfrac
+          ><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow
+          ><mrow
+            ><msub><mi>q</mi><mo>max</mo></msub
+            ><mo>−</mo><msub><mi>q</mi><mo>min</mo></msub></mrow
+          ></mfrac
+        ><mspace width="1em"></mspace><mspace width="1em"></mspace><mtext>and</mtext><mspace width="1em"></mspace><mspace width="1em"></mspace
+        ><mi>Z</mi><mo>=</mo><mtext>round</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><msub><mi>q</mi><mo>min</mo></msub
+            ><mo>−</mo><mfrac><mi>a</mi><mi>S</mi></mfrac></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    ><span class="eq-no">(7)</span>
+  </div>
+  <p>
+    where
+    <math
+      ><mrow
+        ><msub><mi>q</mi><mo>min</mo></msub
+        ><mo>,</mo><msub><mi>q</mi><mo>max</mo></msub></mrow
+      ></math
+    >
+    are the limits of the integer type (<em>for example</em>,
+    <math
+      ><mrow><mo>−</mo><mn>128</mn><mo>,</mo><mn>127</mn></mrow></math
+    >
+    for signed int8).
+  </p>
+  <p>
+    This scheme gives us more flexibility in shifting the real range into the integer domain. We then <strong>clip</strong> extreme values to the
+    interval
+    <math
+      ><mrow
+        ><mo>[</mo><msub><mi>q</mi><mo>min</mo></msub
+        ><mo>,</mo><msub><mi>q</mi><mo>max</mo></msub
+        ><mo>]</mo></mrow
+      ></math
+    >
+    to prevent overflow.
+  </p>
+  <figure id="figure-9">
+    <img
+      width="1872"
+      height="1210"
+      src="../../assets/tinyml/figure-9.png"
+      alt="The two extremes set the quantization range. The zero-point shifts in the integer domain."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 9.</strong> Affine quantization.</figcaption>
+  </figure>
+  <p>
+    In the example above, we have
+    <math
+      ><mrow><mi>a</mi><mo>=</mo><mo>−</mo><mn>16.7</mn></mrow></math
+    >
+    and
+    <math
+      ><mrow><mi>b</mi><mo>=</mo><mn>12.1</mn></mrow></math
+    >. Quantizing over
+    <math
+      ><mrow><mo>[</mo><mo>−</mo><mn>128</mn><mo>,</mo><mn>127</mn><mo>]</mo></mrow></math
+    >
+    gives us
+  </p>
+  <div class="equation" id="eq-8" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mi>S</mi><mo>=</mo
+        ><mfrac
+          ><mrow
+            ><mn>12.1</mn><mo>−</mo
+            ><mrow
+              ><mo>(</mo><mrow><mo>−</mo><mn>16.7</mn></mrow
+              ><mo>)</mo></mrow
+            ></mrow
+          ><mrow
+            ><mn>127</mn><mo>−</mo
+            ><mrow
+              ><mo>(</mo><mrow><mo>−</mo><mn>128</mn></mrow
+              ><mo>)</mo></mrow
+            ></mrow
+          ></mfrac
+        ><mo>=</mo><mfrac><mn>28.8</mn><mn>255</mn></mfrac
+        ><mo>≈</mo><mn>0.1129</mn><mspace width="1em"></mspace><mtext>and</mtext><mspace width="1em"></mspace><mi>Z</mi><mo>=</mo><mtext>round</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mo>−</mo><mn>128</mn><mo>−</mo
+            ><mfrac
+              ><mrow><mo>−</mo><mn>16.7</mn></mrow
+              ><mn>0.1129</mn></mfrac
+            ></mrow
+          ><mo>)</mo></mrow
+        ><mo>=</mo><mn>20</mn></mrow
+      ></math
+    ><span class="eq-no">(8)</span>
+  </div>
+  <p>
+    So for
+    <math
+      ><mrow><mi>x</mi><mo>=</mo><mn>3.1</mn></mrow></math
+    >, we get
+  </p>
+  <div class="equation" id="eq-9" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msub><mi>x</mi><mi>q</mi></msub
+        ><mo>=</mo><mtext>round</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mfrac><mn>3.1</mn><mn>0.1129</mn></mfrac
+            ><mo>+</mo><mn>20</mn></mrow
+          ><mo>)</mo></mrow
+        ><mo>=</mo><mn>47</mn></mrow
+      ></math
+    ><span class="eq-no">(9)</span>
+  </div>
+  <p>
+    Dequantization gives us
+    <span class="tiny-formula" tabindex="0"
+      ><math
+        ><mrow
+          ><mover accent="true"><mi>x</mi><mo>^</mo></mover
+          ><mo>=</mo><mn>0.1129</mn><mo>×</mo
+          ><mrow
+            ><mo>(</mo><mrow><mn>47</mn><mo>−</mo><mn>20</mn></mrow
+            ><mo>)</mo></mrow
+          ><mo>≈</mo><mn>3.05</mn></mrow
+        ></math
+      ></span
+    >.
+  </p>
+  <h3 id="calibration-choisir-la-bonne-plage"><span class="tiny-chapter">2.3.</span> Choosing the right range through calibration</h3>
+  <p>
+    The choice of range
+    <math
+      ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+    >
+    is crucial because it directly determines <math><mi>S</mi></math> and <math><mi>Z</mi></math
+    >. Too wide a range spreads the levels apart and reduces precision. Too narrow a range leaves some real values outside the bounds, so they get
+    <strong>clipped</strong>.
+  </p>
+  <figure id="figure-10">
+    <img
+      width="1416"
+      height="966"
+      src="../../assets/tinyml/figure-10.png"
+      alt="The value 256 stretches the range so far that all the small values round to zero."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 10.</strong> The effect of an outlier on calibration.</figcaption>
+  </figure>
+  <p>
+    The example above illustrates the dilemma. Most values cluster around zero, but a single <strong>outlier</strong> pushes the upper bound very
+    high. When we compute the scale factor <math><mi>S</mi></math> for symmetric quantization over
+    <math
+      ><mrow><mo>[</mo><mo>−</mo><mn>256</mn><mo>,</mo><mn>256</mn><mo>]</mo></mrow></math
+    >, the steps are so large that all the small values round to zero.
+  </p>
+  <p>
+    <strong>The result?</strong> We lose almost the entire signal. Only the outlier remains, saturated at the maximum value (<em>int8 = 127</em>).
+  </p>
+  <p>
+    Calibration aims to prevent this by estimating bounds
+    <math
+      ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+    >
+    that better reflect the model’s actual behavior. We look beyond the absolute extremes for a range that captures most of the useful values, even if
+    a few rare cases fall outside it.
+  </p>
+  <p>
+    There are several ways to estimate this range. The choice depends on when we do it in the model’s life cycle and how we weigh
+    <strong>ease of implementation</strong> against <strong>accuracy</strong>. The methods fall into two broad categories.
+    <strong>Post-training quantization</strong> (PTQ) includes dynamic and static quantization. <strong>Quantization-aware training</strong> (QAT)
+    incorporates quantization into training itself.
+  </p>
+  <h3 id="quantization-dynamique-ptq"><span class="tiny-chapter">2.4.</span> Dynamic quantization (PTQ)</h3>
+  <p>Dynamic quantization is a <strong>post-processing</strong> technique that we apply once the model has finished training. It has two stages.</p>
+  <ol class="tiny-list">
+    <li>We quantize the <strong>weights</strong> once and for all.</li>
+    <li>We quantize the <strong>activations</strong> <strong>dynamically</strong> on every forward pass during inference.</li>
+  </ol>
+  <p>
+    First, we convert the model’s weights, the fixed values learned during training, to integers (<em>int8</em>) using either a
+    <strong>symmetric</strong> or an <strong>affine</strong> scheme. This reduces the model’s memory footprint while preserving the precision of the
+    calculations.
+  </p>
+  <p>
+    Then, during inference, every time a batch of data passes through a hidden layer, we examine the resulting activations and measure their
+    <strong>range of real values</strong>
+    <math
+      ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+    >.
+  </p>
+  <figure id="figure-11">
+    <img
+      width="1506"
+      height="1226"
+      src="../../assets/tinyml/figure-11.png"
+      alt="Each network layer has its own quantization bounds."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 11.</strong> Activation ranges in successive layers.</figcaption>
+  </figure>
+  <p>
+    These bounds vary from layer to layer and even from batch to batch. The figure above shows how we collect the statistics. We examine the
+    activation distribution to find its <strong>minimum</strong> (<math><mi>a</mi></math
+    >) and <strong>maximum</strong> (<math><mi>b</mi></math
+    >).
+  </p>
+  <p>
+    We use these bounds to compute the two affine quantization parameters for each layer <math><mi>i</mi></math
+    >, namely the <strong>scale factor</strong>
+    <math
+      ><msub><mi>S</mi><mi>i</mi></msub></math
+    >
+    and the <strong>zero-point</strong>
+    <math
+      ><msub><mi>Z</mi><mi>i</mi></msub></math
+    >. Once again, we use the range
+    <math
+      ><mrow><mo>[</mo><mo>−</mo><mn>128</mn><mo>,</mo><mn>127</mn><mo>]</mo></mrow></math
+    >
+    for <em>int8</em>.
+  </p>
+  <div id="table-1" class="tiny-table" role="region" aria-label="Quantization parameters for the three layers" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Layer</th>
+          <th scope="col">1</th>
+          <th scope="col">2</th>
+          <th scope="col">3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Range</th>
+          <td>
+            <math
+              ><mrow
+                ><mo>[</mo><msub><mi>a</mi><mn>1</mn></msub
+                ><mo>,</mo><msub><mi>b</mi><mn>1</mn></msub
+                ><mo>]</mo></mrow
+              ></math
+            >
+          </td>
+          <td>
+            <math
+              ><mrow
+                ><mo>[</mo><msub><mi>a</mi><mn>2</mn></msub
+                ><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub
+                ><mo>]</mo></mrow
+              ></math
+            >
+          </td>
+          <td>
+            <math
+              ><mrow
+                ><mo>[</mo><msub><mi>a</mi><mn>3</mn></msub
+                ><mo>,</mo><msub><mi>b</mi><mn>3</mn></msub
+                ><mo>]</mo></mrow
+              ></math
+            >
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            Scale
+            <math
+              ><msub><mi>S</mi><mi>i</mi></msub></math
+            >
+          </th>
+          <td>
+            <math
+              ><mstyle displaystyle="true"
+                ><mfrac
+                  ><mrow
+                    ><msub><mi>b</mi><mn>1</mn></msub
+                    ><mo>−</mo><msub><mi>a</mi><mn>1</mn></msub></mrow
+                  ><mn>255</mn></mfrac
+                ></mstyle
+              ></math
+            >
+          </td>
+          <td>
+            <math
+              ><mstyle displaystyle="true"
+                ><mfrac
+                  ><mrow
+                    ><msub><mi>b</mi><mn>2</mn></msub
+                    ><mo>−</mo><msub><mi>a</mi><mn>2</mn></msub></mrow
+                  ><mn>255</mn></mfrac
+                ></mstyle
+              ></math
+            >
+          </td>
+          <td>
+            <math
+              ><mstyle displaystyle="true"
+                ><mfrac
+                  ><mrow
+                    ><msub><mi>b</mi><mn>3</mn></msub
+                    ><mo>−</mo><msub><mi>a</mi><mn>3</mn></msub></mrow
+                  ><mn>255</mn></mfrac
+                ></mstyle
+              ></math
+            >
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            Zero-point
+            <math
+              ><msub><mi>Z</mi><mi>i</mi></msub></math
+            >
+          </th>
+          <td colspan="3">
+            <math
+              ><mstyle displaystyle="true"
+                ><mrow
+                  ><mtext>round</mtext
+                  ><mrow
+                    ><mo>(</mo
+                    ><mrow
+                      ><mo>−</mo><mn>128</mn><mo>−</mo
+                      ><mfrac
+                        ><msub><mi>a</mi><mi>i</mi></msub
+                        ><msub><mi>S</mi><mi>i</mi></msub></mfrac
+                      ></mrow
+                    ><mo>)</mo></mrow
+                  ></mrow
+                ></mstyle
+              ></math
+            >
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Each layer thus has its own values of
+    <math
+      ><msub><mi>S</mi><mi>i</mi></msub></math
+    >
+    and
+    <math
+      ><msub><mi>Z</mi><mi>i</mi></msub></math
+    >, tailored to the dynamic range of its activations. We use the same parameters to quantize every activation <math><mi>x</mi></math> within a
+    given layer.
+  </p>
+  <figure id="figure-12">
+    <img
+      width="1448"
+      height="670"
+      src="../../assets/tinyml/figure-12.png"
+      alt="The two activations in the first layer share a scale and a zero-point. The next four share the parameters of the second layer."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 12.</strong> Dynamic quantization of activations.</figcaption>
+  </figure>
+  <p>
+    We repeat this process every time data passes through the network, with no prior calibration. The weights stay quantized. We temporarily map the
+    activations to integers, then convert them back. This approach is <strong>simple</strong>, <strong>robust</strong> and particularly effective for
+    sequence models such as <strong>LSTMs</strong> and <strong>Transformers</strong>, whose activation distributions vary considerably from batch to
+    batch.
+  </p>
+  <p>
+    The downside is that we recalculate <math><mi>S</mi></math> and <math><mi>Z</mi></math> at every inference step. Frequent conversions between
+    floating-point numbers and integers limit the speedup we can achieve compared with static quantization. Even so, dynamic quantization offers an
+    excellent balance between <strong>ease of deployment</strong>, <strong>size reduction</strong> and <strong>numerical stability</strong>.
+  </p>
+  <h3 id="quantization-statique-ptq"><span class="tiny-chapter">2.5.</span> Static quantization (PTQ)</h3>
+  <p>
+    The difference between static and dynamic quantization lies in when we compute the quantization parameters, the <strong>scale factor</strong>
+    <math><mi>S</mi></math> and the <strong>zero-point</strong> <math><mi>Z</mi></math
+    >. With static quantization, we can skip this calculation <strong>during inference</strong> because we’ve already done it
+    <strong>ahead of time</strong>. As with dynamic quantization, we quantize the weights once and for all.
+  </p>
+  <p>
+    To calibrate the model, we run a small, <strong>representative dataset</strong> through it without retraining. At each layer, observers record the
+    resulting activations and collect their real-valued ranges
+    <math
+      ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+    >, in other words, the minimum and maximum values observed during calibration.
+  </p>
+  <figure id="figure-13">
+    <img
+      width="1047"
+      height="605"
+      src="../../assets/tinyml/figure-13.png"
+      alt="Calibration data lets us estimate the lower and upper bounds for each layer."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 13.</strong> Calibrating the network for static quantization.</figcaption>
+  </figure>
+  <p>
+    We then use these ranges to compute <math><mi>S</mi></math> and <math><mi>Z</mi></math> with the same affine method as in dynamic quantization.
+    Once we’ve fixed these parameters for each layer, inference can run entirely in <em>int8</em>. The crucial difference from dynamic quantization is
+    that
+    <strong
+      >the values of <math><mi>S</mi></math> and <math><mi>Z</mi></math> stay fixed across passes</strong
+    >. We use them directly to map the activations and weights to discrete values.
+  </p>
+  <p>This approach has two major advantages.</p>
+  <ol class="tiny-list">
+    <li>
+      <strong>Much faster execution</strong>, since there’s no need to estimate the bounds
+      <math
+        ><mrow><mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>]</mo></mrow></math
+      >
+      on the fly.
+    </li>
+    <li><strong>Consistent inference</strong>, since all inputs use the same ranges and parameters, making the model’s behavior reproducible.</li>
+  </ol>
+  <p>
+    The trade-off is a possible small drop in accuracy, especially if the calibration dataset fails to capture the distributions we actually encounter
+    during inference. Unexpected extreme values get <em>clipped</em>, and we lose some of the finer variations.
+  </p>
+  <h3 id="quantization-aware-training-qat"><span class="tiny-chapter">2.6.</span> Quantization-aware training (QAT)</h3>
+  <p>
+    With this method, the model learns to account for quantization from the outset. PTQ trains a high-precision network and compresses it afterward.
+    QAT <strong>builds quantization into the training loop</strong>, so the network learns to live with the loss of precision.
+  </p>
+  <p>
+    In practice, we insert small operations called <strong>fake quantizers</strong> (fake quants) into the model. They simulate a switch to low
+    precision while keeping the same underlying data type. We quantize the values, rounding and clipping them as if they were int4 or int8, then
+    immediately “dequantize” them to continue computing in float32.
+  </p>
+  <figure id="figure-14">
+    <img
+      width="2076"
+      height="840"
+      src="../../assets/tinyml/figure-14.png"
+      alt="Between layers, the activations undergo quantization followed by dequantization."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 14.</strong> Simulating quantization during training.</figcaption>
+  </figure>
+  <p>
+    On every forward pass, the model “sees” the effects of quantization. It experiences the rounding and saturation errors it will encounter later
+    during inference. During <strong>backpropagation</strong>, these errors influence gradient descent, so the network learns to adapt to the loss of
+    precision.
+  </p>
+  <p>In practice, QAT goes beyond minimizing the loss at high precision (FP32). It looks for weights that will still work well after quantization.</p>
+  <p>
+    A typical model’s loss function may have several “valleys” (minima) where the loss is low. Some are <strong>narrow</strong>. As soon as we move
+    away from the minimum, the loss rises steeply. Others are <strong>wide</strong>, so the loss stays stable even when the weights change a little.
+  </p>
+  <p>
+    When we quantize the weights (to INT4, for example), we round their values. If the model was at a <strong>narrow</strong> minimum, rounding can
+    send the loss shooting back up. A <strong>wide</strong> minimum tolerates these approximations better.
+  </p>
+  <figure id="figure-15">
+    <img
+      width="1482"
+      height="798"
+      src="../../assets/tinyml/figure-15.png"
+      alt="The diagram compares rounding after training with simulated rounding throughout training."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 15.</strong> Two possible paths across the same loss surface.</figcaption>
+  </figure>
+  <p>
+    QAT can thus help the model settle into wider minima that are more resilient to quantization. After compression, a QAT model often has a lower
+    loss than a PTQ model, even if its FP32 loss was slightly higher.
+  </p>
+  <p>
+    With <strong>PTQ</strong>, we quantize the model after training. With <strong>QAT</strong>, we simulate quantization while training it. This extra
+    work can be particularly useful for very compact models (4 bits, 2 bits or even 1 bit), where every rounding decision counts.
+  </p>
+  <h3 id="pour-aller-plus-loin-vers-des-quantizations-extremes"><span class="tiny-chapter">2.7.</span> How far can we push quantization?</h3>
+  <p>
+    The methods we’ve covered so far, whether dynamic, static or built into training, typically use 8-bit precision (int8). Researchers are exploring
+    much lower precisions, down to 6, 4, 2 or even 1 bit per weight.
+  </p>
+  <p>
+    Recent approaches such as <strong>GPTQ</strong> <a href="#ref-2">[2]</a> and <strong>AWQ</strong> (Activation-aware Weight Quantization) push the
+    limits of post-training quantization. They aim to minimize the loss of accuracy while reducing the memory needed to store the weights. This lets
+    us run very large models on hardware with limited resources, including CPUs, consumer GPUs and edge devices.
+  </p>
+  <p>
+    Formats such as <strong>GGUF</strong> and <strong>EXL2</strong> have become popular for deploying heavily quantized models (4 bits, sometimes 2
+    bits), particularly in open-source ecosystems such as <em>llama.cpp</em> and <em>Ollama</em>.
+  </p>
+  <p>
+    This work marks a major shift. Quantization has grown from a post-training optimization step into a design principle. New architectures now aim to
+    run at very low precision from the outset.
+  </p>
+</section>
+<section id="pruning">
+  <h2><span class="tiny-chapter">3.</span> Pruning away unnecessary parameters</h2>
+  <p>
+    Pruning a neural network means <strong>removing parameters</strong> that are <strong>unnecessary</strong> or <strong>redundant</strong> to make
+    the model small enough to deploy on devices with strict limits on memory, computing power and energy. In TinyML, where we work with
+    microcontrollers, sensors and embedded systems, pruning reduces model size and can also reduce latency and energy use. These savings are essential
+    for running a model on an MCU or another device with limited resources.
+  </p>
+  <p>
+    There are two broad approaches. With <strong>post-training pruning</strong>, we train the model as usual and then prune it as a compression step.
+    With <strong>train-time pruning</strong>, we prune the network as it learns or incorporate sparsity constraints into training.
+  </p>
+  <h3 id="pruning-par-magnitude-des-poids"><span class="tiny-chapter">3.1.</span> Pruning by weight magnitude</h3>
+  <p>
+    This method <a href="#ref-3">[3]</a> rests on a simple assumption. In a trained neural network, weights with a small absolute value (low
+    magnitude) contribute little to the model’s output, so we can remove them by setting them to zero with little impact on performance.
+  </p>
+  <p>
+    In practice, we apply a binary mask to each weight
+    <math
+      ><msub><mi>w</mi><mi>i</mi></msub></math
+    >
+    as follows.
+  </p>
+  <div class="equation" id="eq-10" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mover accent="true"
+          ><msub><mi>w</mi><mi>i</mi></msub
+          ><mo>~</mo></mover
+        ><mo>=</mo
+        ><mrow
+          ><mo>{</mo
+          ><mtable class="tiny-cases"
+            ><mtr
+              ><mtd
+                ><mrow
+                  ><msub><mi>w</mi><mi>i</mi></msub
+                  ><mtext> if </mtext><mo>|</mo><msub><mi>w</mi><mi>i</mi></msub
+                  ><mo>|</mo><mo>≥</mo><mi>τ</mi></mrow
+                ></mtd
+              ></mtr
+            ><mtr
+              ><mtd
+                ><mrow><mn>0</mn><mtext>otherwise</mtext></mrow></mtd
+              ></mtr
+            ></mtable
+          ></mrow
+        ></mrow
+      ></math
+    ><span class="eq-no">(10)</span>
+  </div>
+  <p>
+    To choose a threshold <math><mi>τ</mi></math
+    >, we can collect the absolute values of all the weights, either layer by layer or across the whole network. We then calculate a threshold
+    <math><mi>τ</mi></math
+    >, for example the <math><mi>p</mi></math
+    >th percentile of this distribution, or decide in advance to remove <math><mi>p</mi></math
+    >% of the weights. The result is a sparse network with many zero weights and the same topology, as in the example below.
+  </p>
+  <figure id="figure-16">
+    <img
+      width="1427"
+      height="451"
+      src="../../assets/tinyml/figure-16.png"
+      alt="After thresholding, some connections have disappeared, but all the layers remain."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 16.</strong> Pruning low-magnitude weights.</figcaption>
+  </figure>
+  <p>
+    Here we remove the weights with a magnitude below <math><mn>0.5</mn></math
+    >.
+  </p>
+  <p>
+    Once we’ve applied the mask and set the low-magnitude weights to zero, we fine-tune the model. During fine-tuning, we
+    <strong>keep the pruned weights at zero</strong> to preserve the pruned structure. The model learns to readjust the remaining weights to recover
+    as much of its original accuracy as possible.
+  </p>
+  <p>
+    We can repeat the cycle of <strong>pruning</strong> → <strong>fine-tuning</strong> → another round of <strong>pruning</strong> → more fine-tuning
+    until we reach the desired sparsity or the drop in performance becomes too great.
+  </p>
+  <h3 id="pruning-de-filtres-de-convolution"><span class="tiny-chapter">3.2.</span> Pruning convolutional filters</h3>
+  <p>
+    This method <a href="#ref-4">[4]</a> <strong>removes entire filters</strong> from convolutional layers, going beyond pruning individual weights.
+    Each filter acts as a little detector for edges, textures, patterns and so on. Some of these detectors produce very weak or redundant
+    <strong>feature maps</strong>. We can remove those filters from the model with little effect on its performance.
+  </p>
+  <p>
+    To measure the importance of a filter
+    <math
+      ><msub
+        ><mi>ℱ</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub
+      ></math
+    >
+    in layer <math><mi>i</mi></math
+    >, we sum the absolute values of its weights.
+  </p>
+  <div class="equation" id="eq-11" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msub><mi>s</mi><mi>j</mi></msub
+        ><mo>=</mo
+        ><munderover
+          ><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>1</mn></mrow
+          ><msub><mi>n</mi><mi>i</mi></msub></munderover
+        ><munder
+          ><mo>∑</mo><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></munder
+        ><mo>|</mo
+        ><msub
+          ><mi>w</mi><mrow><mi>j</mi><mo>,</mo><mi>l</mi><mo>,</mo><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub
+        ><mo>|</mo></mrow
+      ></math
+    ><span class="eq-no">(11)</span>
+  </div>
+  <p>
+    Here,
+    <math
+      ><msub><mi>n</mi><mi>i</mi></msub></math
+    >
+    is the number of input channels. The weight
+    <math
+      ><msub
+        ><mi>w</mi><mrow><mi>j</mi><mo>,</mo><mi>l</mi><mo>,</mo><mi>u</mi><mo>,</mo><mi>v</mi></mrow></msub
+      ></math
+    >
+    sits at position
+    <math
+      ><mrow
+        ><mo>(</mo><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow
+        ><mo>)</mo></mrow
+      ></math
+    >
+    in the kernel for channel <math><mi>l</mi></math> of filter <math><mi>j</mi></math
+    >. The resulting score estimates the filter’s importance.
+  </p>
+  <p>
+    In practice, we rank the filters in a layer by their score
+    <math
+      ><msub><mi>s</mi><mi>j</mi></msub></math
+    >. We then have two options.
+  </p>
+  <ul class="tiny-list">
+    <li>Choose a <strong>percentage</strong> of filters to remove (30%, for example).</li>
+    <li>
+      Set a <strong>magnitude threshold</strong> and remove all filters with a score
+      <math
+        ><msub><mi>s</mi><mi>j</mi></msub></math
+      >
+      below it.
+    </li>
+  </ul>
+  <p>We can make this choice <strong>layer by layer</strong> or <strong>globally</strong> across the whole network.</p>
+  <p>
+    The image below shows a convolutional layer as a matrix of kernels with
+    <math
+      ><mrow
+        ><msub><mi>n</mi><mi>i</mi></msub
+        ><mo>=</mo><mn>4</mn></mrow
+      ></math
+    >
+    input channels and
+    <math
+      ><mrow
+        ><msub
+          ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+        ><mo>=</mo><mn>5</mn></mrow
+      ></math
+    >
+    filters (the columns of the matrix). Each filter operates on every input channel. Each cell in its column represents a small kernel, for example
+    3×3. For each filter, we sum the absolute values of all its weights. Here, the filter at index 4 has the lowest score
+    <math
+      ><msub><mi>s</mi><mi>j</mi></msub></math
+    >. We remove its <strong>feature map</strong> and the <strong>corresponding row</strong> in the matrix of the next layer, which represents the
+    associated channel. The blue hatching marks the areas we remove.
+  </p>
+  <figure id="figure-17">
+    <img
+      width="2276"
+      height="531"
+      src="../../assets/tinyml/figure-17.png"
+      alt="Removing a filter also removes its activation map and the corresponding channels in the next layer."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 17.</strong> Pruning a convolutional filter.</figcaption>
+  </figure>
+  <p>
+    After pruning, we <strong>fine-tune</strong> the network by retraining it on the original data to recover much of the lost accuracy. In the
+    original paper <a href="#ref-4">[4]</a>, this step kept accuracy almost identical to that of the initial model while cutting the number of
+    convolution operations (FLOPs) by <strong>30 to 40%</strong>.
+  </p>
+  <p>
+    The percentage or threshold we choose has a strong influence on performance, though, and <strong>careful fine-tuning</strong> remains essential to
+    stabilize the model’s accuracy.
+  </p>
+</section>
+<section id="distillation">
+  <h2><span class="tiny-chapter">4.</span> Distilling the essentials of a large model</h2>
+  <p>
+    In <strong>knowledge distillation</strong> (<strong>KD</strong>), we train a <strong>small model</strong> (the <strong>student</strong>) to
+    <strong>imitate the behavior</strong> of a <strong>large model</strong> (the <strong>teacher</strong>). The idea is simple. The teacher learns the
+    full task, then the student learns to reproduce its answers while staying smaller, faster and less resource-intensive. We call this
+    <strong>response-based knowledge distillation</strong> because the student copies the teacher’s outputs.
+  </p>
+  <p>
+    Much like a teacher in a classroom, the teacher model passes its knowledge on to the student. With the right training, the simpler student can
+    come very close to the teacher’s performance.
+  </p>
+  <figure id="figure-18">
+    <img
+      width="997"
+      height="772"
+      src="../../assets/tinyml/figure-18.png"
+      alt="A large, pretrained network guides a smaller network as it learns."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 18.</strong> Knowledge distillation.</figcaption>
+  </figure>
+  <p>
+    This approach lets us <strong>reduce the size and running cost</strong> of models with little loss of accuracy. A well-known example is
+    <strong>DistilBERT</strong>, a compact version of BERT. Its authors report that the model is 40% smaller and 60% faster while retaining 97% of
+    BERT’s language understanding performance <a href="#ref-5">[5]</a>.
+  </p>
+  <p>
+    In <strong>TinyML</strong>, distillation lets us transfer what a large model has learned to a network that can run on a
+    <strong>microcontroller</strong>. We can combine it with <strong>pruning</strong> and <strong>quantization</strong>.
+  </p>
+  <h3 id="response-based-kd"><span class="tiny-chapter">4.1.</span> Response-based KD</h3>
+  <p>
+    The simplest and most widely used form of distillation is <strong>response-based KD</strong>.
+    <strong>Geoffrey Hinton et al. (2015)</strong> popularized it in their paper <em>“Distilling the Knowledge in a Neural Network”</em>
+    <a href="#ref-6">[6]</a>. The idea, typically applied to classification tasks, is to train a small model (the <strong>student</strong>) to
+    <strong>imitate the output probabilities</strong> of a large model (the <strong>teacher</strong>), giving the student more to learn from than the
+    dataset labels alone.
+  </p>
+  <p>
+    We start with an accurate, pretrained <strong>teacher</strong> model. We then train a smaller <strong>student</strong> model to reproduce the
+    teacher’s outputs.
+  </p>
+  <p>The student receives two kinds of information.</p>
+  <ul class="tiny-list">
+    <li>The <strong>ground-truth labels</strong> in the dataset, which give the actual class of each example.</li>
+    <li>The <strong>teacher’s outputs</strong>, called <strong>soft targets</strong>.</li>
+  </ul>
+  <p>
+    The last layer of the network computes these soft targets, often with a <strong>softmax</strong> function that converts
+    <strong>logits</strong> (unnormalized outputs) into probabilities.
+  </p>
+  <figure id="figure-19">
+    <img
+      width="1355"
+      height="508"
+      src="../../assets/tinyml/figure-19.png"
+      alt="Given a picture of a cat, the network produces scores that softmax converts into probabilities."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 19.</strong> Computing the teacher’s probabilities.</figcaption>
+  </figure>
+  <p>
+    Now we’ll introduce a
+    <strong
+      >temperature <math><mi>T</mi></math></strong
+    >
+    to “soften” this distribution. This gives us a <strong>temperature-scaled softmax</strong>. We define the probability of class
+    <math><mi>i</mi></math> at temperature <math><mi>T</mi></math
+    >, denoted by
+    <math
+      ><msubsup
+        ><mi>p</mi><mi>i</mi><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow></msubsup
+      ></math
+    >, as
+  </p>
+  <div class="equation" id="eq-12" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msubsup
+          ><mi>p</mi><mi>i</mi><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow></msubsup
+        ><mo>=</mo
+        ><mfrac
+          ><msup
+            ><mi>e</mi
+            ><mrow
+              ><msub><mi>z</mi><mi>i</mi></msub
+              ><mtext>/</mtext><mi>T</mi></mrow
+            ></msup
+          ><mrow
+            ><munder><mo>∑</mo><mi>j</mi></munder
+            ><msup
+              ><mi>e</mi
+              ><mrow
+                ><msub><mi>z</mi><mi>j</mi></msub
+                ><mtext>/</mtext><mi>T</mi></mrow
+              ></msup
+            ></mrow
+          ></mfrac
+        ></mrow
+      ></math
+    ><span class="eq-no">(12)</span>
+  </div>
+  <p>
+    Here,
+    <math
+      ><msub><mi>z</mi><mi>i</mi></msub></math
+    >
+    is the model’s raw output for class <math><mi>i</mi></math
+    >. When
+    <math
+      ><mrow><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math
+    >, we recover the standard softmax, where the classes with the highest logits dominate. When
+    <math
+      ><mrow><mi>T</mi><mo>&gt;</mo><mn>1</mn></mrow></math
+    >, the distribution becomes <strong>flatter</strong> and <strong>more informative</strong>.
+  </p>
+  <p>Raising the temperature gives more weight to classes that initially had low probabilities. The probabilities in the diagram are rounded.</p>
+  <figure id="figure-20">
+    <img
+      width="1099"
+      height="814"
+      src="../../assets/tinyml/figure-20.png"
+      alt="Given the same scores, a higher temperature gives more weight to the less likely classes."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 20.</strong> The effect of temperature on softmax.</figcaption>
+  </figure>
+  <p>
+    For the student to imitate the teacher, its output probability distribution must come as close as possible to the teacher’s. We need a way to
+    measure the difference between the two distributions. The most common choice is the <strong>Kullback–Leibler divergence (KL divergence)</strong>.
+  </p>
+  <div class="equation" id="eq-13" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mtext>KL</mtext
+        ><mrow
+          ><mo>(</mo><mrow><mi>P</mi><mo>|</mo><mi>Q</mi></mrow
+          ><mo>)</mo></mrow
+        ><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder
+        ><msub><mi>P</mi><mi>i</mi></msub
+        ><mo>log</mo
+        ><mfrac
+          ><msub><mi>P</mi><mi>i</mi></msub
+          ><msub><mi>Q</mi><mi>i</mi></msub></mfrac
+        ></mrow
+      ></math
+    ><span class="eq-no">(13)</span>
+  </div>
+  <p>In this expression,</p>
+  <ul class="tiny-list">
+    <li>
+      <math
+        ><mrow
+          ><mi>P</mi><mo>=</mo
+          ><msubsup
+            ><mi>p</mi><mi>t</mi><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow></msubsup
+          ></mrow
+        ></math
+      >
+      is the teacher’s output probability distribution at temperature <math><mi>T</mi></math
+      >,
+    </li>
+    <li>
+      <math
+        ><mrow
+          ><mi>Q</mi><mo>=</mo
+          ><msubsup
+            ><mi>p</mi><mi>s</mi><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow></msubsup
+          ></mrow
+        ></math
+      >
+      is the student’s output probability distribution at the same temperature <math><mi>T</mi></math
+      >.
+    </li>
+  </ul>
+  <p>
+    KL divergence measures how far one distribution <math><mi>Q</mi></math> (the student’s) deviates from another <math><mi>P</mi></math> (the
+    teacher’s). If <math><mi>Q</mi></math> is identical to <math><mi>P</mi></math
+    >, the divergence is <math><mn>0</mn></math
+    >. This makes it a natural choice for encouraging the student to resemble the teacher, and we’ll include it in the loss function.
+  </p>
+  <p>
+    The student also needs to learn to predict the correct class. So we add the standard <strong>cross-entropy (CE)</strong> loss between the
+    ground-truth labels <math><mi>y</mi></math> and the student’s outputs
+    <math
+      ><msub><mi>p</mi><mi>s</mi></msub></math
+    >
+    at temperature
+    <math
+      ><mrow><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math
+    >.
+  </p>
+  <div class="equation" id="eq-14" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mtext>CE</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>y</mi><mo>,</mo
+            ><msubsup
+              ><mi>p</mi><mi>s</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+            ></mrow
+          ><mo>)</mo></mrow
+        ><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder
+        ><msub><mi>y</mi><mi>i</mi></msub
+        ><mo>log</mo
+        ><msubsup
+          ><mi>p</mi><mrow><mi>s</mi><mo>,</mo><mi>i</mi></mrow
+          ><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+        ></mrow
+      ></math
+    ><span class="eq-no">(14)</span>
+  </div>
+  <p>
+    Here,
+    <math
+      ><msub><mi>y</mi><mi>i</mi></msub></math
+    >
+    equals <math><mn>1</mn></math> only for the correct class and <math><mn>0</mn></math> for all the others. In practice, just one term in the sum
+    contributes to the loss, as the following example shows.
+  </p>
+  <figure id="figure-21">
+    <img
+      width="1441"
+      height="397"
+      src="../../assets/tinyml/figure-21.png"
+      alt="The class with a label of 1 determines which term of the sum contributes to the calculation."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 21.</strong> Computing cross-entropy.</figcaption>
+  </figure>
+  <p>
+    This part reminds the student of the ground truth and keeps it from blindly copying the teacher’s mistakes. Even if the student matches the
+    teacher’s distribution perfectly, a wrong prediction will still incur a high loss.
+  </p>
+  <p>We combine <strong>cross-entropy</strong> and <strong>KL divergence</strong> to obtain the total loss</p>
+  <div class="equation" id="eq-15" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mi>ℒ</mi><mo>=</mo
+        ><mrow
+          ><mo>(</mo><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow
+          ><mo>)</mo></mrow
+        ><mtext>CE</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>y</mi><mo>,</mo
+            ><msubsup
+              ><mi>p</mi><mi>s</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup
+            ></mrow
+          ><mo>)</mo></mrow
+        ><mo>+</mo><mi>α</mi><msup><mi>T</mi><mn>2</mn></msup
+        ><mtext>KL</mtext
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><msubsup
+              ><mi>p</mi><mi>t</mi><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow></msubsup
+            ><mo>|</mo
+            ><msubsup
+              ><mi>p</mi><mi>s</mi><mrow><mo>(</mo><mi>T</mi><mo>)</mo></mrow></msubsup
+            ></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    ><span class="eq-no">(15)</span>
+  </div>
+  <p>where</p>
+  <ul class="tiny-list">
+    <li>
+      <math
+        ><mrow><mi>α</mi><mo>∈</mo><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></mrow></math
+      >
+      balances learning from the true labels against imitating the teacher. A typical value is <math><mn>0.5</mn></math
+      >.
+    </li>
+    <li>
+      <math><mi>T</mi></math> is the softmax temperature, usually between 2 and 5.
+    </li>
+    <li>
+      The factor
+      <math
+        ><msup><mi>T</mi><mn>2</mn></msup></math
+      >
+      <strong>compensates for the decrease in gradient magnitude</strong> at high temperatures.
+    </li>
+  </ul>
+  <p>
+    <strong>Cross-entropy</strong> encourages the student to get the answer right, while <strong>KL divergence</strong> encourages it to think like
+    the teacher. Combining the two gives us a smaller model that’s also more accurate, robust and stable.
+  </p>
+  <h3 id="feature-based-kd-fitnets"><span class="tiny-chapter">4.2.</span> Feature-based KD with FitNets</h3>
+  <p>
+    We’ve seen how a <strong>student</strong> can imitate a <strong>teacher</strong>’s outputs (<strong>response-based KD</strong>). We can go a step
+    further and teach it to imitate the teacher’s internal activations, the “things the teacher sees” before it produces an output. That’s the idea
+    behind <strong>FitNets</strong> <a href="#ref-7">[7]</a>, a method of distilling features (<strong>feature-based KD</strong>) developed for
+    convolutional neural networks (CNNs) in computer vision.
+  </p>
+  <p>
+    The idea is to guide the <strong>student</strong> with the ground-truth labels, the final probabilities and the intermediate feature maps of the
+    <strong>teacher</strong>. In FitNets, the <strong>student</strong> is <strong>thinner</strong> than the teacher, potentially with fewer
+    parameters, yet <strong>deeper</strong>.
+  </p>
+  <figure id="figure-22">
+    <img
+      width="1341"
+      height="748"
+      src="../../assets/tinyml/figure-22.png"
+      alt="The hint layer of the large network connects to the guided layer of the smaller network."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 22.</strong> Transferring information between intermediate layers.</figcaption>
+  </figure>
+  <p>
+    We want the student to <strong>imitate the activations</strong> of the teacher’s “hint” layer using a <strong>regression loss</strong> (often mean
+    squared error, or MSE). The activations have different dimensions because the student is thinner, so we add an <strong>adapter</strong> (or
+    <strong>regressor</strong>) to transform the student’s output before comparing the two.
+  </p>
+  <p>
+    We use
+    <math
+      ><mrow
+        ><msub><mi>u</mi><mi>h</mi></msub
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>x</mi><mo>;</mo><msub><mi>W</mi><mtext>hint</mtext></msub></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    >
+    to denote the teacher’s activations up to the <strong>hint</strong> layer,
+    <math
+      ><mrow
+        ><msub><mi>v</mi><mi>g</mi></msub
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>x</mi><mo>;</mo><msub><mi>W</mi><mtext>guided</mtext></msub></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    >
+    for the student’s activations up to the <strong>guided</strong> layer and
+    <span class="tiny-formula" tabindex="0"
+      ><math
+        ><mrow
+          ><mi>r</mi
+          ><mrow
+            ><mo>(</mo
+            ><mrow
+              ><msub><mi>v</mi><mi>g</mi></msub
+              ><mrow
+                ><mo>(</mo
+                ><mrow
+                  ><mi>x</mi><mo>;</mo><msub><mi>W</mi><mtext>guided</mtext></msub></mrow
+                ><mo>)</mo></mrow
+              ><mo>,</mo><msub><mi>W</mi><mi>r</mi></msub></mrow
+            ><mo>)</mo></mrow
+          ></mrow
+        ></math
+      ></span
+    >
+    for the <strong>adapter</strong> applied to the intermediate output of the student’s guided layer.
+  </p>
+  <p>
+    We can then write the <strong>hint training</strong> loss, denoted by
+    <math
+      ><msub><mi>ℒ</mi><mtext>HT</mtext></msub></math
+    >, as
+  </p>
+  <div class="equation" id="eq-16" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msub><mi>ℒ</mi><mtext>HT</mtext></msub
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><msub><mi>W</mi><mtext>guided</mtext></msub
+            ><mo>,</mo><msub><mi>W</mi><mi>r</mi></msub></mrow
+          ><mo>)</mo></mrow
+        ><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac
+        ><mo>‖</mo><msub><mi>u</mi><mi>h</mi></msub
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>x</mi><mo>,</mo><msub><mi>W</mi><mtext>hint</mtext></msub></mrow
+          ><mo>)</mo></mrow
+        ><mo>−</mo><mi>r</mi
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><msub><mi>v</mi><mi>g</mi></msub
+            ><mrow
+              ><mo>(</mo
+              ><mrow
+                ><mi>x</mi><mo>,</mo><msub><mi>W</mi><mtext>guided</mtext></msub></mrow
+              ><mo>)</mo></mrow
+            ><mo>,</mo><msub><mi>W</mi><mi>r</mi></msub></mrow
+          ><mo>)</mo></mrow
+        ><msup><mo>‖</mo><mn>2</mn></msup></mrow
+      ></math
+    ><span class="eq-no">(16)</span>
+  </div>
+  <p>where</p>
+  <ul class="tiny-list">
+    <li>
+      <math
+        ><msub><mi>W</mi><mtext>hint</mtext></msub></math
+      >,
+      <math
+        ><msub><mi>W</mi><mtext>guided</mtext></msub></math
+      >
+      and
+      <math
+        ><msub><mi>W</mi><mi>r</mi></msub></math
+      >
+      are the weights of the teacher, the student and the adapter, respectively,
+    </li>
+    <li>
+      the squared norm
+      <math
+        ><mrow
+          ><mo>‖</mo><mo>…</mo><msup><mo>‖</mo><mn>2</mn></msup></mrow
+        ></math
+      >
+      gives the <strong>sum of the squared differences</strong> between activations.
+    </li>
+  </ul>
+  <figure id="figure-23">
+    <img
+      width="836"
+      height="791"
+      src="../../assets/tinyml/figure-23.png"
+      alt="A regression layer lets us compare the two networks’ activations despite their different dimensions."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 23.</strong> The role of the adapter in FitNets.</figcaption>
+  </figure>
+  <p>
+    We minimize this loss in the first of two training stages in FitNets. During <strong>hint training</strong>, we train the adapter and the first
+    part of the student (up to the guided layer) to reproduce the teacher’s intermediate activations. This supervision acts as a form of guided
+    pretraining that helps the network learn useful representations early on.
+  </p>
+  <p>
+    Once this first stage is complete, we move on to <strong>full knowledge distillation</strong>. We train the student end to end to imitate the
+    teacher’s outputs, just as in the response-based KD method we saw earlier. The weights learned during hint training give us a solid starting
+    point, making the overall training process more stable and efficient.
+  </p>
+  <p>
+    We can think of this method as a form of <strong>curriculum learning</strong>. The <strong>student</strong> starts with a “simple” objective,
+    reproducing an intermediate layer. It then moves on to the more “complex” objective of imitating the final outputs. This gradual progression makes
+    training more stable and improves regularization. In other words, before we ask the student to imitate the teacher’s conclusions, we teach it to
+    “see” the world the way the teacher does.
+  </p>
+  <p>
+    These two stages combine <strong>stability</strong> and <strong>efficiency</strong> while substantially reducing the resources required. The
+    result can be a much smaller, more efficient model with little loss of accuracy. In the original FitNets paper <a href="#ref-7">[7]</a>, the
+    authors evaluated their networks on <strong>CIFAR-10</strong>. The table below compares the teacher’s performance with that of several deeper but
+    much smaller students.
+  </p>
+  <div id="table-2" class="tiny-table" role="region" aria-label="Performance of the teacher and the four FitNets" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Layers</th>
+          <th scope="col">Parameters</th>
+          <th scope="col">Operations</th>
+          <th scope="col">Accuracy</th>
+          <th scope="col">Speedup</th>
+          <th scope="col">Compression ratio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Teacher</th>
+          <td>5</td>
+          <td>~9M</td>
+          <td>~725M</td>
+          <td>90.18%</td>
+          <td>1</td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <th scope="row">FitNet 1</th>
+          <td>11</td>
+          <td>~250K</td>
+          <td>~30M</td>
+          <td>89.01%</td>
+          <td><strong>13.36</strong></td>
+          <td><strong>36</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">FitNet 2</th>
+          <td>11</td>
+          <td>~862K</td>
+          <td>~108M</td>
+          <td><strong>91.06%</strong></td>
+          <td>4.64</td>
+          <td>10.44</td>
+        </tr>
+        <tr>
+          <th scope="row">FitNet 3</th>
+          <td>13</td>
+          <td>~1.6M</td>
+          <td>~392M</td>
+          <td><strong>91.10%</strong></td>
+          <td>1.37</td>
+          <td>5.62</td>
+        </tr>
+        <tr>
+          <th scope="row">FitNet 4</th>
+          <td>19</td>
+          <td>~2.5M</td>
+          <td>~382M</td>
+          <td><strong>91.61%</strong></td>
+          <td>1.52</td>
+          <td>3.60</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    FitNet 1 shows that we can reduce model size by a factor of <strong>36</strong> and increase speed by a factor of more than
+    <strong>13</strong> while keeping accuracy close to the teacher’s. Even more striking, some of the distilled architectures (FitNets 2, 3 and 4)
+    outperform the teacher in accuracy despite having far fewer parameters. On this dataset, a more compact model can also generalize better.
+  </p>
+</section>
+<section id="architectures">
+  <h2><span class="tiny-chapter">5.</span> Lightweight architectures for TinyML</h2>
+  <p>
+    Compression techniques such as <strong>quantization</strong>, <strong>distillation</strong> and <strong>pruning</strong> have profoundly changed
+    how we deploy deep learning models on devices with limited resources. In many cases, though, even a compressed model is too large to run on a
+    microcontroller. That’s when we need to rethink the architecture itself.
+  </p>
+  <p>
+    This challenge gave rise to a new generation of networks designed for embedded devices from the start. These models are lightweight by design.
+    They build the principles of compression (lower precision, parameter sharing and elimination of redundancy)
+    <strong>directly into the network structure</strong> through separable filters, inverted blocks, narrower layers and factorized convolutions.
+  </p>
+  <p>
+    These architectures now form the foundation of TinyML. They can process images, sound or sensor data without relying on the cloud. Let’s look at a
+    few prominent examples.
+  </p>
+  <h3 id="mobilenetv2-vision-par-ordinateur"><span class="tiny-chapter">5.1.</span> MobileNetV2 for computer vision</h3>
+  <p>
+    Google developed MobileNetV2 <a href="#ref-8">[8]</a> in 2018 around three main ideas. It combines
+    <strong>depthwise separable convolutions</strong> (used in MobileNetV1 <a href="#ref-9">[9]</a>) with <strong>linear bottlenecks</strong> and
+    <strong>inverted residuals</strong>. These mechanisms dramatically reduce computation and memory requirements while maintaining good accuracy.
+    They’ve made it a reference architecture for <strong>embedded vision</strong> and TinyML.
+  </p>
+  <h4>Revisiting depthwise separable convolutions in MobileNetV1</h4>
+  <p>
+    Before we dive into MobileNetV2, let’s revisit the factorization technique that MobileNetV1 uses, the
+    <strong>depthwise separable convolution</strong>.
+  </p>
+  <p>
+    In a <strong>standard convolution</strong>, we apply a set of kernels to the input
+    <span class="tiny-formula" tabindex="0"
+      ><math
+        ><mrow
+          ><msub><mi>X</mi><mi>i</mi></msub
+          ><mo>∈</mo
+          ><msup
+            ><mi>ℝ</mi
+            ><mrow
+              ><msub><mi>h</mi><mi>i</mi></msub
+              ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+              ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+            ></msup
+          ></mrow
+        ></math
+      ></span
+    >. These
+    <math
+      ><mrow><mi>k</mi><mo>×</mo><mi>k</mi></mrow></math
+    >
+    kernels combine information across both spatial positions and channels. We can think of the kernel tensor as a set of
+    <math
+      ><msub
+        ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+      ></math
+    >
+    filters, each of size
+    <math
+      ><mrow
+        ><mi>k</mi><mo>×</mo><mi>k</mi><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+      ></math
+    >
+    and each producing one output channel. If the spatial resolution stays the same, the output
+    <math
+      ><msub
+        ><mi>X</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+      ></math
+    >
+    has dimensions
+    <math
+      ><mrow
+        ><msub><mi>h</mi><mi>i</mi></msub
+        ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+        ><mo>×</mo
+        ><msub
+          ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+        ></mrow
+      ></math
+    >. The computational cost of a standard 2D convolution is
+  </p>
+  <div class="equation" id="eq-17" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msub><mi>h</mi><mi>i</mi></msub
+        ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+        ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub
+        ><mo>×</mo
+        ><msub
+          ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+        ><mo>×</mo><msup><mi>k</mi><mn>2</mn></msup
+        ><mo>,</mo></mrow
+      ></math
+    ><span class="eq-no">(17)</span>
+  </div>
+  <figure id="figure-24">
+    <img
+      width="1338"
+      height="496"
+      src="../../assets/tinyml/figure-24.png"
+      alt="Each filter spans all input channels and produces one activation map."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 24.</strong> Standard convolution.</figcaption>
+  </figure>
+  <p>
+    Each
+    <math
+      ><mrow
+        ><mi>k</mi><mo>×</mo><mi>k</mi><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+      ></math
+    >
+    filter produces one of the
+    <math
+      ><msub
+        ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+      ></math
+    >
+    output channels. In the diagram above, we use
+    <math
+      ><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow></math
+    >, just as in MobileNetV2.
+  </p>
+  <p>
+    To reduce this cost, MobileNetV1 replaces the operation with a <strong>depthwise separable convolution</strong> that splits the work into two
+    steps.
+  </p>
+  <ol class="tiny-list">
+    <li>
+      <strong>Depthwise convolution.</strong> We apply a separate
+      <math
+        ><mrow><mn>3</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>1</mn></mrow></math
+      >
+      filter to each input channel (here,
+      <math
+        ><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow></math
+      >). This produces an intermediate map
+      <span class="tiny-formula" tabindex="0"
+        ><math
+          ><mrow
+            ><msub
+              ><mi>X</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+            ><mo>∈</mo
+            ><msup
+              ><mi>ℝ</mi
+              ><mrow
+                ><msub><mi>h</mi><mi>i</mi></msub
+                ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+                ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+              ></msup
+            ></mrow
+          ></math
+        ></span
+      >
+      at a cost of
+      <div class="equation" id="eq-18" tabindex="0">
+        <math display="block"
+          ><mrow
+            ><msub><mi>h</mi><mi>i</mi></msub
+            ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+            ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub
+            ><mo>×</mo><msup><mi>k</mi><mn>2</mn></msup
+            ><mo>.</mo></mrow
+          ></math
+        ><span class="eq-no">(18)</span>
+      </div>
+    </li>
+    <li>
+      <strong>Pointwise convolution (1×1).</strong> We then apply
+      <math
+        ><mrow
+          ><mn>1</mn><mo>×</mo><mn>1</mn><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+        ></math
+      >
+      kernels to combine the
+      <math
+        ><msub><mi>n</mi><mi>i</mi></msub></math
+      >
+      channels and produce
+      <math
+        ><msub
+          ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+        ></math
+      >
+      output channels. The cost of this step is
+      <div class="equation" id="eq-19" tabindex="0">
+        <math display="block"
+          ><mrow
+            ><msub><mi>h</mi><mi>i</mi></msub
+            ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+            ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub
+            ><mo>×</mo
+            ><msub
+              ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+            ><mo>.</mo></mrow
+          ></math
+        ><span class="eq-no">(19)</span>
+      </div>
+    </li>
+  </ol>
+  <figure id="figure-25">
+    <img
+      width="1603"
+      height="435"
+      src="../../assets/tinyml/figure-25.png"
+      alt="A spatial filter operates on each channel separately before a 1 × 1 convolution combines the channels."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 25.</strong> Depthwise separable convolution.</figcaption>
+  </figure>
+  <p>
+    The total cost of a depthwise separable convolution is now just
+    <span class="tiny-formula" tabindex="0"
+      ><math
+        ><mrow
+          ><msub><mi>h</mi><mi>i</mi></msub
+          ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+          ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub
+          ><mrow
+            ><mo>(</mo
+            ><mrow
+              ><msup><mi>k</mi><mn>2</mn></msup
+              ><mo>+</mo
+              ><msub
+                ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+              ></mrow
+            ><mo>)</mo></mrow
+          ></mrow
+        ></math
+      ></span
+    >
+    instead of
+    <span class="tiny-formula" tabindex="0"
+      ><math
+        ><mrow
+          ><msub><mi>h</mi><mi>i</mi></msub
+          ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+          ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub
+          ><mo>×</mo
+          ><msub
+            ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+          ><mo>×</mo><msup><mi>k</mi><mn>2</mn></msup></mrow
+        ></math
+      ></span
+    >. For
+    <math
+      ><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow></math
+    >, this typically cuts the cost by a factor of about 8 to 9, with very little loss of accuracy.
+  </p>
+  <h4>Linear bottlenecks</h4>
+  <p>
+    In a convolutional network, the kernel matrix corresponds to a layer
+    <math
+      ><msub><mi>L</mi><mi>i</mi></msub></math
+    >
+    that takes an input tensor
+    <math
+      ><msub><mi>X</mi><mi>i</mi></msub></math
+    >
+    of shape
+    <math
+      ><mrow
+        ><msub><mi>h</mi><mi>i</mi></msub
+        ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub
+        ><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+      ></math
+    >. Here,
+    <math
+      ><msub><mi>h</mi><mi>i</mi></msub></math
+    >
+    is the height of the activation map,
+    <math
+      ><msub><mi>w</mi><mi>i</mi></msub></math
+    >
+    its width and
+    <math
+      ><msub><mi>n</mi><mi>i</mi></msub></math
+    >
+    the number of channels (or depth).
+  </p>
+  <p>
+    The output tensor
+    <math
+      ><msub
+        ><mi>X</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+      ></math
+    >
+    of shape
+    <span class="tiny-formula" tabindex="0"
+      ><math
+        ><mrow
+          ><msub
+            ><mi>h</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+          ><mo>×</mo
+          ><msub
+            ><mi>w</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+          ><mo>×</mo
+          ><msub
+            ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+          ></mrow
+        ></math
+      ></span
+    >
+    in turn becomes the input to the next layer, and so on. These tensors hold the activations. They’re simply the network’s
+    <strong>intermediate outputs</strong> between convolution operations.
+  </p>
+  <figure id="figure-26">
+    <img
+      width="2276"
+      height="1004"
+      src="../../assets/tinyml/figure-26.png"
+      alt="The first step processes the channels separately. The cost of the second step depends on the number of output channels."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 26.</strong> Cost of the two steps in a separable convolution.</figcaption>
+  </figure>
+  <p>
+    We can think of these activations as a set of
+    <math
+      ><mrow
+        ><msub><mi>h</mi><mi>i</mi></msub
+        ><mo>×</mo><msub><mi>w</mi><mi>i</mi></msub></mrow
+      ></math
+    >
+    “pixels,” each a vector of dimension
+    <math
+      ><msub><mi>n</mi><mi>i</mi></msub></math
+    >. This is the space in which the <strong>manifolds of interest</strong> studied in MobileNetV2 lie. In practice, these manifolds often have a
+    <strong>low intrinsic dimension</strong>. Even when
+    <math
+      ><msub><mi>n</mi><mi>i</mi></msub></math
+    >
+    is large, the “useful” information lies in a much smaller subspace.
+  </p>
+  <p>
+    It would seem natural, then, to reduce the dimension
+    <math
+      ><msub><mi>n</mi><mi>i</mi></msub></math
+    >
+    (as with the <strong>width multiplier</strong> in MobileNetV1 <a href="#ref-9">[9]</a>), since this immediately lowers the computational cost. But
+    this intuition misses a crucial point. Deep networks apply nonlinearities such as ReLU and ReLU6 to individual channels.
+  </p>
+  <p>
+    Applying ReLU in a <strong>low-dimensional</strong> space can destroy information. Some channels <strong>drop to zero entirely</strong>, distinct
+    points on the manifold become <strong>indistinguishable</strong>, and later layers <strong>can no longer recover</strong> the lost information.
+  </p>
+  <p>
+    The image below shows what happens when we project the manifold (the original spiral) into a low-dimensional space (2, 3 or 5 dimensions here) and
+    then apply ReLU. Large parts of the spiral collapse onto the axes. Distinct segments overlap, some directions disappear altogether and the
+    geometry flattens irreversibly. This illustrates the <strong>loss of information</strong> that occurs when we apply a nonlinearity in a space with
+    too few dimensions.
+  </p>
+  <figure id="figure-27">
+    <img
+      width="1802"
+      height="378"
+      src="../../assets/tinyml/figure-27.png"
+      alt="Successive projections show how a low-dimensional space can distort the spiral."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 27.</strong> Applying a nonlinear transformation to a spiral.</figcaption>
+  </figure>
+  <p>
+    If we <strong>first increase the dimension</strong>
+    <math
+      ><msub><mi>n</mi><mi>i</mi></msub></math
+    >
+    to work in a larger space, the nonlinearity can deform the manifold <strong>without flattening it</strong>. The points
+    <strong>stay separate</strong>, expressiveness (the number of linear pieces) <strong>increases</strong> and we can then project the information
+    back into a narrower space <strong>without ReLU</strong>.
+  </p>
+  <figure id="figure-28">
+    <img
+      width="2142"
+      height="502"
+      src="../../assets/tinyml/figure-28.png"
+      alt="Reconstructions of the spiral show how the dimension of the intermediate space affects how well the spiral retains its shape."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 28.</strong> The effect of the dimension of the intermediate space.</figcaption>
+  </figure>
+  <p>
+    This time, as the image above shows, we project the spiral into a higher-dimensional space (15 or 30 dimensions) before applying ReLU. Much of its
+    geometry survives. Points stay apart, curves retain their overall shape and the transformation becomes more expressive and more nonlinear. The
+    nonlinearity <strong>deforms the manifold without making it collapse</strong>. We can then use a linear projection to return to a narrower space
+    without losing the essential information.
+  </p>
+  <p>MobileNetV2 takes advantage of precisely this principle. Its bottleneck block has three steps.</p>
+  <ol class="tiny-list">
+    <li>
+      <strong>1×1 expansion (pointwise) + ReLU6.</strong> We expand
+      <math
+        ><msub><mi>n</mi><mi>i</mi></msub></math
+      >
+      to
+      <math
+        ><mrow
+          ><mi>t</mi><mo>×</mo><msub><mi>n</mi><mi>i</mi></msub></mrow
+        ></math
+      >
+      (with
+      <math
+        ><mrow><mi>t</mi><mo>≈</mo><mn>6</mn></mrow></math
+      >). This <strong>pointwise</strong> convolution increases the number of channels.
+    </li>
+    <li>
+      <strong>3×3 depthwise convolution + ReLU6.</strong> This is the only part of the block that corresponds directly to the
+      <strong>depthwise</strong> step in MobileNetV1. It captures spatial patterns at low cost.
+    </li>
+    <li>
+      <strong>1×1 linear projection (no ReLU).</strong> This <strong>pointwise</strong> convolution brings the number of channels back down to the
+      output dimension. It’s the projection in the <strong>linear bottleneck</strong>.
+    </li>
+  </ol>
+  <figure id="figure-29">
+    <img
+      width="1850"
+      height="752"
+      src="../../assets/tinyml/figure-29.png"
+      alt="An expansion convolution precedes spatial filtering and linear projection."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 29.</strong> The three operations in a MobileNetV2 block.</figcaption>
+  </figure>
+  <p>
+    In MobileNetV2, then, the <strong>3×3 depthwise convolution</strong> sits between two 1×1 convolutions. We apply ReLU6 after the expansion and
+    again after the 3×3 convolution. The final projection stays linear.
+  </p>
+  <h4>Inverted residuals</h4>
+  <p>
+    At first glance, the MobileNetV2 bottleneck resembles a standard residual block. We start with a narrow input tensor, apply several
+    transformations and obtain an output tensor. The key difference is <strong>where we place the residual connection</strong>.
+  </p>
+  <p>
+    In a traditional <strong>residual block</strong> like those in ResNet, the connection links the <strong>wide layers</strong>, the ones with many
+    channels. Information bypasses substantial transformations whose results take a lot of memory to store.
+  </p>
+  <figure id="figure-30">
+    <img
+      width="2284"
+      height="840"
+      src="../../assets/tinyml/figure-30.png"
+      alt="The shortcut connects the two wide representations on either side of the bottleneck."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 30.</strong> Standard residual block.</figcaption>
+  </figure>
+  <p>
+    MobileNetV2 turns this idea around. The <strong>narrow bottleneck</strong> holds the useful information (the manifold). The
+    <strong>expansion layer</strong> simply provides a temporary space where we can safely apply nonlinearities, with no need to store information
+    there.
+  </p>
+  <p>
+    The residual connection therefore links <strong>the narrow layers</strong>, hence the term <strong>inverted residual</strong>. This reverses the
+    data flow we saw in ResNet. The shortcut now connects the smaller spaces.
+  </p>
+  <figure id="figure-31">
+    <img
+      width="2284"
+      height="900"
+      src="../../assets/tinyml/figure-31.png"
+      alt="The shortcut links the compact representations before and after the expansion."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 31.</strong> Inverted residual block.</figcaption>
+  </figure>
+  <p>
+    This inverted residual connection is possible only when <strong>two conditions hold</strong>. The
+    <strong>spatial resolution must stay the same</strong> (convolution stride
+    <math
+      ><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow></math
+    >), and the <strong>input and output dimensions must match</strong> (<math
+      ><mrow
+        ><msub><mi>n</mi><mi>i</mi></msub
+        ><mo>=</mo
+        ><msub
+          ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+        ></mrow
+      ></math
+    >). In all other cases, when the resolution decreases or the number of channels changes, the block has no residual connection.
+  </p>
+  <h4>The full MobileNetV2 architecture</h4>
+  <p>
+    Now that we’ve covered the key ideas, we can describe the full MobileNetV2 architecture. Where MobileNetV1 used a depthwise separable convolution
+    as its building block, the new architecture uses a <strong>reorganized bottleneck block</strong>. The diagram below summarizes its operations.
+  </p>
+  <figure id="figure-32">
+    <img
+      width="2118"
+      height="796"
+      src="../../assets/tinyml/figure-32.png"
+      alt="Expansion increases the number of channels, filtering works on each channel separately and projection reduces the dimension."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 32.</strong> Dimensions of a MobileNetV2 block.</figcaption>
+  </figure>
+  <p>
+    Consider a stride-1 block with spatial dimensions
+    <math
+      ><mrow><mi>h</mi><mo>×</mo><mi>w</mi></mrow></math
+    >, expansion factor <math><mi>t</mi></math
+    >, kernel size
+    <math
+      ><mrow><mi>k</mi><mo>×</mo><mi>k</mi></mrow></math
+    >
+    and input and output dimensions
+    <math
+      ><mrow><mi>d</mi><mo>′</mo></mrow></math
+    >
+    and
+    <math
+      ><mrow><mi>d</mi><mo>″</mo></mrow></math
+    >. Its cost in multiply-adds is
+  </p>
+  <div class="equation" id="eq-20" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><mi>h</mi><mo>×</mo><mi>w</mi><mo>×</mo><mi>d</mi><mo>′</mo><mo>×</mo><mi>t</mi
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>d</mi><mo>′</mo><mo>+</mo><msup><mi>k</mi><mn>2</mn></msup
+            ><mo>+</mo><mi>d</mi><mo>″</mo></mrow
+          ><mo>)</mo></mrow
+        ></mrow
+      ></math
+    ><span class="eq-no">(20)</span>
+  </div>
+  <p>The following table groups the MobileNetV2 blocks into sequences.</p>
+  <ul class="tiny-list">
+    <li>
+      Each row describes a <strong>sequence</strong> of identical blocks (same <math><mi>t</mi></math
+      >, same <math><mi>c</mi></math
+      >).
+    </li>
+    <li>
+      The <strong>first block</strong> in the sequence can reduce the resolution (stride
+      <math
+        ><mrow><mi>s</mi><mo>=</mo><mn>2</mn></mrow></math
+      >).
+    </li>
+    <li>
+      Subsequent blocks always have
+      <math
+        ><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow></math
+      >
+      and use a residual connection when
+      <math
+        ><mrow
+          ><msub><mi>n</mi><mi>i</mi></msub
+          ><mo>=</mo
+          ><msub
+            ><mi>n</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+          ></mrow
+        ></math
+      >.
+    </li>
+  </ul>
+  <div id="table-3" class="tiny-table" role="region" aria-label="MobileNetV2 architecture" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Input</th>
+          <th scope="col">Operations</th>
+          <th scope="col">
+            <math><mi>t</mi></math>
+          </th>
+          <th scope="col">
+            <math><mi>c</mi></math>
+          </th>
+          <th scope="col">
+            <math><mi>n</mi></math>
+          </th>
+          <th scope="col">
+            <math><mi>s</mi></math>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>224</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>3</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>conv2d</mtext></math>
+          </td>
+          <td>-</td>
+          <td>
+            <math><mn>32</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+          <td>
+            <math><mn>2</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>112</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>32</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>1</td>
+          <td>
+            <math><mn>16</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>112</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>16</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>6</td>
+          <td>
+            <math><mn>24</mn></math>
+          </td>
+          <td>
+            <math><mn>2</mn></math>
+          </td>
+          <td>
+            <math><mn>2</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>56</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>24</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>6</td>
+          <td>
+            <math><mn>32</mn></math>
+          </td>
+          <td>
+            <math><mn>3</mn></math>
+          </td>
+          <td>
+            <math><mn>2</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>28</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>32</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>6</td>
+          <td>
+            <math><mn>64</mn></math>
+          </td>
+          <td>
+            <math><mn>4</mn></math>
+          </td>
+          <td>
+            <math><mn>2</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>14</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>64</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>6</td>
+          <td>
+            <math><mn>96</mn></math>
+          </td>
+          <td>
+            <math><mn>3</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>14</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>96</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>6</td>
+          <td>
+            <math><mn>160</mn></math>
+          </td>
+          <td>
+            <math><mn>3</mn></math>
+          </td>
+          <td>
+            <math><mn>2</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>7</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>160</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math><mtext>bottleneck</mtext></math>
+          </td>
+          <td>6</td>
+          <td>
+            <math><mn>320</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>7</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>320</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math
+              ><mrow><mtext>conv2d </mtext><mn>1</mn><mo>×</mo><mn>1</mn></mrow></math
+            >
+          </td>
+          <td>-</td>
+          <td>
+            <math><mn>1280</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow
+                ><msup><mn>7</mn><mn>2</mn></msup
+                ><mo>×</mo><mn>1280</mn></mrow
+              ></math
+            >
+          </th>
+          <td>
+            <math
+              ><mrow><mtext>avgpool </mtext><mn>7</mn><mo>×</mo><mn>7</mn></mrow></math
+            >
+          </td>
+          <td>-</td>
+          <td>-</td>
+          <td>
+            <math><mn>1</mn></math>
+          </td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <th scope="row">
+            <math
+              ><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>1280</mn></mrow></math
+            >
+          </th>
+          <td>
+            <math
+              ><mrow><mtext>conv2d </mtext><mn>1</mn><mo>×</mo><mn>1</mn></mrow></math
+            >
+          </td>
+          <td>-</td>
+          <td>
+            <math><mi>k</mi></math>
+          </td>
+          <td>-</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>As in MobileNetV1, two hyperparameters let us adjust the trade-off between accuracy and complexity.</p>
+  <ul class="tiny-list">
+    <li>The <strong>input resolution</strong> (for example, 96 to 224 pixels).</li>
+    <li>A <strong>width multiplier</strong> that adjusts the number of channels.</li>
+  </ul>
+  <p>
+    With a 224 × 224 pixel input and a multiplier of 1, the reference model has 3.4 million parameters and requires 300 million multiply-adds
+    <a href="#ref-8">[8]</a>.
+  </p>
+  <h3 id="tinyspeech"><span class="tiny-chapter">5.2.</span> TinySpeech for speech recognition</h3>
+  <p>
+    TinySpeech <a href="#ref-10">[10]</a> is a <strong>family of networks</strong> designed for <strong>keyword spotting</strong> in highly
+    constrained environments such as microcontrollers and low-power microprocessors. The goal is ambitious. We want reliable, real-time speech
+    recognition with no cloud connection, fewer than 15,000 parameters and 8-bit weights.
+  </p>
+  <p>
+    TinySpeech combines two complementary ideas to achieve this. The first is a new, extremely compact <strong>self-attention</strong> mechanism
+    called an <strong>attention condenser</strong>. The second is an automated search through possible architectures (machine-driven design) to build
+    networks fully optimized for TinyML.
+  </p>
+  <h4>Attention condensers</h4>
+  <p>
+    Standard speech recognition architectures typically rely on <strong>convolutional networks</strong>. We extract MFCCs (a time-frequency
+    representation of audio), then apply 2D convolutions to capture the local structure of the signal. Even lightweight versions of these networks
+    remain too expensive when we’re aiming for models of just a few kilobytes.
+  </p>
+  <figure id="figure-33">
+    <img
+      width="1834"
+      height="606"
+      src="../../assets/tinyml/figure-33.png"
+      alt="A time-frequency map feeds into a sequence of convolutional layers."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 33.</strong> Processing MFCCs with convolutions.</figcaption>
+  </figure>
+  <p>
+    TinySpeech replaces the intermediate convolutions with a <strong>lightweight self-attention</strong> mechanism designed to model both local
+    relationships in time and frequency and relationships across channels. Traditional attention mechanisms are often heavy, multiheaded and difficult
+    to deploy on microcontrollers. The attention condenser keeps the block as small as possible while still capturing the most important dependencies
+    in the speech signal.
+  </p>
+  <p>An attention condenser has <strong>four submodules</strong>.</p>
+  <ul class="tiny-list">
+    <li>
+      A <strong>condensation</strong> module
+      <math
+        ><mrow
+          ><mi>C</mi><mrow><mo>(</mo><mi>V</mi><mo>)</mo></mrow></mrow
+        ></math
+      >
+      reduces the dimensionality of the activation tensor <math><mi>V</mi></math> from a previous layer to produce a new tensor <math><mi>Q</mi></math
+      >.
+    </li>
+    <li>
+      A <strong>condensed embedding</strong> module
+      <math
+        ><mrow
+          ><mi>E</mi><mrow><mo>(</mo><mi>Q</mi><mo>)</mo></mrow></mrow
+        ></math
+      >
+      simultaneously captures local relationships in the spectrogram (variations over time and frequency) and relationships across channels, which
+      tell us how different frequency bands interact.
+    </li>
+    <li>
+      An <strong>expansion</strong> module
+      <math
+        ><mrow
+          ><mi>X</mi><mrow><mo>(</mo><mi>K</mi><mo>)</mo></mrow></mrow
+        ></math
+      >
+      projects the condensed embedding <math><mi>K</mi></math> into a larger space to produce a tensor <math><mi>A</mi></math
+      >. Its values let us fine-tune the input activation. This expansion compensates for the initial reduction in dimensionality at very little
+      computational cost.
+    </li>
+    <li>
+      A <strong>selective attention</strong> module
+      <math
+        ><mrow
+          ><mi>F</mi
+          ><mrow
+            ><mo>(</mo><mrow><mi>V</mi><mo>,</mo><mi>A</mi><mo>,</mo><mi>S</mi></mrow
+            ><mo>)</mo></mrow
+          ></mrow
+        ></math
+      >
+      combines the input <math><mi>V</mi></math
+      >, the attention values <math><mi>A</mi></math> and a weighting factor <math><mi>S</mi></math
+      >. The factor <math><mi>S</mi></math> controls the strength of the attention. As <math><mi>S</mi></math> decreases, the effect of attention
+      grows, and when
+      <math
+        ><mrow><mi>S</mi><mo>→</mo><mn>0</mn></mrow></math
+      >, the output approaches <math><mi>A</mi></math
+      >. This gives us fine control over the model’s selectivity.
+    </li>
+  </ul>
+  <p>The diagram below shows how these modules fit together.</p>
+  <figure id="figure-34">
+    <img
+      width="1602"
+      height="591"
+      src="../../assets/tinyml/figure-34.png"
+      alt="Condensation, encoding and expansion produce an attention map that combines with the block’s input."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 34.</strong> How an attention condenser works.</figcaption>
+  </figure>
+  <p>
+    The module does the work of a whole set of convolutions, capturing local patterns and combining information across channels, with very few
+    parameters. Its ability to focus attention helps it maintain good accuracy.
+  </p>
+  <p>
+    In other words, the attention condenser acts as an “information condenser.” It extracts and amplifies the most useful speech patterns while
+    suppressing irrelevant parts of the spectrogram.
+  </p>
+  <h4>Machine-driven design exploration</h4>
+  <p>
+    The second key ingredient in TinySpeech, alongside attention condensers, is a method for automatically exploring network architectures called
+    machine-driven design exploration. The idea is quite radical. We hand the design process over to a machine that explores thousands of possible
+    architectures and picks out the ones that meet the strict constraints of TinyML.
+  </p>
+  <p>TinySpeech sets the following constraints.</p>
+  <ul class="tiny-list">
+    <li>At least 90% accuracy on the Speech Commands dataset <a href="#ref-11">[11]</a>.</li>
+    <li>Fewer than 15,000 parameters.</li>
+    <li>Weights quantized to 8 bits.</li>
+    <li>For one specialized variant, exclusive use of operations supported by TensorFlow Lite Micro for microcontrollers.</li>
+  </ul>
+  <p>
+    These constraints are so strict that they implicitly encourage the generator to rely heavily on low-cost attention condensers and avoid standard
+    convolutions wherever possible.
+  </p>
+  <p>
+    This approach draws on a theoretical framework called generative synthesis. It’s an optimization process in which a generator learns to produce
+    architectures that meet performance targets and constraints set by the user.
+  </p>
+  <p>For TinySpeech, we can formulate the optimization problem as follows.</p>
+  <div class="equation" id="eq-21" tabindex="0">
+    <math display="block"
+      ><mrow
+        ><msup><mi>𝒢</mi><mo>∗</mo></msup
+        ><mo>=</mo><mo>arg</mo><munder><mo>max</mo><mi>𝒢</mi></munder
+        ><mi>𝒰</mi
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>𝒢</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mrow
+          ><mo>)</mo></mrow
+        ><mspace width="1em"></mspace><mtext>subject to</mtext><mspace width="1em"></mspace><msub><mn>𝟙</mn><mi>r</mi></msub
+        ><mrow
+          ><mo>(</mo
+          ><mrow
+            ><mi>𝒢</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mrow
+          ><mo>)</mo></mrow
+        ><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1em"></mspace><mo>∀</mo><mi>s</mi><mo>∈</mo><mi>S</mi></mrow
+      ></math
+    ><span class="eq-no">(21)</span>
+  </div>
+  <p>Here,</p>
+  <ul class="tiny-list">
+    <li>
+      <math><mi>𝒢</mi></math> is a neural network generator,
+    </li>
+    <li>
+      <math><mi>𝒰</mi></math> is a universal performance function,
+    </li>
+    <li>
+      <math
+        ><msub><mn>𝟙</mn><mi>r</mi></msub></math
+      >
+      is an indicator function that enforces practical constraints on memory, accuracy, permitted operations and so on.
+    </li>
+    <li>
+      <math><mi>S</mi></math> is a set of seeds for the generator.
+    </li>
+  </ul>
+  <p>In other words, the machine proposes architectures. Only those that meet every constraint qualify, and we keep the best one.</p>
+  <h4>The overall TinySpeech architecture</h4>
+  <p>
+    The TinySpeech family has an extremely compact design optimized for microcontrollers and TinyML devices. Despite their differences, all four
+    variants (TinySpeech-<math><mi>X</mi></math
+    >, -<math><mi>Y</mi></math
+    >, -<math><mi>Z</mi></math> and -<math><mi>M</mi></math
+    >) follow a common high-level structure that emerged from the automated search.
+  </p>
+  <ol class="tiny-list">
+    <li>
+      An initial <strong>3×3 convolution</strong> projects the <strong>MFCC</strong> spectrogram into a space with enough channels to begin applying
+      attention.
+    </li>
+    <li>
+      A series of <strong>AttnCond</strong> + <strong>BatchNorm (BN)</strong> blocks (without BN in TinySpeech-<math><mi>M</mi></math
+      >). Each block contains
+      <ul class="tiny-list">
+        <li>an attention condenser that captures local and cross-channel relationships,</li>
+        <li>a BatchNorm layer (except in the M variant),</li>
+        <li>a residual shortcut (addition).</li>
+      </ul>
+    </li>
+    <li>
+      A second <strong>3×3 convolution</strong> combines spatial information one last time at the output of the attention blocks before
+      classification.
+    </li>
+    <li>A 1×1 global average pooling (GAP) operation reduces the entire activation map to a vector with one element per output channel.</li>
+    <li>A <strong>fully connected</strong> (FC) layer followed by <strong>softmax</strong> produces the class probabilities for the keywords.</li>
+  </ol>
+  <p>
+    This overall structure is the same across all variants. What changes is the number of AttnCond blocks, the internal dimensions of the attention
+    condensers (mid/out channels), the output channels of the two convolutions and the presence or absence of BatchNorm (absent in TinySpeech-M).
+  </p>
+  <p>
+    This variety directly reflects the machine-driven design exploration process. The generator adjusts both the microarchitecture (number of
+    channels) and the macroarchitecture (number of blocks).
+  </p>
+  <h4>
+    TinySpeech-<math><mi>X</mi></math>
+  </h4>
+  <figure id="figure-35">
+    <img
+      width="1490"
+      height="980"
+      src="../../assets/tinyml/figure-35.png"
+      alt="Along the path from the audio signal to the output probabilities, the attention blocks sit between two convolution stages."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 35.</strong> TinySpeech-X architecture.</figcaption>
+  </figure>
+  <h4>
+    TinySpeech-<math><mi>Y</mi></math>
+  </h4>
+  <figure id="figure-36">
+    <img
+      width="1696"
+      height="1108"
+      src="../../assets/tinyml/figure-36.png"
+      alt="The Y variant rearranges the sequence of attention and normalization blocks."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 36.</strong> TinySpeech-Y architecture.</figcaption>
+  </figure>
+  <h4>
+    TinySpeech-<math><mi>Z</mi></math>
+  </h4>
+  <figure id="figure-37">
+    <img
+      width="1480"
+      height="974"
+      src="../../assets/tinyml/figure-37.png"
+      alt="The compact Z variant uses a shorter sequence of attention blocks."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 37.</strong> TinySpeech-Z architecture.</figcaption>
+  </figure>
+  <h4>
+    TinySpeech-<math><mi>M</mi></math> for <em>TensorFlow Lite for Microcontrollers</em>
+  </h4>
+  <p>
+    TinySpeech-M is the only variant designed under strict microcontroller constraints that limit it to operations supported by
+    <em>TensorFlow Lite for Microcontrollers</em>. One immediate consequence is that its blocks omit BatchNorm. The architecture is shallower, and the
+    condensers themselves have smaller internal dimensions.
+  </p>
+  <figure id="figure-38">
+    <img
+      width="1810"
+      height="884"
+      src="../../assets/tinyml/figure-38.png"
+      alt="In the TensorFlow Lite Micro variant, attention blocks follow one another without BatchNorm."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 38.</strong> TinySpeech-M architecture.</figcaption>
+  </figure>
+  <h4>Model performance</h4>
+  <p>
+    The TinySpeech team evaluated the models on the <strong>Google Speech Commands Dataset</strong>, a standard collection of 65,000 one-second
+    recordings of short words (“yes,” “no,” “up,” “down” and so on) and background noise. All TinySpeech variants used the same training settings,
+    including learning rate, number of epochs and batch size.
+  </p>
+  <p>
+    The study compares their performance with five published baseline models known for their efficiency in embedded speech recognition. The
+    researchers evaluated the baselines at 32-bit precision and TinySpeech at just 8 bits, which makes the results all the more striking.
+  </p>
+  <div id="table-4" class="tiny-table" role="region" aria-label="Accuracy and computational cost of speech recognition models" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Accuracy</th>
+          <th scope="col">Parameters</th>
+          <th scope="col">Operations</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">trad-fpool13 <a href="#ref-12">[12]</a></th>
+          <td>90.5%</td>
+          <td>1370K</td>
+          <td>125M</td>
+        </tr>
+        <tr>
+          <th scope="row">tpool2 <a href="#ref-12">[12]</a></th>
+          <td>91.7%</td>
+          <td>1090K</td>
+          <td>103M</td>
+        </tr>
+        <tr>
+          <th scope="row">TDNN <a href="#ref-13">[13]</a></th>
+          <td>94.2%</td>
+          <td>251K</td>
+          <td>25.1M</td>
+        </tr>
+        <tr>
+          <th scope="row">res15-narrow <a href="#ref-14">[14]</a></th>
+          <td>94.0%</td>
+          <td>42.6K</td>
+          <td>160M</td>
+        </tr>
+        <tr>
+          <th scope="row">PONAS-kws2 <a href="#ref-15">[15]</a></th>
+          <td>94.3%</td>
+          <td>131K</td>
+          <td>168M</td>
+        </tr>
+        <tr>
+          <th scope="row">TinySpeech-X</th>
+          <td><strong>94.6%</strong></td>
+          <td>10.8K</td>
+          <td>10.9M</td>
+        </tr>
+        <tr>
+          <th scope="row">TinySpeech-Y</th>
+          <td>93.6%</td>
+          <td>6.1K</td>
+          <td>6.5M</td>
+        </tr>
+        <tr>
+          <th scope="row">TinySpeech-Z</th>
+          <td>92.4%</td>
+          <td><strong>2.7K</strong></td>
+          <td><strong>2.6M</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">TinySpeech-M</th>
+          <td>91.9%</td>
+          <td>4.7K</td>
+          <td>4.4M</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <strong>TinySpeech-X</strong> achieves the highest accuracy of all the TinySpeech models (94.6%) with just 10.8K parameters.
+    <strong>TinySpeech-Z</strong> is the smallest model in the family (2.7K parameters) and still achieves a solid 92.4% accuracy.
+    <strong>TinySpeech-M</strong>, designed for microcontrollers, meets the strict hardware constraints of TensorFlow Lite Micro. It beats
+    trad-fpool13 on accuracy while cutting the parameter count by a factor of about 291 and the operation count by a factor of 28.
+  </p>
+  <p>
+    Over the course of this article, we’ve built up a picture of modern TinyML. We’ve seen how to shrink, compress, distill and redesign AI models so
+    they can run right next to the sensors on just a few tens of kilobytes of memory and very little computing power.
+  </p>
+  <p>
+    Designed specifically for the constraints of <em>TensorFlow Lite Micro</em>, TinySpeech-M is an ideal candidate for microcontroller deployment.
+    Its compact structure, lack of BatchNorm and low operation count make it particularly well suited to voice control on an ESP32-based robot.
+  </p>
+</section>
+<section id="eliobot">
+  <h2><span class="tiny-chapter">6.</span> Controlling ElioBot by voice with TinySpeech</h2>
+  <p>
+    In this hands-on section, we’ll give <a href="https://eliobot.com">ElioBot</a>, a small mobile robot built around an ESP32-S3, its own onboard
+    voice control system. Our goal is to capture a continuous audio stream from an SPH0645 MEMS microphone over I2S, extract features from the signal
+    and run TinySpeech directly on the microcontroller to interpret commands such as “go,” “stop,” “left” and “right.”
+  </p>
+  <h3 id="caracteristiques-deliobot-et-acces-aux-broches"><span class="tiny-chapter">6.1.</span> ElioBot hardware and pin access</h3>
+  <p>
+    The robot’s chassis houses an ESP32-S3 board with direct access to the pins we need for motors, sensors and add-ons. The top and bottom views show
+    the side connectors and the pins on the main board.
+  </p>
+  <figure id="figure-39">
+    <img
+      width="1702"
+      height="844"
+      src="../../assets/tinyml/figure-39.png"
+      alt="The circuit board is visible on top of the robot. The two wheels and battery are visible underneath."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 39.</strong> Top and bottom views of ElioBot.</figcaption>
+  </figure>
+  <p>
+    The next illustration identifies the ESP32-S3 pins available on ElioBot. We’ll use them to wire up the microphone and capture audio over
+    <em>I2S</em>.
+  </p>
+  <figure id="figure-40">
+    <img
+      width="1826"
+      height="928"
+      src="../../assets/tinyml/figure-40.jpg"
+      alt="The diagram labels the accessible pins on both sides of the board by name and function."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 40.</strong> ElioBot board pinout.</figcaption>
+  </figure>
+  <h3 id="branchement-du-microphone-sph0645-i2s"><span class="tiny-chapter">6.2.</span> Connecting the SPH0645 microphone (I2S)</h3>
+  <p>
+    The SPH0645 module contains a bottom-port MEMS microphone, meaning that the acoustic opening is on the underside of the board. It has six pins,
+    two for power (3.3 V and GND), one for channel selection (SEL) and three for the I2S signals (BCLK, LRCL and DOUT).
+  </p>
+  <p>The wiring diagram below shows how to connect it to ElioBot’s ESP32-S3.</p>
+  <figure id="figure-41">
+    <img
+      width="1346"
+      height="1196"
+      src="../../assets/tinyml/figure-41.png"
+      alt="The diagram connects the microphone pins to the robot’s pins for power and I2S communication."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 41.</strong> Connecting the SPH0645 microphone to ElioBot.</figcaption>
+  </figure>
+  <p>With this wiring, the microphone produces a clean digital audio stream that we can use directly for MFCC extraction and TinySpeech inference.</p>
+  <h3 id="les-donnees"><span class="tiny-chapter">6.3.</span> The data</h3>
+  <p>
+    We use version 2 of the <code>speech_commands</code> dataset <a href="#ref-11">[11]</a>. It contains 105,829 recordings, each up to one second
+    long. The signals are mono, sampled at 16 kHz.
+  </p>
+  <p>
+    For this project, we keep just the <math><mn>10</mn></math> words useful for controlling a robot by voice, namely Yes, No, Up, Down, Left, Right,
+    On, Off, Stop and Go. Each label has around 4,000 examples, for a total of 38,546 signals. We split the recordings into training (30,836),
+    validation (3,855) and test (3,855) sets.
+  </p>
+  <p>Here’s an example of a signal for the word <code>left</code>, along with its MFCCs.</p>
+  <figure id="figure-42">
+    <img
+      width="1244"
+      height="685"
+      src="../../assets/tinyml/figure-42.png"
+      alt="The top plot shows the audio waveform over time. The bottom plot shows the twelve MFCCs."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 42.</strong> The word “left” and its MFCC representation.</figcaption>
+  </figure>
+  <h3 id="architecture-du-modele"><span class="tiny-chapter">6.4.</span> Model architecture</h3>
+  <p>
+    To meet the strict constraints of a microcontroller, we need to keep the model very small. We start with TinySpeech-Z, the lightest architecture
+    in the TinySpeech family, and shrink it further by removing the last two attention blocks, taking the total from six to four. The final
+    convolution produces <math><mn>17</mn></math> channels. After global pooling, the fully connected layer maps these <math><mn>17</mn></math> values
+    to our <math><mn>10</mn></math> target classes.
+  </p>
+  <p>
+    To optimize execution on the device, we use <strong>quantization-aware training</strong> (QAT). During training, FakeQuant operations simulate an
+    <em>int8</em> environment while the calculations stay in <em>float32</em>. This lets the network learn to tolerate quantization well before
+    deployment.
+  </p>
+  <p>To put the results in perspective, we also train an unquantized version of TinySpeech-Z with the full architecture (6 blocks).</p>
+  <h3 id="entrainement"><span class="tiny-chapter">6.5.</span> Training</h3>
+  <p>
+    We train the model on a MacBook Pro with an M1 Pro chip for <math><mn>20</mn></math> epochs, with a batch size of <math><mn>64</mn></math> and
+    <math><mn>4</mn></math> workers. We use SGD with a learning rate of <math><mn>0.01</mn></math
+    >, momentum of <math><mn>0.9</mn></math> and weight decay of
+    <math
+      ><msup
+        ><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup
+      ></math
+    >.
+  </p>
+  <p>We track loss and accuracy on the training and validation sets. Blue represents the model trained with QAT and orange the unquantized model.</p>
+  <figure id="figure-43">
+    <div class="tinyml-chart">
+      <img
+        width="1998"
+        height="810"
+        src="../../assets/tinyml/figure-43.png"
+        alt="The training and validation curves compare the unquantized model with the model trained using simulated quantization."
+        loading="lazy"
+      />{interactive}
+    </div>
+    <figcaption><strong>Figure 43.</strong> Loss and accuracy over twenty epochs.</figcaption>
+  </figure>
+  <p>By the end of training, the two models have distinctly different profiles.</p>
+  <p>
+    The unquantized model (TinySpeechZ) has 4,846 trainable parameters, which take up about 18.93 KiB in FP32. The four-block version (QTinySpeechZ,
+    QAT) has 3,164, or 12.36 KiB in FP32. Stored at 8 bits, these parameters alone occupy 3.09 KiB. We also need to account for the scale factors and
+    normalization statistics.
+  </p>
+  <p>
+    On the test set, before the final conversion to <em>int8</em>, the model trained with QAT achieves 86.36% accuracy, compared with 80.70% for the
+    unquantized model. Because the two architectures differ, we can’t attribute this gap to quantization alone.
+  </p>
+  <h3 id="implementation-du-modele-et-du-moteur-dinference-embarque">
+    <span class="tiny-chapter">6.6.</span> Implementing the model and the embedded inference engine
+  </h3>
+  <p>
+    Our goal is a speech recognition model that performs well enough for real-world use and fits in the limited memory of an ESP32. We control
+    quantization at every step. We train with QAT, convert the weights to signed <math><mn>8</mn></math
+    >-bit integers and export the weights and dequantization scales to <code>C</code>. This removes any dependency on PyTorch at inference time, an
+    essential condition for running on a microcontroller.
+  </p>
+  <p>
+    Our version of TinySpeech-Z uses specialized blocks from project <a href="#ref-16">[16]</a>, themselves inspired by the low-bit quantization
+    techniques developed in <a href="https://github.com/cpldcpu/BitNetMCU">BitNetMCU</a>. These blocks quantize activations, adaptively update scale
+    factors and use a straight-through estimator to keep training stable despite rounding. During training, the tensors remain in <em>float32</em>,
+    but all the operations simulate <em>int8</em> behavior. The final quantization step replaces the weights with integers between
+    <math
+      ><mrow><mo>−</mo><mn>128</mn></mrow></math
+    >
+    and <math><mn>127</mn></math
+    >, along with their respective scales.
+  </p>
+  <p>
+    Once training is complete, a Python script generates the file <code>my_weights.c</code> and its header <code>my_weights.h</code>. These files
+    contain the quantized weights, tensor dimensions and constants needed for inference. The <code>C</code> inference engine from
+    <a href="#ref-16">[16]</a>, based on the original BitNetMCU work, then reconstructs the whole network using hand-written implementations of the
+    basic operations, including convolutions, normalization, activation functions, condensed attention and the final linear layer. The convolutions
+    store weights in <em>int8</em> and accumulate products in <em>float</em> before converting the output to <em>int8</em>. The network can now run
+    without PyTorch.
+  </p>
+  <p>We can then integrate this engine into the robot’s firmware and test inference on the ESP32.</p>
+  <h3 id="commande"><span class="tiny-chapter">6.7.</span> Testing the trained model and preparing for real-time inference</h3>
+  <p>
+    Before deploying the model on the device, we need to see how it behaves in a controlled environment. This lets us test the PyTorch model trained
+    with QAT and define the decision logic we’ll implement on the ESP32.
+  </p>
+  <p>
+    For this first test, we built a <strong>Streamlit</strong> interface that lets us record our voice directly in the browser. Once we’ve captured
+    the audio, we keep only the last second of the signal and compute its MFCCs exactly as we did during training. We then feed this excerpt to the
+    model to get the probabilities for the 10 voice commands.
+  </p>
+  <figure id="figure-44">
+    <img
+      width="935"
+      height="408"
+      src="../../assets/tinyml/figure-44.png"
+      alt="The interface shows the audio signal after conversion to mono and the MFCCs sent to the network."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 44.</strong> Preparing the signal in Streamlit.</figcaption>
+  </figure>
+  <p>
+    There are two possible outcomes. If all the probabilities stay below a given threshold, the system treats the segment as noise and takes no
+    action. As soon as one class reaches the threshold, the system recognizes a command and can send it to the robot. We chose a confidence threshold
+    of 80% for this application.
+  </p>
+  <figure id="figure-45">
+    <img
+      width="927"
+      height="494"
+      src="../../assets/tinyml/figure-45.png"
+      alt="One bar crosses the confidence threshold, triggering recognition of a command."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 45.</strong> Making a decision from the predicted probabilities.</figcaption>
+  </figure>
+  <p>
+    This first approach lets us observe the model in a stable setting, but it’s still a long way from real-world use. A robot has to process a
+    continuous stream of audio, well beyond the isolated one-second clips we’ve been using. Random fluctuations in the signal or brief bursts of noise
+    can sometimes produce a confident but incorrect prediction.
+  </p>
+  <p>
+    For real-time use, we need a decision rule that takes several successive predictions into account. The idea is simple. We divide the audio into
+    one-second windows that start 200 ms apart. To filter out silence and faint noise, we process a window only if its <strong>RMS</strong> amplitude
+    reaches <math><mn>0.05</mn></math
+    >. We keep a short history of the model’s probabilities over five windows to smooth out fluctuations. We accept a command only if it ranks first
+    in at least three of those windows and its average probability across the windows where it ranks first is at least <math><mn>0.80</mn></math
+    >.
+  </p>
+  <p>
+    Once we confirm a detection, a one-second cooldown prevents the system from accepting another command. This avoids repeated triggers and makes the
+    robot’s behavior more stable.
+  </p>
+  <figure id="figure-46">
+    <img
+      width="4237"
+      height="3649"
+      src="../../assets/tinyml/figure-46.png"
+      alt="Five one-second windows starting 200 ms apart yield successive predictions for the same command."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 46.</strong> Voting across overlapping audio windows.</figcaption>
+  </figure>
+  <p>
+    This sliding-window approach is much closer to how we expect the robot to work. It lets us test the model in near real time and prepares us to
+    integrate it into the ESP32 firmware, where we’ll use exactly the same overlapping windows, amplitude filtering and averaging to stabilize
+    predictions.
+  </p>
+  <p>In the following recording, we say two commands, “right” followed by “on.” The system correctly identified both using this decision rule.</p>
+  <figure id="figure-47">
+    <img
+      width="1904"
+      height="1214"
+      src="../../assets/tinyml/figure-47.png"
+      alt="The detected commands are marked on the original audio waveform."
+      loading="lazy"
+    />
+    <figcaption><strong>Figure 47.</strong> Simulating an audio stream in Streamlit.</figcaption>
+  </figure>
+  <h3 id="deploiement"><span class="tiny-chapter">6.8.</span> Deploying on the robot and optimizing memory use</h3>
+  <p>
+    Moving from the Python and Streamlit prototype to <code>C</code> code in the robot’s firmware brings us up against <strong>memory limits</strong>.
+    Even on a capable microcontroller like the ESP32-S3, RAM is a scarce and fragmented resource. Allocating tensors naively, as frameworks like
+    PyTorch do behind the scenes, can lead to <strong>high latency</strong> or even <strong>allocation failures</strong> (<code>malloc failed</code>)
+    when processing real-time audio streams.
+  </p>
+  <p>To keep inference running smoothly and reliably on the robot, we made three major optimizations to the inference engine.</p>
+  <h4>Managing tensor lifetimes carefully</h4>
+  <p>
+    In Python, the <strong>garbage collector</strong> handles memory automatically. In our <code>C</code> code, memory allocated dynamically to an
+    intermediate tensor stays in use until we free it. In a sequential architecture like TinySpeech, the output of block 1 becomes the input to block
+    2. Once we’ve computed the output of block 2, we no longer need the data from block 1. We therefore manage memory explicitly, calling
+    <code>free_tensor()</code> immediately after the last use of each tensor. This limits peak RAM use by preventing intermediate results from piling
+    up as we move through the network.
+  </p>
+  <h4>Operator fusion</h4>
+  <p>An implementation that keeps <em>batch normalization</em> and quantization separate takes three steps.</p>
+  <ul class="tiny-list">
+    <li>Compute the normalized values (<em>float</em>), <strong>then</strong> store them in RAM, creating a large temporary buffer.</li>
+    <li>Divide by the scale and round, <strong>then</strong> store the result as <em>int8</em> in the final buffer.</li>
+    <li>Free the <em>float</em> buffer.</li>
+  </ul>
+  <p>
+    This temporary spike in memory use is unnecessary, and writing the intermediate results takes time. We developed a fused version of the layer (an
+    optimized batchnorm2d) that performs the floating-point calculation in the processor registers and writes the quantized result (int8) directly to
+    memory. This saves us from allocating an intermediate buffer that would take four bytes per <em>float32</em> value.
+  </p>
+  <h4>A zero-copy attention condenser</h4>
+  <p>
+    Our engine computes the attention mechanism’s <strong>sigmoid</strong> function in floating point. Temporarily converting the attention mask
+    tensors to float32 would require a large block of contiguous memory, which can be hard to find on an embedded system that’s been running for a
+    long time. We implemented a function called <code>apply_fused_sigmoid_attention</code> that applies the sigmoid, multiplies by the scale and
+    weights the residual in a single pass, pixel by pixel. This in-place approach reuses the mask’s memory to store the result without allocating
+    another buffer.
+  </p>
+  <h3 id="test-dinference-sur-lesp32"><span class="tiny-chapter">6.9.</span> Testing inference on the ESP32</h3>
+  <p>
+    To test the four-block model on the ESP32, we start by isolating the inference engine from audio processing. In <code>main.cpp</code>, we create
+    an input tensor of shape
+    <math
+      ><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mo>×</mo><mn>12</mn><mo>×</mo><mn>98</mn></mrow></math
+    >
+    and set every value to <math><mn>0.5</mn></math
+    >.
+  </p>
+  <p>
+    At startup, the program calls <code>TinySpeechZ</code> once. It measures the elapsed time and prints the output values for the ten commands to the
+    serial port. This lets us follow a known input through the network’s layers.
+  </p>
+  <p>
+    In Streamlit, we used a recording to determine when to accept a command. On the robot, the goal is to bring these two steps together by feeding
+    the model MFCCs computed from the microphone signal.
+  </p>
+</section>
+<section id="references">
+  <h2>References</h2>
+  <ol class="references">
+    <li id="ref-1">Unsloth, <a href="https://unsloth.ai/blog/deepseekr1-dynamic">“Run DeepSeek-R1 Dynamic 1.58-bit”</a>.</li>
+    <li id="ref-2">
+      E. Frantar, S. Ashkboos, T. Hoefler, and D. Alistarh,
+      <a href="https://arxiv.org/abs/2210.17323">“GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers”</a>.
+    </li>
+    <li id="ref-3">X. Qian and D. Klabjan, <a href="https://arxiv.org/abs/2105.10065">“A Probabilistic Approach to Neural Network Pruning”</a>.</li>
+    <li id="ref-4">
+      H. Li, A. Kadav, I. Durdanovic, H. Samet, and H. P. Graf,
+      <a href="https://arxiv.org/abs/1608.08710">“Pruning Filters for Efficient ConvNets”</a>.
+    </li>
+    <li id="ref-5">
+      V. Sanh, L. Debut, J. Chaumond, and T. Wolf,
+      <a href="https://arxiv.org/abs/1910.01108">“DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter”</a>.
+    </li>
+    <li id="ref-6">
+      G. Hinton, O. Vinyals, and J. Dean, <a href="https://arxiv.org/abs/1503.02531">“Distilling the Knowledge in a Neural Network”</a>.
+    </li>
+    <li id="ref-7">
+      A. Romero, N. Ballas, S. E. Kahou, A. Chassang, C. Gatta, and Y. Bengio,
+      <a href="https://arxiv.org/abs/1412.6550">“FitNets: Hints for Thin Deep Nets”</a>.
+    </li>
+    <li id="ref-8">
+      M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen,
+      <a href="https://arxiv.org/abs/1801.04381">“MobileNetV2: Inverted Residuals and Linear Bottlenecks”</a>.
+    </li>
+    <li id="ref-9">
+      A. G. Howard et al.,
+      <a href="https://arxiv.org/abs/1704.04861">“MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications”</a>.
+    </li>
+    <li id="ref-10">
+      A. Wong, M. Famouri, M. Pavlova, and S. Surana,
+      <a href="https://arxiv.org/abs/2008.04245">“TinySpeech: Attention Condensers for Deep Speech Recognition Neural Networks on Edge Devices”</a>.
+    </li>
+    <li id="ref-11">
+      P. Warden, <a href="https://arxiv.org/abs/1804.03209">“Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition”</a>.
+    </li>
+    <li id="ref-12">
+      T. N. Sainath and C. Parada,
+      <a href="https://doi.org/10.21437/Interspeech.2015-352">“Convolutional neural networks for small-footprint keyword spotting”</a>, in Interspeech
+      2015, 2015, pp. 1478–1482.
+    </li>
+    <li id="ref-13">
+      S. Myer and V. S. Tomar,
+      <a href="https://www.isca-archive.org/interspeech_2018/myer18_interspeech.html">“Efficient Keyword Spotting Using Time Delay Neural Networks”</a
+      >, in Interspeech 2018, 2018.
+    </li>
+    <li id="ref-14">
+      R. Tang and J. Lin, <a href="https://arxiv.org/abs/1710.10361">“Deep Residual Learning for Small-Footprint Keyword Spotting”</a>.
+    </li>
+    <li id="ref-15">
+      A. Anderson, J. Su, R. Dahyot, and D. Gregg, <a href="https://arxiv.org/pdf/2001.02976">“Performance-oriented neural architecture search”</a>.
+    </li>
+    <li id="ref-16">
+      A. R. Ravikiran, <a href="https://github.com/AkshathRaghav/tinyspeech">“QP-TinySpeech: Low-Bit Quantized TinySpeech-Z for low-power MCUs”</a>.
+    </li>
+  </ol>
+</section>

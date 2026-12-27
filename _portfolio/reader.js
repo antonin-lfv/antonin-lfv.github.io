@@ -2,6 +2,7 @@
 
 (() => {
   const guide = document.querySelector(".guide");
+  const english = document.documentElement.lang === "en";
   const toggle = document.getElementById("contents-toggle");
   const links = [...document.querySelectorAll("#sections a")];
   const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
@@ -109,7 +110,7 @@
     event.preventDefault();
     const images = document.getElementById("pdf-pages").content.cloneNode(true);
     pages = Array.from(images.querySelectorAll("img"));
-    show(images, pdf.dataset.label + " · PDF", true);
+    show(images, pdf.dataset.label + (english ? " · PDF (FR)" : " · PDF"), true);
     pageNumber();
     content.focus({ preventScroll: true });
   });
@@ -118,7 +119,14 @@
     button.className = "zoom";
     const number = img.parentNode.id.match(/^figure-(\d+)$/);
     const title = number ? "Figure " + number[1] : "Illustration";
-    button.setAttribute("aria-label", number ? "Agrandir la figure " + number[1] : "Agrandir l’illustration");
+    const zoomLabel = english
+      ? number
+        ? "Enlarge figure " + number[1]
+        : "Enlarge illustration"
+      : number
+        ? "Agrandir la figure " + number[1]
+        : "Agrandir l’illustration";
+    button.setAttribute("aria-label", zoomLabel);
     button.setAttribute("aria-haspopup", "dialog");
     img.replaceWith(button);
     button.append(img);

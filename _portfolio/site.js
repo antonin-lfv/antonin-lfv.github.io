@@ -4,6 +4,7 @@ const header = document.querySelector("header");
 const menu = document.getElementById("menu-button");
 const nav = document.getElementById("nav");
 const language = document.getElementById("language");
+const readerLink = language.matches("a");
 const filters = document.getElementById("filters");
 const projects = [...document.querySelectorAll(".projects .work a")];
 const count = document.getElementById("result-count");
@@ -31,8 +32,14 @@ function setLanguage(lang) {
   language.setAttribute("aria-label", isFrench() ? "Read in English" : "Lire en français");
   if (feedback) feedback.textContent = "";
   if (count) count.textContent = "";
-  if (location.protocol === "file:" || !storageAvailable) {
-    for (const link of document.querySelectorAll('a[href*="index.html"]')) {
+  for (const link of document.querySelectorAll("a[data-reader]")) {
+    const url = new URL(link.href);
+    url.pathname = url.pathname.replace(/(index|en)\.html$/, isFrench() ? "index.html" : "en.html");
+    link.hreflang = lang;
+    link.href = url.href;
+  }
+  if (location.protocol === "file:" || !storageAvailable || location.search.includes("lang=")) {
+    for (const link of document.querySelectorAll('a[href*="index.html"]:not([data-reader]):not(#language)')) {
       const url = new URL(link.href);
       url.searchParams.set("lang", lang);
       link.href = url.href;
@@ -73,14 +80,27 @@ try {
 } catch {
   storageAvailable = false;
 }
-setLanguage(document.documentElement.lang);
-language.addEventListener("click", () => {
-  const lang = isFrench() ? "en" : "fr";
+function rememberLanguage(lang) {
   try {
     localStorage.setItem("antonin-lang", lang);
   } catch {
     storageAvailable = false;
   }
+}
+if (readerLink) {
+  // Les deux éditions partagent leurs ancres, y compris les figures et les références.
+  rememberLanguage(document.documentElement.lang);
+  const syncAnchor = () => {
+    language.hash = location.hash;
+  };
+  syncAnchor();
+  window.addEventListener("hashchange", syncAnchor);
+}
+setLanguage(document.documentElement.lang);
+language.addEventListener("click", () => {
+  if (readerLink) return;
+  const lang = isFrench() ? "en" : "fr";
+  rememberLanguage(lang);
   setLanguage(lang);
   if (location.search.includes("lang=")) {
     const url = new URL(location.href);

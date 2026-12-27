@@ -11,9 +11,11 @@
   const slider = document.getElementById("vibrations-shift");
   const offset = document.getElementById("vibrations-offset");
   const [previous, next, reset] = chart.querySelectorAll("button");
-  const indices = new Intl.NumberFormat("fr-FR");
-  const acceleration = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const distances = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const en = document.documentElement.lang === "en";
+  const locale = en ? "en-US" : "fr-FR";
+  const indices = new Intl.NumberFormat(locale);
+  const acceleration = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const distances = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
   function draw(svg, tag, attributes, text = "") {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -54,19 +56,22 @@
       const alarm = scores[i] > 140;
       const score = distances.format(scores[i]);
       const last = acceleration.format(samples[199]) + " m/s²";
-      const range = "Indices " + indices.format(start + i) + " à " + indices.format(start + i + 199);
-      const status = alarm ? "Alerte" : "Sous le seuil";
+      const range = "Indices " + indices.format(start + i) + (en ? " to " : " à ") + indices.format(start + i + 199);
+      const status = en ? (alarm ? "Alert" : "Below threshold") : alarm ? "Alerte" : "Sous le seuil";
       panel.classList.toggle("alarm", alarm);
       panel.querySelector("strong").textContent = status + " · " + score;
       panel.querySelector("span").textContent = last;
       const svg = panel.querySelector("svg");
-      const summary = range + ", dernière mesure de " + last + ", score de " + score + ", " + status.toLowerCase();
+      const summary = en
+        ? `${range}, last reading ${last}, score ${score}, ${status.toLowerCase()}`
+        : `${range}, dernière mesure de ${last}, score de ${score}, ${status.toLowerCase()}`;
       svg.setAttribute("aria-label", summary);
       plot(svg, start + i, samples);
       return summary;
     });
     offset.textContent = shift > 0 ? "+" + shift : String(shift).replace("-", "−");
-    slider.setAttribute("aria-valuetext", shift + " mesures. " + description.join(". "));
+    const unit = en ? (Math.abs(shift) === 1 ? " reading" : " readings") : " mesures";
+    slider.setAttribute("aria-valuetext", shift + unit + ". " + description.join(". "));
     previous.disabled = shift === Number(slider.min);
     next.disabled = shift === Number(slider.max);
     reset.disabled = shift === 0;

@@ -5,7 +5,9 @@
   if (
     location.origin !== "https://antonin-lfv.github.io" ||
     window.top !== window.self ||
-    !/^\/(?:(projects|publications(?:\/(?:ecg|vibrations|simulation|qmeans|ia-sante|tinyml))?|contact)\/)?(?:index\.html)?$/.test(location.pathname)
+    !/^\/(?:(?:(?:projects|publications|contact)\/)?(?:index\.html)?|publications\/(?:ecg|vibrations|simulation|qmeans|ia-sante|tinyml)\/(?:(?:index|en)\.html)?)$/.test(
+      location.pathname
+    )
   )
     return;
 

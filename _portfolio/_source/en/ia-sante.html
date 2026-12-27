@@ -1,0 +1,1402 @@
+<section id="introduction">
+  <h1>AI &amp; <mark>Healthcare</mark></h1>
+  {byline}
+  <p class="lead">
+    Imagine a surgeon in the operating room, just about to begin. Suddenly, a message flashes on a screen. “Careful, a little to the left!” A system
+    is analyzing the images from an endoscope in real time. Or picture a doctor seeing a patient. Within seconds, the doctor receives a prescription
+    suggestion tailored precisely to the patient’s record, taking into account their allergies, medical history and the latest clinical guidelines.
+  </p>
+  <p>
+    Once the stuff of science fiction, these scenarios are now possible thanks to artificial intelligence (AI). Already commonplace in hospitals,
+    patient records and digital tools, AI promises to transform medical practice with an unprecedented ability to analyze data, make predictions and
+    support decision-making. But what exactly is AI? How does it work, where did it come from and why is it taking off so spectacularly today?
+  </p>
+  <p><a href="#orientation">Compare decisions about referrals to a dermatologist with and without AI assistance</a></p>
+</section>
+<section id="histoire">
+  <h2>The early days of AI</h2>
+  <div class="repere">
+    <h3>1940s</h3>
+    <figure>
+      <img width="478" height="503" src="../../assets/ia-sante/figure-36.webp" alt="Warren McCulloch and Walter Pitts." loading="lazy" />
+    </figure>
+    <p>
+      The origins of artificial intelligence date back to the 1940s, when two mathematicians and neuroscientists, Warren McCulloch and Walter Pitts,
+      laid the groundwork for the field. In their groundbreaking 1943 paper,
+      <cite>A Logical Calculus of the Ideas Immanent in Nervous Activity</cite>, they proposed a mathematical model of how biological neurons work,
+      laying the foundations for artificial neural networks.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1950</h3>
+    <figure>
+      <img width="478" height="652" src="../../assets/ia-sante/figure-37.webp" alt="Portrait of Alan Turing." loading="lazy" />
+    </figure>
+    <p>
+      In 1950, Alan Turing took a crucial step with his famous Turing test. Could a machine imitate human intelligence so convincingly that you
+      couldn’t tell its answers apart from those of a human conversation partner? The idea behind the test, still debated and revisited today,
+      captures the original ambition of giving machines some capacity to think for themselves.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1956</h3>
+    <figure>
+      <img width="478" height="433" src="../../assets/ia-sante/figure-38.webp" alt="Researchers gathered around a table." loading="lazy" />
+    </figure>
+    <p>
+      The new field came of age at the 1956 Dartmouth Conference, which formally adopted the term “artificial intelligence.” The meeting brought
+      together a group of visionary researchers, marking the start of formal research into AI and paving the way for a wealth of experiments.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1957</h3>
+    <figure>
+      <img width="478" height="621" src="../../assets/ia-sante/figure-39.webp" alt="Portrait of Frank Rosenblatt." loading="lazy" />
+    </figure>
+    <p>
+      The following year, in 1957, American psychologist Frank Rosenblatt built on the work of McCulloch and Pitts by inventing the perceptron. Widely
+      regarded as the first learning algorithm in the history of deep learning, the perceptron demonstrated that a system could learn and adapt. Here
+      was a concrete example of a machine improving with experience.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1974–1980</h3>
+    <p>
+      But the technology of the time fell short of those early hopes and ambitions, and periods of disillusionment followed. Between 1974 and 1980,
+      the field went through what became known as an “AI winter.” As results repeatedly fell short of expectations, enthusiasm faded and funding
+      dwindled.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1980s</h3>
+    <figure>
+      <img
+        width="478"
+        height="447"
+        src="../../assets/ia-sante/figure-40.webp"
+        alt="Diagram of a neural network with several interconnected layers."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      The 1980s nevertheless brought a glimmer of hope with the emergence of the multilayer perceptron. This advance overcame some of the limitations
+      of earlier models. A forerunner of modern neural networks, it opened the way to more sophisticated approaches to machine learning.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1990s</h3>
+    <figure>
+      <img
+        width="478"
+        height="376"
+        src="../../assets/ia-sante/figure-41.webp"
+        alt="The welcome page for the Internet Explorer 4.0 browser."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      The rise of the Internet made the 1990s a turning point. Easier access to vast amounts of data, the rise of GPUs and improvements in storage
+      capacity gave researchers unprecedented resources to train increasingly complex and capable models.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>1997</h3>
+    <figure>
+      <img
+        width="478"
+        height="481"
+        src="../../assets/ia-sante/figure-42.webp"
+        alt="Garry Kasparov at the chessboard during his match against Deep Blue."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      One of the most striking events came in 1997, when IBM’s Deep Blue supercomputer defeated world chess champion Garry Kasparov. The victory
+      showed that machines could master fields long seen as the exclusive province of the human mind.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2011</h3>
+    <figure>
+      <img width="478" height="222" src="../../assets/ia-sante/figure-43.webp" alt="Two versions of the Siri icon." loading="lazy" />
+    </figure>
+    <p>
+      AI began to find its way into everyday life more quickly with the arrival of Siri in 2011, a practical example of how natural language
+      understanding could work in a consumer product.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2012</h3>
+    <figure>
+      <img
+        width="478"
+        height="359"
+        src="../../assets/ia-sante/figure-44.webp"
+        alt="Error rates at the 2012 ImageNet competition. AlexNet has the lowest error rate."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      The 2012 ImageNet competition marked a decisive turning point for deep learning. A research team used an innovative neural network called
+      AlexNet to classify images with unprecedented accuracy, revolutionizing computer vision and confirming the potential of deep learning.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2020</h3>
+    <figure>
+      <img width="478" height="465" src="../../assets/ia-sante/figure-45.webp" alt="The OpenAI logo above the name GPT-3." loading="lazy" />
+    </figure>
+    <p>
+      In 2020, OpenAI released GPT-3, a major advance in artificial intelligence. With 175 billion parameters, this remarkable model generates fluent,
+      coherent text, answers complex questions, translates material and writes articles. Training on vast collections of text led to new applications,
+      from automated writing to customer service, and reignited the debate over the ethical implications of such powerful AI.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2022</h3>
+    <figure>
+      <img width="478" height="475" src="../../assets/ia-sante/figure-46.webp" alt="Group photograph of the OpenAI team." loading="lazy" />
+    </figure>
+    <p>
+      The arrival of ChatGPT in 2022 popularized conversational assistants, bringing AI within reach of an ever wider audience. A long succession of
+      models would follow, along with fierce competition among all the major players as each sought to stand out.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2023</h3>
+    <figure>
+      <img
+        width="478"
+        height="461"
+        src="../../assets/ia-sante/figure-47.webp"
+        alt="Logos of ChatGPT, Mistral AI, Llama 2, Claude, Bard and Grok."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      A variety of advanced language models emerged in 2023, including GPT-4, Claude, Bard, LLaMA, Mistral and Grok. Their diversity reflects the
+      constant innovation in the field. These developments show just how quickly AI is evolving and how broad the range of potential applications is
+      becoming.
+    </p>
+  </div>
+  <div class="repere">
+    <h3>2024</h3>
+    <figure>
+      <img
+        width="478"
+        height="702"
+        src="../../assets/ia-sante/figure-48.webp"
+        alt="A frame from a Sora-generated video showing a woman on a brightly lit street at night."
+        loading="lazy"
+      />
+    </figure>
+    <p>
+      Finally, in 2024, artificial intelligence reached another milestone with the emergence of models capable of generating video on their own. Among
+      them, Sora stands out for its ability to turn written descriptions into realistic video sequences, opening up new possibilities for multimedia
+      production.
+    </p>
+    <p>
+      The implications of this breakthrough go well beyond art and advertising. It also promises to enrich training and communication materials,
+      particularly in healthcare, by making it easier to convey complex information through moving images.
+    </p>
+  </div>
+</section>
+<section id="principes">
+  <h2>What is AI?</h2>
+  <p>
+    Artificial intelligence (AI) gives machines the ability to learn from data and solve problems without being explicitly programmed to do so.
+    Examples include detecting objects in images and predicting the price of a property.
+  </p>
+  <p>
+    AI falls into two main categories. Narrow or “weak” AI specializes in a particular task, such as image analysis. “Strong” AI would aim for
+    intelligence comparable to our own, with the ability to adapt to any situation. So far, only narrow AI exists in practice. Strong AI remains a
+    theoretical concept that raises important ethical and philosophical questions.
+  </p>
+  <p>
+    At a technical level, AI uses mathematical models to process large amounts of data. One common method, supervised learning, involves training
+    models on examples that have already been classified.
+  </p>
+  <p>
+    A system might learn to identify fractures on CT scans, for instance, by studying thousands of images annotated by radiologists. The model adjusts
+    its parameters to reduce the discrepancy between its prediction and the actual diagnosis. In medicine, this approach is particularly effective for
+    supporting diagnosis, classifying medical images and predicting clinical risks.
+  </p>
+  <figure id="figure-1">
+    <img
+      width="1710"
+      height="1076"
+      src="../../assets/ia-sante/figure-1.png"
+      alt="A model analyzes X-rays and adjusts its prediction by comparing it with the expected answer."
+      loading="lazy"
+    />
+    <figcaption>Training an AI model</figcaption>
+  </figure>
+  <p>
+    Another important approach is unsupervised learning, in which the model works with unlabeled data and looks for underlying structures or natural
+    groupings. In medicine, this method is valuable for discovering disease subtypes, as in asthma or diabetes, detecting abnormalities in
+    physiological measurements and identifying patients with similar profiles to personalize care.
+  </p>
+  <p>
+    These models can draw on the simple statistical methods that underpin machine learning. The field uses algorithms such as decision trees and
+    regression models, which work particularly well with structured data and are relatively easy to interpret, an essential quality in medicine. A
+    decision tree, for example, could help guide diagnosis by asking a series of questions, as in the diagram below.
+  </p>
+  <figure id="figure-2" class="illustration-etroite">
+    <img
+      width="1810"
+      height="1705"
+      src="../../assets/ia-sante/figure-2.webp"
+      alt="The tree considers the color of the conjunctivae, then the color of the urine on the branch corresponding to jaundice."
+      loading="lazy"
+    />
+    <figcaption>Example of a decision tree</figcaption>
+  </figure>
+  <p>This approach lets doctors clearly understand the reasoning behind each decision the algorithm makes.</p>
+  <p>
+    Deep learning is a branch of machine learning that uses artificial neural networks inspired by the human brain. It shares the same mathematical
+    foundations as machine learning more broadly. Deep learning excels at analyzing complex, unstructured data such as images, signals and text,
+    without anyone having to extract the relevant features by hand.
+  </p>
+  <p>
+    A typical neural network has an input layer that receives the raw data, several hidden layers that progressively transform the data and an output
+    layer that produces the final result. In the simplest architecture, each neuron connects to every neuron in the layers immediately before and
+    after it.
+  </p>
+  <figure id="figure-3" class="illustration-etroite">
+    <img
+      width="1640"
+      height="2360"
+      src="../../assets/ia-sante/figure-3.webp"
+      alt="Three inputs in green connect to hidden layers in red and then to an output in blue."
+      loading="lazy"
+    />
+    <figcaption>Architecture of a neural network</figcaption>
+  </figure>
+  <p>
+    Researchers have developed several specialized architectures to meet particular needs. Convolutional neural networks (CNNs) excel at image
+    analysis by detecting progressively more complex features. To recognize a handwritten digit, for example, the first layers detect lines and
+    curves. Subsequent layers identify increasingly elaborate shapes until the network recognizes the entire digit.
+  </p>
+  <figure id="figure-4" class="illustration-etroite">
+    <img
+      width="1375"
+      height="2560"
+      src="../../assets/ia-sante/figure-4.webp"
+      alt="Convolution and pooling layers process a handwritten digit before the network identifies it as a 3."
+      loading="lazy"
+    />
+    <figcaption>Architecture of a convolutional neural network</figcaption>
+  </figure>
+  <p>
+    In medicine, CNNs are transforming image analysis by automatically detecting signs of disease on X-rays, CT scans and MRI scans, sometimes with
+    accuracy comparable to that of specialists.
+  </p>
+  <p>
+    Recurrent neural networks (RNNs) are well suited to sequential data, such as changes in biological measurements over time. In clinical practice,
+    they can analyze ECG signals, continuously monitor patients in intensive care and predict clinical deterioration even before obvious symptoms
+    appear.
+  </p>
+  <figure id="figure-5" class="illustration-etroite">
+    <img
+      width="1830"
+      height="1885"
+      src="../../assets/ia-sante/figure-5.webp"
+      alt="An electrocardiogram tracing is split into sequences that feed into the network’s recurrent layers."
+      loading="lazy"
+    />
+    <figcaption>A recurrent neural network applied to ECGs</figcaption>
+  </figure>
+  <p>
+    Finally, transformers, the architecture at the heart of models like ChatGPT, have revolutionized language processing. They can analyze electronic
+    health records, extract relevant clinical information and produce reports with near-human fluency. These models also help clinical researchers by
+    efficiently analyzing large volumes of medical literature.
+  </p>
+  <h3>The foundations of AI</h3>
+  <h4>Data volume</h4>
+  <p>
+    The effectiveness of AI models depends on having a large body of data to work with. To identify complex patterns such as small lung lesions, a
+    model needs to see many variations of the same phenomenon. In medicine, every patient is different. A large volume of data helps the model
+    recognize both typical and atypical presentations of a disease.
+  </p>
+  <p>
+    With too few examples, AI may simply “memorize” individual cases and fail to learn how to generalize. In medical imaging, the model may need
+    thousands of annotated images. Diagnostic support systems need millions of entries to capture the diversity of patients’ clinical histories.
+  </p>
+  <h4>Data quality</h4>
+  <p>
+    Data quality often matters more than quantity. Imprecise annotations or incorrect diagnoses directly undermine a model’s reliability. To avoid
+    systematic bias, the data must reflect the diversity of the population in age, sex and ethnicity. Differences in medical equipment also need to be
+    taken into account so that the model performs reliably in a range of clinical settings. For predictive applications, longitudinal data let us
+    follow the same person over time.
+  </p>
+  <h4>Choosing the right model</h4>
+  <p>
+    The model’s architecture needs to match the specific demands of the clinical task. Alongside convolutional networks for imaging and recurrent
+    networks for time series, hybrid architectures can analyze complex sequences of images.
+  </p>
+  <p>
+    When data are scarce, adapting a pretrained model can yield strong results even with a limited number of examples. In medicine, understanding how
+    a model reaches its conclusions is crucial. Architectures that make it easier to trace decisions are essential for clinical adoption.
+  </p>
+  <h4>Computing power</h4>
+  <p>
+    Computing requirements determine whether a medical AI system is feasible. Training complex models calls for powerful computing infrastructure,
+    particularly for architectures that process 3D images or video sequences. Optimization techniques then make it possible to run lighter versions on
+    standard clinical hardware.
+  </p>
+  <p>
+    In critical applications, systems tailored to local constraints help avoid delays that could jeopardize medical interventions. These computing
+    resources must be backed by secure infrastructure that meets strict standards for the confidentiality of health data.
+  </p>
+  <h3>A dramatic acceleration</h3>
+  <p>
+    A striking example of the pace of technological progress came in 2016, when AlphaGo beat the world Go champion. Far more complex than chess, Go
+    was considered an insurmountable challenge for AI. Yet with reinforcement learning and deep neural networks, the machine surpassed human expertise
+    much sooner than specialists had predicted.
+  </p>
+  <figure id="figure-6" class="illustration-etroite">
+    <img
+      width="760"
+      height="768"
+      src="../../assets/ia-sante/figure-6.webp"
+      alt="Lee Sedol at the Go board during his match against AlphaGo."
+      loading="lazy"
+    />
+  </figure>
+  <p>
+    Looking ahead, quantum computers, though still experimental, hold the promise of considerable advances. Projects such as Majorana 1 are exploring
+    the use of topological qubits to solve complex optimization problems. Classical computers use bits (0 or 1), while quantum computers use qubits
+    that can exist in several states simultaneously. In the years to come, these technologies could revolutionize drug discovery and the modeling of
+    complex processes.
+  </p>
+  <figure id="figure-7" class="illustration-etroite">
+    <img width="1192" height="1184" src="../../assets/ia-sante/figure-7.webp" alt="Wiring and cooling stages of a quantum computer." loading="lazy" />
+  </figure>
+  <h3>Why AI and human intelligence need to work together</h3>
+  <p>
+    AI isn’t here to replace human intelligence (at least, not yet). It complements our intelligence with an unparalleled capacity for analysis,
+    prediction and automation. Its recent rise stems from a unique combination of abundant data, technological advances and readily accessible tools.
+  </p>
+  <p>
+    Despite this spectacular progress, several technical challenges remain. Issues of data quality, algorithmic bias and training costs remind us that
+    AI is no cure-all. It takes judgment to use it well.
+  </p>
+  <p>
+    In the future, advances in quantum technology, increasingly sophisticated AI models and the growing integration of data in multiple formats (text,
+    images, video and sound) could open up new possibilities and transform many professions and industries.
+  </p>
+  <p>
+    All of this is particularly relevant to healthcare, where AI is gradually becoming a valuable ally for practitioners. In the next section, we’ll
+    look at how these technologies are being used in medicine, with tools, research papers and practical examples that illustrate the revolution
+    already under way.
+  </p>
+  <figure id="figure-8">
+    <img width="1536" height="1024" src="../../assets/ia-sante/figure-8.webp" alt="A human hand shakes a robotic hand." loading="lazy" />
+    <figcaption>Image generated with FLUX.1.1 PRO ULTRA</figcaption>
+  </figure>
+  <h3>Applications of AI in healthcare</h3>
+  <p>
+    In this section, we’ll explore promising advances in medical AI and the growing role it plays throughout a patient’s care. In surgery, for
+    example, intelligent surgical assistants and specialized robots perform precise tasks such as placing sutures or help surgeons work more
+    accurately during delicate operations, making procedures safer and more efficient. In cardiology, AI rapidly analyzes vital signs to help doctors
+    reach a diagnosis more quickly and reliably.
+  </p>
+  <figure id="figure-9" class="illustration-etroite">
+    <img
+      width="2048"
+      height="2048"
+      src="../../assets/ia-sante/figure-9.webp"
+      alt="Healthcare professionals and a robot around an operating table."
+      loading="lazy"
+    />
+    <figcaption>Image generated with FLUX.1.1 PRO ULTRA</figcaption>
+  </figure>
+  <p>
+    AI also plays a key role in personalized medicine by improving prescription management and predicting the complex biomolecular structures needed
+    to develop new treatments. These examples show how AI can ease the mental and administrative burden on healthcare professionals, leaving them free
+    to focus on what matters most — their relationship with patients.
+  </p>
+  <p>
+    A medical consultation should be, above all, a time set aside for two people to talk. AI is emerging as a discreet but effective ally at every
+    stage, from preparing for appointments and summarizing data to conducting the clinical examination and making treatment decisions. This
+    partnership is already making a real difference to patients’ experience, helping clinicians work more effectively and speeding up care while
+    preserving quality and safety.
+  </p>
+</section>
+<section id="cardiologie">
+  <h2>Cardiology</h2>
+  <h3>Diagnosing heart failure</h3>
+  <p>
+    <a href="https://www.ultromics.com/products/echogo-heart-failure">EchoGo Heart Failure</a> was developed by Ultromics, a leading UK company in AI
+    for medical imaging. The device uses a three-dimensional convolutional neural network to detect heart failure with preserved ejection fraction
+    (HFpEF) from a single echocardiographic recording in the apical four-chamber (A4C) view. It delivers a result in under 30 minutes.
+  </p>
+  <p>
+    This condition accounts for nearly half of all cases of heart failure and is particularly hard to diagnose. One reason is that the ejection
+    fraction remains at or above 50%. The main manifestation is diastolic dysfunction, while systolic function remains intact. Conventional methods
+    involve a degree of subjectivity and require considerable expertise. Inconsistent or incomplete data can also limit their usefulness, frequently
+    leaving the diagnosis unresolved.
+  </p>
+  <p>
+    The model takes an A4C echocardiogram video as input. This allows it to analyze all four chambers of the heart, wall thickness and valve motion at
+    the same time. The diagram below shows the model’s architecture.
+  </p>
+  <figure id="figure-10">
+    <img
+      width="1456"
+      height="423"
+      src="../../assets/ia-sante/figure-10.webp"
+      alt="An ultrasound video passes through the layers of the model before classification."
+      loading="lazy"
+    />
+    <figcaption>
+      Architecture of the HFpEF detection model (<a href="https://www.sciencedirect.com/science/article/pii/S2772963X23003125">Read the paper</a>)
+    </figcaption>
+  </figure>
+  <p>
+    The model returns one of three results. “Not suggestive of HFpEF” means there is no evidence to support HFpEF, while “Suggestive of HFpEF”
+    indicates suspected HFpEF. The result is “Uncertain classification” when the expected entropy of the prediction exceeds a threshold of 0.59.
+    Training and validation involved 2,971 patients with HFpEF and 3,785 controls.
+  </p>
+  <p>
+    The standard clinical tools, the HFA-PEFF and H2FPEF scores, left the diagnosis unresolved in 701 and 776 cases, respectively. EchoGo correctly
+    reclassified 73.5% of the cases deemed indeterminate by HFA-PEFF and 73.6% of those deemed indeterminate by H2FPEF. These results show that it was
+    more effective than the traditional tools at reducing diagnostic uncertainty.
+  </p>
+  <h3>Detecting STEMI and heart rhythm disorders</h3>
+  <p>
+    In 2021, a team of researchers from Taiwan published the paper
+    <a href="https://academic.oup.com/ehjdh/article/2/2/299/6151758"
+      >Usefulness of multi-labelling artificial intelligence in detecting rhythm disorders and acute ST-elevation myocardial infarction on 12-lead
+      electrocardiogram</a
+    >
+    in European Heart Journal - Digital Health. The paper describes how they developed an artificial intelligence (AI) model based on a bidirectional
+    long short-term memory (LSTM) recurrent neural network with four layers of 128 neurons each. The model can simultaneously detect ST-segment
+    elevation myocardial infarction (STEMI) and identify 12 classes of heart rhythm on 12-lead electrocardiograms (ECGs).
+  </p>
+  <p>The aim is to improve automated diagnosis so patients can receive care sooner, particularly in emergencies such as STEMI.</p>
+  <p>
+    The researchers trained and validated the model on a large cohort of 60,537 ECGs from 35,981 patients followed over a ten-year period (2009–2018)
+    at a major academic medical center in Asia. They used 70% of the recordings for training, 20% for validation and 10% for internal testing. A
+    separate external set of 308 ECGs from two different hospitals allowed them to compare the model with clinicians and a commercial algorithm.
+  </p>
+  <p>
+    Nearly 1,900 ECGs showed STEMI. Most ECGs had a single diagnosis, but around 7% showed several rhythm disorders or STEMI alongside other rhythm
+    diagnoses.
+  </p>
+  <figure id="figure-11">
+    <img
+      width="2206"
+      height="1104"
+      src="../../assets/ia-sante/figure-11.webp"
+      alt="From ECG collection through internal and external testing to performance evaluation."
+      loading="lazy"
+    />
+    <figcaption>Stages in the design of the model</figcaption>
+  </figure>
+  <p>
+    On the internal test set, the proportion of correct classifications ranges from 94.2% to 99.8%, depending on the class. For STEMI, it reaches
+    98.3%. Precision is 0.818 and recall is 0.652. The F1 score, which combines these two measures, is 0.726. What happens when we compare the model’s
+    results with those of clinicians?
+  </p>
+  <p>
+    In the external test, the researchers gave the same 308 ECGs to the algorithm, cardiologists, emergency physicians, internists and a commercial
+    software package (MUSE, GE). The results varied according to the diagnosis in question. On a single ECG, the model can recognize several rhythm
+    disorders and flag the presence of STEMI.
+  </p>
+  <p>
+    This type of tool has obvious value for the rapid triage of acute coronary syndromes before patients reach the hospital or in the emergency
+    department, especially when access to expert cardiology advice is limited.
+  </p>
+  <p>
+    It is also a valuable aid in diagnosing complex rhythm disorders, where there is still room for improvement among nonspecialists. Fast, automated
+    ECG analysis saves time and standardizes care while making urgent cases easier to spot.
+  </p>
+  <p>
+    Some limitations remain. The researchers did not systematically confirm STEMI diagnoses by angiography, which may limit their value as a reference
+    for training the model. The system does not distinguish between STEMIs at different sites and remains sensitive to ECG artifacts, which the
+    researchers excluded from the training data.
+  </p>
+  <p>
+    The model is less reliable at recognizing some rare disorders, such as ectopic atrial rhythm or complete heart block, because there were too few
+    examples. As a “black box,” it also offers little explanation for its decisions. Finally, it has yet to be tested on more complex diagnoses, such
+    as certain ventricular tachycardias or bundle branch blocks with a wide QRS complex.
+  </p>
+  <figure id="figure-12">
+    <img
+      width="2060"
+      height="1104"
+      src="../../assets/ia-sante/figure-12.webp"
+      alt="The network processes the ECG leads and then combines them to generate several predictions."
+      loading="lazy"
+    />
+    <figcaption>Model architecture</figcaption>
+  </figure>
+</section>
+<section id="chirurgie">
+  <h2>Surgery</h2>
+  <h3>Robot-assisted surgery</h3>
+  <p>
+    In 2001, a surgeon performed the first transatlantic telesurgery, known as Operation Lindbergh, operating remotely between New York and
+    Strasbourg. Surgical robotics has made spectacular strides since then, driven today by AI and very high-speed networks.
+  </p>
+  <h4>Intuitive Surgical’s da Vinci robot</h4>
+  <p>
+    The <a href="https://www.intuitive.com/fr-fr/products-and-services/da-vinci/systems">da Vinci</a> robot, developed by the US company Intuitive
+    Surgical, has become a benchmark in robot-assisted surgery. Surgeons use it in a number of specialties, including urology (prostatectomy),
+    gastrointestinal surgery, gynecology and thoracoscopy. It also has a role in certain transoral ear, nose and throat (ENT) procedures, such as
+    removing benign or early-stage malignant tumors and resecting the base of the tongue.
+  </p>
+  <p>
+    From an immersive console with a 3D view, the surgeon remotely controls the robot’s articulated arms, which carry miniature instruments. This
+    improves precision, reduces the amplitude of involuntary movements and lets surgeons reach difficult areas while keeping incisions small.
+  </p>
+  <p>
+    The aim is to reduce surgical trauma compared with open surgery, with less postoperative pain, faster recovery and fewer complications. Apart from
+    transoral ENT procedures, the da Vinci systems, available in X and Xi versions, can be used in both adults and children. They must be operated by
+    experienced users in a dedicated operating room.
+  </p>
+  <figure id="figure-13" class="illustration-etroite">
+    <img
+      width="1700"
+      height="1565"
+      src="../../assets/ia-sante/figure-13.webp"
+      alt="Front view of the surgical robot and its articulated arms."
+      loading="lazy"
+    />
+    <figcaption>Arms of the da Vinci Xi robot</figcaption>
+  </figure>
+  <h4>Medtronic’s HUGO robot</h4>
+  <p>
+    Alongside da Vinci, Medtronic’s HUGO robot illustrates how a market long dominated by Intuitive Surgical is changing. This system also aims to
+    make minimally invasive surgery easier, with robotic arms, a control console that gives the surgeon a high-definition 3D view and a simulation
+    environment for learning and practice. Its separate modules include an arm cart that can be configured for each procedure, an immersive console
+    and a central unit that controls the system.
+  </p>
+  <p>
+    HUGO’s arm cart can be configured with three or four arms for robotic surgery or with a single arm to assist in standard laparoscopic procedures.
+    The system also includes a surgeon’s console with a high-definition 3D view of the surgical site (or the simulation environment).
+  </p>
+  <p>
+    Surgeons can also use the console to simulate a variety of tasks. It creates an immersive, high-definition 3D environment where they can practice
+    handling the instruments and camera, using electrosurgery, manipulating the needle and suturing. Finally, HUGO has a central tower that manages
+    the system and its connections.
+  </p>
+  <figure id="figure-14">
+    <img
+      width="2526"
+      height="1320"
+      src="../../assets/ia-sante/figure-14.webp"
+      alt="Robotic arms and a control console in an operating room."
+      loading="lazy"
+    />
+    <figcaption>The HUGO robot</figcaption>
+  </figure>
+  <p>
+    The first published studies of these technologies confirm their safety and effectiveness, with comparable clinical outcomes in recent case series.
+    There is less long-term evidence for newer systems like Hugo, however, as the experience accumulated so far covers a relatively short period.
+  </p>
+  <p class="source-media">Video – <a href="https://www.youtube.com/watch?v=aeZpNhY2rJc">Introducing HUGO</a>, May 22, 2024, for What’s up Doc</p>
+  <h3>Teaching a robot to suture</h3>
+  <p>
+    A team at the University of California, Berkeley, developed an AI system called <a href="https://arxiv.org/pdf/2006.00545">Motion2Vec</a>. The
+    algorithm learns to reproduce a surgeon’s movements from videos of suturing with the da Vinci robot. The experiment focuses on the movements of
+    the robot’s arms. It does not model the interaction between the needle and the tissue.
+  </p>
+  <figure id="figure-15">
+    <img
+      width="2336"
+      height="1298"
+      src="../../assets/ia-sante/figure-15.webp"
+      alt="Two views of a suturing movement broken down into steps."
+      loading="lazy"
+    />
+    <figcaption>The surgeon on the left and the robot trying to reproduce the surgeon’s movements on the right</figcaption>
+  </figure>
+  <p>
+    Motion2Vec works on an ingenious principle. It analyzes videos to identify “action segments,” or individual steps such as “insert the needle” or
+    “pull the thread.” To do this, it uses a neural network called a “Siamese network” to compare frames from a video.
+  </p>
+  <p>
+    Frames showing the same step cluster together in a virtual space (a bit like a map), while frames showing different steps lie farther apart. The
+    clever part is that the AI needs only a handful of videos that someone has already labeled (with notes like “this is where we suture”) to get
+    started.
+  </p>
+  <p>
+    It then works out the steps in the other videos on its own, using a second network, a recurrent neural network (RNN), that takes the sequence of
+    movements over time into account.
+  </p>
+  <figure id="figure-16">
+    <img
+      width="1188"
+      height="774"
+      src="../../assets/ia-sante/figure-16.webp"
+      alt="The model groups successive frames of a suturing video to identify the individual steps."
+      loading="lazy"
+    />
+    <figcaption>How Motion2Vec breaks a suturing video into steps</figcaption>
+  </figure>
+  <p>
+    The researchers used 78 suturing videos from the JIGSAWS database. In them, we see surgeons at work using the da Vinci robot. The system first
+    learns to distinguish the steps involved in suturing. The researchers then compare the robot arm positions estimated from the videos with the
+    recorded positions. With a model tailored to each surgeon, the root mean square error in position is 9.4 mm per observation. The researchers used
+    62 videos for training and the remaining 16 for testing.
+  </p>
+  <p>
+    For a surgeon, putting in stitches is technically fairly straightforward, but it’s repetitive and time-consuming. With Motion2Vec, the surgeon
+    could let the machine take over at the end of the procedure and close the surgical site on its own.
+  </p>
+  <p>
+    Under the supervision of an operating room nurse, the da Vinci robot, guided by this algorithm, could suture with impressive precision, freeing up
+    time for more demanding tasks. The researchers stress, however, that the technology is still experimental and needs further refinement before it
+    can be used in an actual operating room.
+  </p>
+</section>
+<section id="consultation">
+  <h2>During the consultation</h2>
+  <h3>AI assistants in healthcare software</h3>
+  <p>
+    AI tools are becoming part of practitioners’ daily routines and changing what they can do during a consultation. They help with writing reports,
+    prescribing medication safely and taking vital signs. Advances in clinical software and increasingly sophisticated AI models are making these
+    tools possible. The aim is to let doctors focus on clinical work while reducing repetitive tasks and the risk of error.
+  </p>
+  <h4>In Doctolib</h4>
+  <p>
+    <a href="https://info.doctolib.fr/doctolib-medecin/assistant-consultation">Doctolib’s assistant</a> can automatically summarize consultations and
+    add the information to the patient’s record.
+  </p>
+  <p>Other features include dictation and automatic letter writing.</p>
+  <figure id="figure-17">
+    <img
+      width="2166"
+      height="1456"
+      src="../../assets/ia-sante/figure-17.webp"
+      alt="The Doctolib interface showing a consultation summary in the patient’s record."
+      loading="lazy"
+    />
+  </figure>
+  <h4>In Maiia</h4>
+  <p>Since late March 2025, Maiia Médecin has included a built-in assistant for community-based medical practice.</p>
+  <p>
+    This assistant listens actively and selectively to transcribe the consultation. It produces a structured report and automatically saves the
+    information in the medical record.
+  </p>
+  <p>
+    The plan is to adapt the assistant to all community healthcare professions, including physical therapists, midwives, nurses and dentists.
+    Additional AI modules, particularly for document analysis, automatic sorting and alerts, will launch in 2025. Beyond the consultation itself, the
+    aim is to save healthcare professionals time, automate tasks and provide recommendations that support continuity of care.
+  </p>
+  <h4>In Medistory</h4>
+  <p>
+    <a href="https://medistory.com/application/loquii-intelligence-artificielle/#activation-loquii">Loquii</a> is Medistory’s built-in assistant for
+    writing structured consultation summaries, creating prescriptions, updating patient records and more.
+  </p>
+  <h3>Managing prescriptions</h3>
+  <p>
+    How do you spot a prescribing error? When writing a prescription, a doctor can check the doses, contraindications and interactions between drugs.
+    This is where prescribing support tools come in.
+  </p>
+  <h4>Synapse Med</h4>
+  <p>
+    Working with MACSF, the French company <a href="https://www.synapse-medicine.com/fr">Synapse Medicine</a> offers an innovative Medication
+    Intelligence system designed to make the entire prescribing process safer. Doctors designed the platform for healthcare professionals, integrating
+    official sources such as ANSM, HAS and BDPM directly into it. The aim is to give practitioners access to the essential information they need to
+    dispense treatments safely and prevent harm from medication errors or inappropriate prescribing.
+  </p>
+  <p>
+    One of the distinctive features of the Synapse Medicine platform is its virtual assistant, which can instantly answer detailed questions about
+    dosing, contraindications, adverse effects and how to adjust treatment.
+  </p>
+  <p>
+    The platform also analyzes prescriptions automatically. It detects and classifies drug interactions and ranks them by severity, helping
+    prescribers make appropriate decisions without losing time. It takes each patient’s clinical background into account, explicitly flagging
+    individual risk factors related to age, pregnancy or any impairment of kidney, liver or heart function.
+  </p>
+  <figure id="figure-18">
+    <img
+      width="1952"
+      height="1260"
+      src="../../assets/ia-sante/figure-18.webp"
+      alt="Preview of the drug information and alerts displayed by Synapse Med."
+      loading="lazy"
+    />
+    <figcaption>The Synapse Med app</figcaption>
+  </figure>
+  <p>
+    To address the particular challenges of geriatric care, Synapse incorporates the START/STOPP criteria. It can identify and flag potentially
+    inappropriate medicines for patients over 65, a population especially vulnerable to polypharmacy and its consequences. The platform also provides
+    direct access to a list of adverse effects that users can filter by frequency or by drug. When a patient presents with unusual symptoms, this
+    makes it easier to quickly identify a possible link to medication.
+  </p>
+  <p>
+    The platform is designed for both doctors and pharmacists. Prescribers can use the basic features free of charge, while the Premium version gives
+    them access to all the advanced features. There is also a version specifically for pharmacies.
+  </p>
+  <p>Synapse is used in community medical practices and hospitals.</p>
+  <h4>Posos</h4>
+  <p>
+    <a href="https://www.posos.co">Posos</a>, a French company founded in 2018, has established itself as a leader in medication safety. Its
+    Medication Intelligence platform integrates directly with major clinical software systems used in Europe, including DxCare, Softway, Bow Medical
+    and Evolucare.
+  </p>
+  <p>
+    Designed to meet the practical demands of hospitals, community practices and pharmacies alike, the platform offers hospital doctors,
+    care-coordinating physicians, pharmacists and independent practitioners a new way to manage and write prescriptions.
+  </p>
+  <p>
+    One of the strengths of Posos is its ability to import even complex prescriptions instantly. Whether a practitioner dictates the prescription into
+    a smartphone or takes a photo of a written prescription, the system immediately structures the data and adds them to the patient’s record in
+    accordance with the FHIR standard. Automating this transfer saves healthcare professionals from having to copy medication lists into patient
+    records.
+  </p>
+  <figure id="figure-19" class="illustration-etroite">
+    <img
+      width="1615"
+      height="2905"
+      src="../../assets/ia-sante/figure-19.webp"
+      alt="Among other options, the Posos home screen lets users analyze a prescription and consult the drug database."
+      loading="lazy"
+    />
+    <figcaption>The Posos app</figcaption>
+  </figure>
+  <p>
+    Intelligent prescription analysis lies at the heart of Posos. In seconds, the algorithm identifies and prioritizes treatment-related and other
+    clinical risks, taking into account the patient’s age, medical history, kidney or liver impairment, multiple coexisting conditions and other
+    individual factors. It then recommends ways to manage medication based on evidence from the international literature. These personalized
+    recommendations aim to make the proposed treatment as appropriate and safe as possible.
+  </p>
+  <p>
+    Posos also makes it easier to reconcile medications at every stage of care. From admission to discharge, practitioners review all the patient’s
+    treatments to correct any errors or unwanted interactions. This helps reduce medication-related harm in both inpatient and outpatient settings.
+  </p>
+  <p>
+    For practitioners working independently, the basic version can analyze interactions and contraindications based on the patient’s individual
+    characteristics. The Premium version also offers automatic medication entry from a photograph of the prescription. All it takes is a photo on your
+    phone. Posos extracts the international nonproprietary names (INNs), dosages and dosing frequencies and imports them into the connected clinical
+    software.
+  </p>
+  <p>
+    This integration with electronic health records (EHRs) saves healthcare professionals from having to copy out long medication lists by hand. In
+    this way, Posos supports clinicians in reconciling medications, refining their prescriptions and making them safer.
+  </p>
+  <p class="source-media">
+    Article on how POSOS uses AI to help healthcare professionals make decisions –
+    <a href="https://www.posos.co/articles/comment-posos-utilise-lia-pour-aider-les-professionnels-de-sante-dans-leur-prise-de-decision"
+      >Comment POSOS utilise l’IA pour aider les professionnels de santé dans leur prise de décision ?</a
+    >
+  </p>
+  <h3>Taking vital signs</h3>
+  <p>
+    Artificial intelligence (AI) is changing how we measure vital signs, offering fast, noninvasive methods suited to a range of clinical settings,
+    including video consultations.
+  </p>
+  <p>
+    <a href="https://quantiq.io">Quantiq</a>, a French company founded in 2020 by Alain Habra and Fabien Niel, is emerging as a leader in advanced
+    technology for remote vital sign assessment and for predicting and preventing cardiac risks. Quantiq uses the camera on a smartphone, tablet or
+    computer to measure pulse rate and respiratory rate. The patient faces the camera for 30 seconds. This approach can be integrated into
+    telemedicine platforms, hospitals and home care services alike.
+  </p>
+  <p>
+    The technology behind Quantiq, called “Cobox,” analyzes the light absorbed by blood circulating beneath the skin of the face to measure several
+    physiological indicators precisely. The system combines expertise in medicine, image processing and artificial intelligence to turn a video feed
+    into medical data clinicians can use immediately.
+  </p>
+  <figure id="figure-20">
+    <img
+      width="2324"
+      height="1712"
+      src="../../assets/ia-sante/figure-20.webp"
+      alt="Two Quantiq screens showing the measurements and video analysis of the face."
+      loading="lazy"
+    />
+    <figcaption>The Quantiq app</figcaption>
+  </figure>
+  <p>
+    How can we check the accuracy of measurements taken from a video? To evaluate Cobox, researchers compared measurements taken in the emergency
+    department with those obtained using reference methods. They measured pulse rate with a pulse oximeter. For respiratory rate, you count how many
+    breaths a person takes in 30 seconds, then multiply by two to get the number of breaths per minute.
+  </p>
+  <p>
+    Cobox carries a Class IIa CE mark for measuring pulse rate and respiratory rate. Quantiq is targeting hospitals and telemedicine providers in
+    particular. The company is also working on a “foundation model for the heart.” Just as a large language model like ChatGPT learns from text, this
+    model learns from cardiac signals. One goal of the project is to detect heart rhythm disorders such as atrial fibrillation.
+  </p>
+  <h3>Diagnosis with large language models</h3>
+  <p>
+    The emergence of large language models (LLMs) opens up new possibilities in medical diagnosis. They can analyze vast amounts of clinical
+    information and engage in direct conversation with patients.
+  </p>
+  <p>
+    Where specialized tools analyze images or signals, LLMs draw on an advanced understanding of natural language in context to collect, organize and
+    interpret information about symptoms, medical history and individual factors. This new generation of tools aims to support clinical reasoning at
+    every stage of care, from initial diagnosis to personalized treatment planning and long-term follow-up.
+  </p>
+  <p>
+    <a href="https://research.google/blog/from-diagnosis-to-treatment-advancing-amie-for-longitudinal-disease-management/">AMIE</a> (Articulate
+    Medical Intelligence Explorer), developed by Google DeepMind, embodies a new generation of AI systems designed to help healthcare professionals
+    care for patients as a whole.
+  </p>
+  <p>
+    AMIE uses an advanced language model that can examine the information patients provide in depth, analyze their symptoms and suggest diagnoses with
+    supporting reasoning, along with plans for managing disease over time. The aim is twofold. AMIE supports clinical reasoning during consultations
+    and enables clinicians to tailor follow-up closely to individual needs, especially for chronic conditions.
+  </p>
+  <p>
+    AMIE’s sophisticated internal architecture revolves around two complementary agents. The first, the “dialogue agent,” interacts directly with the
+    patient, actively gathering information, asking relevant questions and communicating with empathy. Empathy is essential both for patient
+    engagement and for the quality of the data collected.
+  </p>
+  <p>
+    The second agent, the “Mx Agent,” continually analyzes all the information gathered and draws on recommendations from evidence-based clinical
+    guidelines. Together, the two agents allow AMIE to propose structured plans covering appropriate investigations, potential treatments and
+    personalized follow-up. These plans take both the patient’s circumstances and the constraints of the healthcare system into account.
+  </p>
+  <figure id="figure-21">
+    <img
+      width="1758"
+      height="848"
+      src="../../assets/ia-sante/figure-21.webp"
+      alt="Architecture linking conversations with patients to the AMIE system’s reasoning modules."
+      loading="lazy"
+    />
+    <figcaption>AMIE’s architecture</figcaption>
+  </figure>
+  <p>
+    Researchers compared AMIE with general practitioners in simulated consultations. For a given scenario, each person playing the patient had two
+    consultations by text, one with a doctor and the other with AMIE. Medical specialists then evaluated the conversations and the proposed diagnoses.
+    The people playing the patients also gave their impressions of how each consultation went.
+  </p>
+  <p>
+    The RxQA test also compares AMIE with primary care physicians (PCP in the chart) on questions about medication. Pharmacists rated the questions by
+    difficulty and divided them into two groups, with the easier questions on the left and the harder ones on the right. For each group, the chart
+    shows results under two conditions, without access to external resources (“closed-book”) and with access to reference materials (“open-book”).
+  </p>
+  <p>
+    The dotted line shows the proportion of correct answers we’d expect from random guessing. AMIE answers a higher proportion of questions correctly
+    in all four conditions shown in the chart. With access to reference materials, the gap is 6.4 percentage points for the easier questions and 10.1
+    points for the harder ones.
+  </p>
+  <figure id="figure-22">
+    <img
+      width="1728"
+      height="826"
+      src="../../assets/ia-sante/figure-22.webp"
+      alt="Two charts comparing RxQA test results by question difficulty."
+      loading="lazy"
+    />
+    <figcaption>How AMIE and primary care physicians performed on medication questions</figcaption>
+  </figure>
+  <p>
+    A few limitations are worth pointing out. So far, the trials have used standardized scenarios that fall short of the full range of situations
+    encountered in everyday practice. Researchers still need to assess interoperability with electronic health records and how the system handles
+    complex cases, the linguistic and cultural diversity of patients and the human interactions unique to each real consultation.
+  </p>
+  <p>
+    The researchers also calibrated the algorithm using guidelines from a single healthcare system, which limits how readily the results can be
+    applied to other countries or care settings. Finally, the evaluation method is new and still experimental. It will need further validation before
+    it can serve as a benchmark for assessing the suitability of tools like this one.
+  </p>
+</section>
+<section id="dermatologie">
+  <h2>Dermatology</h2>
+  <p>
+    In dermatology, AI is beginning to change how clinicians screen for and diagnose disease, particularly as skin cancer rates continue to rise and
+    specialists remain in short supply. It holds considerable promise for earlier detection, for supporting general practitioners in their everyday
+    work and for making dermatological care more accessible, especially in areas with too few specialists.
+  </p>
+  <h3>Assessing suspicious skin lesions</h3>
+  <p>
+    In 2024, the FDA authorized the marketing of <a href="https://www.dermasensor.com">DermaSensor</a>, a portable, wireless device made by the US
+    company of the same name for rapid assessment of potentially cancerous skin lesions. The device uses elastic scattering spectroscopy (ESS). Its
+    tip emits brief pulses of light onto the lesion. An onboard computer then analyzes the light scattered back by cellular and subcellular
+    structures.
+  </p>
+  <figure id="figure-23">
+    <img width="1168" height="695" src="../../assets/ia-sante/figure-23.webp" alt="The DermaSensor probe in contact with the skin." loading="lazy" />
+    <figcaption>Using DermaSensor</figcaption>
+  </figure>
+  <p>
+    Examination with DermaSensor is noninvasive. The algorithm analyzes spectral data from the lesion for signs suggestive of melanoma, basal cell
+    carcinoma or squamous cell carcinoma. It returns one of two results, recommending that the physician either monitor the lesion (“Monitor”) or
+    investigate it further (“Investigate Further”). In the latter case, a score from 1 to 10 indicates how closely the signal resembles those of
+    malignant lesions.
+  </p>
+  <p>
+    In an image-based study, 108 physicians indicated which lesions warranted a referral to a dermatologist. Each physician reviewed images of 25
+    malignant and 25 benign lesions twice, once with the device’s result and once without it.
+  </p>
+  <p>With the device, the sensitivity of the referral decision rose from 82.0% to 91.4% and specificity fell from 44.2% to 32.4%.</p>
+  <ul>
+    <li><strong>Sensitivity</strong> is the proportion of malignant lesions for which the physician seeks a specialist’s opinion.</li>
+    <li><strong>Specificity</strong> is the proportion of benign lesions for which the physician does not seek a specialist’s opinion.</li>
+  </ul>
+  {interactive}
+  <p>
+    DermaSensor is a supplementary tool. For patients aged 40 and over, it helps physicians who are not dermatologists decide whether to refer a
+    patient to a specialist when a clinical examination has already identified a suspicious lesion.
+  </p>
+  <p class="source-media">Video – <a href="https://www.youtube.com/watch?v=xFZNTjVr5ho">Introducing DermaSensor</a></p>
+</section>
+<section id="neurologie">
+  <h2>Neurology</h2>
+  <p>
+    Neurology is one of the fields benefiting most from advances in AI. Applications include diagnosing neurodegenerative diseases early, predicting
+    how they will progress and developing innovative brain–machine interfaces.
+  </p>
+  <h3>Detecting Alzheimer’s disease</h3>
+  <p>
+    In 2024, <a href="https://www.nature.com/articles/s43587-024-00573-8">a team at the University of California, San Francisco</a> studied the
+    electronic health records of 749 people with Alzheimer’s disease and 250,545 controls. The researchers used patients’ medical histories to assess
+    their risk of developing the disease. Seven years before the reference date selected in the records, the model’s mean area under the ROC curve was
+    0.72. One day before that date, it reached 0.81.
+  </p>
+  <p>
+    The study also highlighted links between certain clinical factors and genetic determinants, including a correlation between the APOE4 locus and
+    cholesterol, and an association between osteoporosis and a variant of the MS4A6A gene that was more pronounced in women. These findings show how
+    combining large-scale analysis of clinical data with machine learning models can refine individual risk predictions and generate new,
+    patient-specific biological hypotheses about the mechanisms underlying Alzheimer’s disease.
+  </p>
+  <p>
+    The researchers extracted clinical data from UCSF patient records and the Memory and Aging Center database. After preparing the data, they used
+    them to train AI models (random forests) to predict the future risk of developing Alzheimer’s disease. They evaluated performance on a test
+    sample, interpreted the most important factors using a medical knowledge network (SPOKE) and then validated those factors in other databases.
+  </p>
+  <figure id="figure-24">
+    <img
+      width="1528"
+      height="796"
+      src="../../assets/ia-sante/figure-24.webp"
+      alt="Clinical data are used to select variables and train predictive models."
+      loading="lazy"
+    />
+    <figcaption>Stages of model development</figcaption>
+  </figure>
+  <h3>Predicting the progression of Alzheimer’s disease</h3>
+  <p>
+    AI is bringing a major shift in our ability to predict how Alzheimer’s disease will progress, as illustrated by
+    <a href="https://www.thelancet.com/journals/eclinm/article/PIIS2589-5370(24)00304-3/fulltext">a 2024 study</a> from the University of Cambridge.
+    The researchers developed a robust predictive model that draws on both standard cognitive tests and structural MRI analysis to reliably anticipate
+    progression from mild cognitive impairment to clinically apparent Alzheimer’s disease.
+  </p>
+  <p>
+    The model distinguishes patients whose condition remains stable from those who progress to Alzheimer’s disease with a sensitivity of 82% and a
+    specificity of 81%. The study draws in part on data from memory clinics in the UK and Singapore. What makes this approach interesting is that it
+    combines cognitive test results with measurements of gray matter obtained by MRI.
+  </p>
+  <p>
+    The model’s main strength is its ability to group patients according to whether their condition remains stable, progresses slowly or worsens
+    rapidly. This allows medical and social support to be tailored early on. The advance is particularly significant because it relies on routinely
+    collected, noninvasive data. That makes widespread clinical adoption possible without routinely resorting to costly or invasive tests such as PET
+    scans or lumbar punctures.
+  </p>
+  <h3>Brain implants</h3>
+  <p>
+    Neuralink, founded in 2016 by Elon Musk, is developing implantable brain–computer interfaces to connect the human brain directly to digital
+    devices. The estimated cost of an implant is in the tens of thousands of dollars.
+  </p>
+  <figure id="figure-25">
+    <img
+      width="1704"
+      height="639"
+      src="../../assets/ia-sante/figure-25.webp"
+      alt="Exploded view of the implant, its location in the skull and a cross section showing the position of the threads."
+      loading="lazy"
+    />
+    <figcaption>The Neuralink implant and its position relative to the skull</figcaption>
+  </figure>
+  <p>
+    The first participant, Noland Arbaugh, who has quadriplegia and was 29 at the time, received a Neuralink implant in January 2024. Since then, he
+    has been able to use a computer by moving the mouse pointer with his thoughts. For example, he’s been able to keep playing chess. (<a
+      href="https://www.youtube.com/watch?v=LfwzfP8cp3A"
+      >Watch the video</a
+    >)
+  </p>
+  <figure id="figure-26">
+    <img
+      width="1500"
+      height="1011"
+      src="../../assets/ia-sante/figure-26.webp"
+      alt="Noland Arbaugh at a computer with a chessboard on the screen."
+      loading="lazy"
+    />
+    <figcaption>Noland Arbaugh playing chess with the help of the Neuralink chip</figcaption>
+  </figure>
+  <p>
+    <a href="https://neuralink.com/blog/prime-study-progress-update-second-participant/">The second participant in the PRIME study</a>, introduced
+    under the pseudonym “Alex,” received a Neuralink implant (the Link) in July 2024. The operation went well. He left the hospital the following day
+    and recovered without complications. Alex, who has quadriplegia, uses the implant to control a computer cursor with his thoughts. On his very
+    first day, he set a new world record for control via a brain–computer interface (BCI).
+  </p>
+  <p>
+    Alex uses the Link to play video games such as Counter-Strike 2 and design 3D objects with Fusion 360 CAD software, including a custom holder for
+    his Neuralink charger. The first participant had experienced electrode retraction. Thanks to surgical adjustments to reduce brain movement and
+    position the implant closer to the brain’s surface, no retraction was observed in Alex’s case. Neuralink is working to improve the algorithms to
+    support multiple clicks and complex movements, with the aim of providing the full functionality of a mouse and a game controller.
+  </p>
+  <figure id="figure-27">
+    <img
+      width="2834"
+      height="1728"
+      src="../../assets/ia-sante/figure-27.webp"
+      alt="The computer-aided design interface displays a three-dimensional model of a part."
+      loading="lazy"
+    />
+    <figcaption>The patient “Alex” using Fusion CAD software</figcaption>
+  </figure>
+  <p>
+    The PRIME study aims to demonstrate the safety and usefulness of the Link for people with quadriplegia. Future applications could include
+    controlling robotic arms or wheelchairs. Alex says the Link represents a major step toward greater autonomy and independence.
+  </p>
+  <p>
+    On May 2, 2025, Neuralink announced that it had received Breakthrough Device Designation from the FDA, recognizing the potential of its device to
+    restore communication for people with severe speech impairments. This includes people with amyotrophic lateral sclerosis (ALS), stroke, spinal
+    cord injuries, cerebral palsy, multiple sclerosis and other neurological conditions.
+  </p>
+  <p>
+    In the short term, Neuralink aims to restore some of the functions people with disabilities have lost. The goal is to help people with paralysis
+    (quadriplegia or paraplegia), blindness, deafness or aphasia regain a degree of independence. This could involve controlling smartphones,
+    computers or prostheses with their thoughts, or restoring mobility, vision or hearing by directly stimulating the relevant areas of the brain.
+  </p>
+  <p>
+    In the longer term, Elon Musk hopes to create a symbiosis between the human brain and artificial intelligence that would enhance human cognitive
+    abilities, including memory, processing speed and direct communication with machines. His goal is to safeguard humanity in the face of potentially
+    superior AI. As part of this effort to enhance human capabilities, Neuralink also plans eventually to offer elective implants to improve memory,
+    concentration and learning in healthy individuals.
+  </p>
+</section>
+<section id="oncologie">
+  <h2>Oncology</h2>
+  <p>
+    Cancer caused nearly 10 million deaths worldwide in 2022 and represents a major public health challenge. In France, the number of new cases has
+    risen steadily for thirty years, largely as a result of increasing life expectancy, behavioral and environmental factors and better diagnostic
+    methods.
+  </p>
+  <h3>Screening with medical imaging</h3>
+  <p>
+    Artificial intelligence (AI) is transforming diagnostic imaging.
+    <a href="https://www.nature.com/articles/s41591-019-0447-x">A study published in 2019</a> in Nature Medicine describes a deep learning algorithm
+    that Google developed to detect lung cancer on low-dose chest CT scans (LDCT). Across the 6,716 cases evaluated, the model achieved an area under
+    the ROC curve of 0.944.
+  </p>
+  <p>
+    The researchers then compared the model’s performance with that of six radiologists, both with and without a previous scan of the patient. The
+    model works in three steps. It uses a convolutional neural network (CNN) to analyze the full 3D volume of a scan, automatically identifies
+    suspicious regions (potentially cancerous nodules), then assesses their risk of malignancy, incorporating previous images of the patient when
+    available.
+  </p>
+  <p>
+    Without prior images, the model’s false-positive and false-negative rates were 11 and 5 percentage points lower, respectively, than those of the
+    six radiologists. With prior images, the model and the radiologists performed comparably.
+  </p>
+  <figure id="figure-28">
+    <img
+      width="1226"
+      height="570"
+      src="../../assets/ia-sante/figure-28.webp"
+      alt="Chest CT scans are analyzed to locate suspicious regions and estimate risk."
+      loading="lazy"
+    />
+    <figcaption>How the model works</figcaption>
+  </figure>
+  <p>The model analyzes low-dose chest CT scans (LDCT) in three main steps.</p>
+  <ul>
+    <li>
+      It uses a convolutional neural network (CNN) to examine the entire scan volume and identify suspicious regions of interest (ROIs), such as
+      potentially cancerous nodules.
+    </li>
+    <li>It extracts automatically learned features from these regions and the full volume, comparing them with a previous scan when possible.</li>
+    <li>
+      Finally, it combines this information to predict the probability of malignancy, classify risk (using the LUMAS score) and pinpoint
+      abnormalities, providing automated support for radiologists.
+    </li>
+  </ul>
+  <h3>Screening with connected devices</h3>
+  <p>
+    The US laboratory Cyrcadia developed the <a href="https://cyrcadiahealth.com/core-technology/">iTbra prototype</a>, a bra equipped with two smart
+    breast patches. These patches measure changes in temperature at the skin’s surface.
+  </p>
+  <p>
+    Each patch contains eight digital temperature sensors. The sensors take repeated measurements over several hours to track how temperature changes
+    over time. The analysis focuses on temperature fluctuations associated with circadian rhythms.
+  </p>
+  <figure id="figure-29" class="illustration-etroite">
+    <img
+      width="466"
+      height="387"
+      src="../../assets/ia-sante/figure-29.webp"
+      alt="The two patches and electrical connections inside the bra."
+      loading="lazy"
+    />
+    <figcaption>Cyrcadia’s iTbra prototype</figcaption>
+  </figure>
+  <p>
+    The sensors send the data they collect to Cyrcadia’s central laboratory, where AI algorithms examine temperature fluctuations for unusual
+    patterns. These could indicate an abnormality in the breast tissue, such as early-stage cancer. The doctor who ordered the test receives the
+    results and can discuss the next steps with the patient. If an abnormality is detected, these might include further investigation, such as a
+    mammogram or biopsy.
+  </p>
+  <h3>Breast cancer screening with imaging</h3>
+  <p>
+    <a href="https://primaalab.com/solution/cleo-breast-ai-solution-to-detect-breast-cancer/">Cleo Breast</a>, developed by the French medical
+    technology company Primaa, represents a major advance in AI-assisted breast cancer diagnosis. The platform is designed specifically to fit into
+    the day-to-day work of anatomical pathology laboratories. It automatically analyzes digitized histology slides (whole slide images, or WSIs) to
+    support pathologists’ decisions and make the entire diagnostic process more reliable.
+  </p>
+  <p>
+    Cleo Breast uses advanced algorithms to detect areas of invasive carcinoma and carcinoma in situ with great precision. It displays the results as
+    intuitive heat maps that pathologists can interpret quickly.
+  </p>
+  <p>
+    The system also excels at automatically locating and counting mitotic figures, which helps pathologists assess tumor grade, and at detecting
+    calcifications. It highlights each suspicious object and the relevant areas around it to make analysis more efficient. On lymph node slides, the
+    system identifies and maps areas of macrometastasis, again using a color-coded map to make it easier to look for evidence of tumor spread.
+  </p>
+  <figure id="figure-30">
+    <img
+      width="1500"
+      height="834"
+      src="../../assets/ia-sante/figure-30.webp"
+      alt="A colored overlay marks an area to examine on a section of breast tissue."
+      loading="lazy"
+    />
+    <figcaption>Example of a map generated by Cleo Breast</figcaption>
+  </figure>
+  <p>On digitized slides, Cleo Breast helps the pathologist</p>
+  <ul>
+    <li>identify areas of invasive carcinoma and carcinoma in situ,</li>
+    <li>locate and count mitotic figures, and</li>
+    <li>identify macrometastases in lymph nodes.</li>
+  </ul>
+  <p>
+    In the <a href="#figure-30">example above</a>, we can see the area the software has highlighted on the slide. The pathologist can revisit this
+    region to examine it in detail. The final interpretation remains in the pathologist’s hands.
+  </p>
+  <h3>Predicting complex biomolecular structures</h3>
+  <p>
+    A detailed understanding of the structure of biomolecules, from proteins and nucleic acids to molecular complexes, is fundamental to modern
+    biology and the development of treatments. For a long time, the constraints of traditional experimental techniques held back this work. AI and
+    deep learning have dramatically accelerated it.
+  </p>
+  <h4>The AlphaFold 3 model</h4>
+  <p>
+    <a href="https://deepmind.google/technologies/alphafold/">AlphaFold 3</a>, unveiled by Google DeepMind in May 2024, marks a turning point in the
+    structural modeling of biomolecules. Its predecessor, AlphaFold 2, famously revolutionized protein structure prediction using deep learning.
+    AlphaFold 3 pushes the field further by greatly expanding the range of applications.
+  </p>
+  <p>
+    Its predecessor focused exclusively on proteins. AlphaFold 3 can predict the structure of biomolecular complexes that include proteins, ligands,
+    nucleic acids (DNA/RNA), ions and several types of post-translational modifications. This shift toward integrative structural biology promises
+    major advances in both basic research and the development of treatments.
+  </p>
+  <figure id="figure-31" class="illustration-etroite">
+    <img
+      width="1334"
+      height="1114"
+      src="../../assets/ia-sante/figure-31.webp"
+      alt="Ribbon diagram of the three-dimensional structure of a protein."
+      loading="lazy"
+    />
+    <figcaption>The protein “Cyclin-dependent kinase 2” from AlphaFold 3 data</figcaption>
+  </figure>
+  <p>AlphaFold 3 introduces a new modular architecture.</p>
+  <ul>
+    <li>
+      <strong>The Pairformer module</strong> minimizes reliance on multiple sequence alignments and gives the model greater flexibility in handling a
+      variety of biomolecules.
+    </li>
+    <li>
+      <strong>The diffusion module</strong> quickly and accurately generates a full set of atomic coordinates while exploring a wider range of
+      possible structures. It minimizes hallucinations using cross-distillation methods derived from AlphaFold-Multimer.
+    </li>
+    <li>
+      A dedicated confidence module now estimates uncertainty at the atomic level and at the level of interfaces and interactions. This makes
+      predictions more reliable, particularly for complexes with multiple components.
+    </li>
+  </ul>
+  <p>
+    The study of protein interfaces, particularly the interface between an antibody and its target, illustrates the value of this approach in
+    structural bioinformatics.
+  </p>
+  <p>
+    The official AlphaFold 3 web server is intended for noncommercial scientific use. The platform limits the number of predictions per day, the size
+    of the complexes that can be studied and the range of ligands it supports.
+  </p>
+</section>
+<section id="radiologie">
+  <h2>Radiology</h2>
+  <p>
+    AI is becoming part of daily practice for radiologists and emergency physicians alike. It can automatically triage imaging studies, help detect
+    fractures and other abnormalities and instantly mark areas of concern.
+  </p>
+  <h3>BoneView software</h3>
+  <p>
+    <a href="https://www.gleamer.ai/solutions/boneview">BoneView</a> is AI software developed by the French company Gleamer. It helps healthcare
+    professionals interpret X-rays, particularly when looking for fractures and other bone abnormalities. It fits into the daily work of emergency and
+    imaging departments.
+  </p>
+  <p>The software uses three labels to summarize its annotations for each study it analyzes.</p>
+  <ul>
+    <li><strong>“FRACT”</strong> means there is at least one solid box.</li>
+    <li><strong>“DOUBT FRACT”</strong> means there are only dotted boxes.</li>
+    <li><strong>“NO FRACT”</strong> means no boxes have been drawn.</li>
+  </ul>
+  <p>
+    The interface marks suspicious areas directly on the images, highlighting the abnormalities it detects to guide the physician. The radiologist
+    reviews the images and remains responsible for interpreting them.
+  </p>
+  <figure id="figure-32">
+    <img
+      width="814"
+      height="688"
+      src="../../assets/ia-sante/figure-32.webp"
+      alt="A box marks an area to examine on X-rays of the feet."
+      loading="lazy"
+    />
+    <figcaption>Fracture detection with BoneView</figcaption>
+  </figure>
+  <p>
+    BoneView uses a neural network trained to spot suspicious regions. The style of the box reflects the algorithm’s confidence level. A dotted box
+    draws the reader’s attention to a suspicious area. A solid box indicates a higher level of confidence.
+  </p>
+  <p>
+    For BoneView version 1.1-US, the FDA filing describes training on 44,649 X-ray examinations comprising 151,096 images. The images came from
+    equipment made by different manufacturers.
+  </p>
+  <p>
+    In a study published in 2021, Loïc Duron and colleagues asked six radiologists and six emergency physicians to look for and locate fractures on
+    X-rays from 600 adult patients.
+  </p>
+  <p>
+    Each physician read 300 studies with the software’s assistance and 300 without it. In this study, the readers achieved both higher sensitivity and
+    higher specificity with the software’s help.
+  </p>
+  <h3>Rayvolve software</h3>
+  <p>
+    <a href="https://www.azmed.co/our-products">Rayvolve</a> is AI diagnostic support software developed by the French company AZmed. Its main purpose
+    is to help radiologists and emergency physicians analyze X-rays by making it easier to detect fractures quickly and reliably across a range of
+    anatomical sites, including the hand, wrist, forearm, elbow, shoulder, foot, ankle, lower leg, knee and femur.
+  </p>
+  <p>
+    Rayvolve makes full use of DICOM, the international standard for medical imaging, so it fits directly into clinical settings that already use the
+    standard. Connected to the radiology center’s local network, the device communicates directly with the PACS (Picture Archiving and Communication
+    System) server to download X-rays for analysis. The AI then identifies areas where it suspects a fracture and automatically draws rectangular
+    boxes around them on the image.
+  </p>
+  <figure id="figure-33">
+    <img
+      width="1306"
+      height="1018"
+      src="../../assets/ia-sante/figure-33.webp"
+      alt="X-ray analysis screen with two areas annotated by Rayvolve."
+      loading="lazy"
+    />
+    <figcaption>Fracture detection with Rayvolve</figcaption>
+  </figure>
+  <p>
+    Once the analysis is complete, the device sends an annotated copy of each study back to the PACS server in the same image series. It never
+    modifies or deletes the original image, preserving the integrity of the original data.
+  </p>
+  <p>
+    When a clinician opens a patient’s record, the original X-ray appears first, followed by the version annotated by Rayvolve. If Rayvolve finds no
+    evidence of a fracture, a message at the top of the image flags that finding. These visual annotations make it easier to locate abnormalities
+    quickly and help reduce the risk of missing fractures.
+  </p>
+  <p>
+    Rayvolve covers a wide range of anatomical sites commonly affected by trauma, making it suitable for injuries to both the upper and lower limbs.
+    Its built-in support for medical IT standards (DICOM/PACS) lets clinical teams use the software immediately without adding extra steps to their
+    work.
+  </p>
+</section>
+<section id="futur">
+  <h2>The future of medicine</h2>
+  <p>
+    Now that we’ve seen how artificial intelligence is already changing our hospitals and the practice of medicine, let’s explore what the coming
+    decades might hold. Let’s look ahead to 2050 and then to 2100 for a glimpse of the revolutions to come and the responsibility we’ll share as they
+    unfold.
+  </p>
+  <p>
+    By 2050, medicine will shift from treating disease to a truly predictive approach. Sensors worn around the clock, combined with genetic sequencing
+    at virtually no cost, will feed data into a “digital twin” of each patient. AI will be able to detect a heart attack or the recurrence of cancer
+    hours, even days, before the first symptoms appear. In doctors’ offices and operating rooms alike, algorithms will analyze complex medical images
+    in seconds, write reports and recommend personalized care plans.
+  </p>
+  <p>
+    Meanwhile, gene therapies will correct many inherited diseases, and organ bioprinting will dramatically shorten transplant waiting lists.
+    Thought-controlled prostheses and the first brain–machine implants will push the boundary between restoring and enhancing function, while
+    nanomedicine will begin delivering treatments precisely where they’re needed inside cells. Finally, robotic telesurgery will erase the distance
+    between surgeon and patient. A specialist operating from Paris will be able to treat a patient in rural Africa as if they were in the same room.
+  </p>
+  <figure id="figure-34">
+    <img
+      width="1536"
+      height="714"
+      src="../../assets/ia-sante/figure-34.webp"
+      alt="A digital silhouette surrounded by data appears above a hand."
+      loading="lazy"
+    />
+  </figure>
+  <p>
+    But even at that stage, this proactive approach to medicine will pose serious challenges. How can we ensure equitable access to these expensive
+    technologies? Who will own the billions of health data points the sensors generate? When will we cross the line from legitimately restoring
+    function to offering enhancements only the wealthy can afford? Doctors, policymakers and citizens will have to set clear boundaries to keep the
+    promise of 2050 from turning into a source of social division.
+  </p>
+  <p>
+    If we look as far ahead as 2100, we glimpse a form of medicine that seems almost transcendent. Anti-aging therapies, cellular reprogramming and
+    immune nanorobots could make an active lifespan of 120 years the norm. Organs, by then bioartificial or cybernetic, will become modular. We’ll be
+    able to replace a failing pancreas or kidney much as we would swap out a worn machine part.
+  </p>
+  <p>
+    Medical AI systems approaching general intelligence will handle most routine cases, while human clinicians concentrate on complex situations and
+    ethical guidance. More daring still, advanced neural interfaces will offer technology-mediated telepathy or enhanced memory, blurring the boundary
+    between the biological mind and silicon.
+  </p>
+  <figure id="figure-35">
+    <img
+      width="1536"
+      height="866"
+      src="../../assets/ia-sante/figure-35.webp"
+      alt="An artist’s impression of nanorobots among red blood cells."
+      loading="lazy"
+    />
+  </figure>
+  <p>
+    Advances on this scale will force us to make choices we’ve never faced as a society. Who will be entitled to such a radical extension of life? How
+    can we preserve our human identity when our thoughts can connect to a global network? Just as we regulated nuclear technology in the twentieth
+    century, we’ll probably need international treaties to govern the genome, nanorobots and strong AI so we can resist the temptation to think that
+    “anything goes.”
+  </p>
+  <p>
+    In the midst of all this upheaval, doctors will reinvent their profession. Once technical experts in diagnosis, they’ll become conductors
+    orchestrating biomedical care of unprecedented complexity. They’ll be teachers who help patients understand their options and make sure consent is
+    truly informed. More than ever, they’ll serve as an ethical compass, deciding when to say “yes” to technology… and when to say “no.”
+  </p>
+  <p>
+    Ultimately, the greatest innovation of the coming decades may well be our ability to remain deeply human in a world where technology can do almost
+    anything. Let’s remember the words attributed to Hippocrates. “To cure sometimes, to relieve often, to listen always.” If technology frees us from
+    unnecessary tasks, let’s invest the time we gain in what matters most — human connection, justice and compassion.
+  </p>
+</section>
+<section id="conclusion">
+  <h2>Conclusion</h2>
+  <p>
+    Artificial intelligence is medicine’s assistant. It can analyze data or monitor vital signs at astonishing speed, but it has neither empathy nor a
+    moral sense. Our collective responsibility is therefore twofold. We must make the most of this unprecedented capability and draw a clear line
+    between technology that supports care and technology that would take its place.
+  </p>
+  <p>
+    Three safeguards should apply every time we introduce AI into clinical practice. The first is transparency, so patients know when, how and why AI
+    is involved. The second is final human oversight. No irreversible decision should be made without a clinician’s approval. The third is equity, so
+    the benefits of AI don’t create a two-tier healthcare system.
+  </p>
+  <p>
+    As new technologies proliferate, tomorrow’s doctors will orchestrate this complexity, teach their patients and uphold ethical standards. They’ll
+    know when to say “yes” to technology that improves care and when to say “no” if it threatens human dignity or the bond between doctor and patient.
+    The further machines advance, the more a clinician’s distinctive contribution will lie in listening, compassion and judgment. By preserving these
+    qualities, we can make AI a powerful tool for the medicine of the future and keep it from becoming our new master.
+  </p>
+  <p class="source-media">
+    <a href="https://antonin-lfv.github.io">Antonin Lefevre</a><br />Contact –
+    <a href="mailto:antoninlefevre45@icloud.com">antoninlefevre45@icloud.com</a>
+  </p>
+</section>
